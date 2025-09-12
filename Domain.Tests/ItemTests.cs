@@ -1,11 +1,16 @@
 namespace Domain.Tests;
+
+using Domain;
+
 [TestClass]
 public class ItemTests
 {
     [TestMethod]
     public void CreateItem_WhenValidParameters_ShouldCreateItem()
     {
+        //Arrange
         Item item = new Item();
+        //Act
         item.id = 1;
         item.titulo = "titulo";
         item.marca = "";
@@ -13,6 +18,7 @@ public class ItemTests
         item.descripcion = "obligatoria";
         item.categoria = "";
         item.catalogo = "";
+        //Assert
         Assert.AreEqual(1,item.id);
         Assert.AreEqual("titulo", item.titulo);
         Assert.AreEqual("", item.marca);
