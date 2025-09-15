@@ -37,5 +37,19 @@ public class ItemTests
         });
         Assert.AreEqual("El título no puede estar vacío.", ex.Message);
     }
+    
+[TestMethod]
+    public void CreateItem_WhenTitleLengthIsOutOfRange_ShouldThrowArgumentException()
+    {
+        var item = new Item();
+        
+        var ex1 = Assert.ThrowsException<ArgumentException>(() => item.titulo = "");
+        Assert.AreEqual("El título debe tener entre 1 y 120 caracteres.", ex1.Message);
+        
+        string maslargo = new string('a', 121);
+        var ex2 = Assert.ThrowsException<ArgumentException>(() => item.titulo = maslargo);
+        Assert.AreEqual("El título debe tener entre 1 y 120 caracteres.", ex2.Message);
+    }
+    
 
 }
