@@ -59,6 +59,13 @@ public class ItemTests
         Assert.AreEqual(null, item.marca);
     }
 
-  
+    [TestMethod]
+    public void CreateItem_WhenMarcaLengthIsOutOfRange_ShouldThrowArgumentException()
+    {
+        var item = new Item();
+        string largo = new string('a', 61);
+        var ex = Assert.ThrowsException<ArgumentException>(() => item.marca = largo);
+        Assert.AreEqual("La marca debe tener hasta 60 caracteres.", ex.Message);
+    }
     
 }
