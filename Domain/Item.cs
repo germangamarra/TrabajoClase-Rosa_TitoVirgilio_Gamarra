@@ -29,7 +29,8 @@ public class Item
         get => _marca;
         set
         {
-       
+            if (value != null && value.Length > 60)
+                throw new ArgumentException("La marca debe tener hasta 60 caracteres.");
             _marca = value;
         }
     }
