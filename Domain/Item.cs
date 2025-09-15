@@ -10,7 +10,15 @@ public class Item
     public string titulo
     {
         get => _titulo;
-        set => _titulo = value; 
+        set
+        {
+            if (string.IsNullOrEmpty(value))
+            {
+                throw new ArgumentException("El título no puede estar vacío.");
+                _titulo = value;
+            }
+        }
+
     }
 
     
