@@ -27,4 +27,15 @@ public class ItemTests
         Assert.AreEqual("", item.categoria);
         Assert.AreEqual("", item.catalogo);
     }
+
+    [TestMethod]
+    public void CreateItem_WhenEmptyTitle_ShouldThrowArgumentException()
+    {
+        var ex = Assert.ThrowsException<ArgumentException>(() => {
+            var item = new Item();
+            item.titulo = "";
+        });
+        Assert.AreEqual("El título no puede estar vacío.", ex.Message);
+    }
+
 }
