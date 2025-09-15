@@ -48,5 +48,17 @@ public class ItemTests
         Assert.AreEqual("El título debe tener entre 1 y 120 caracteres.", ex2.Message);
     }
     
+    [TestMethod]
+    public void CreateItem_WhenMarcaIsNullOrEmpty_ShouldAllow()
+    {
+        var item = new Item();
+        item.marca = "";
+        Assert.AreEqual("", item.marca);
 
+        item.marca = null;
+        Assert.AreEqual(null, item.marca);
+    }
+
+  
+    
 }

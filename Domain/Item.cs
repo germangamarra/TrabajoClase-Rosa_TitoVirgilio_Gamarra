@@ -23,8 +23,18 @@ public class Item
     }
 
     
-    
-    public string marca { get; set; }
+    private string _marca;  
+    public string marca
+    {
+        get => _marca;
+        set
+        {
+            if (string.IsNullOrEmpty(value))
+                throw new ArgumentException("La marca no puede estar vacía.");
+            _marca = value;
+        }
+    }
+     
     public string modelo { get; set; }
     public string descripcion { get; set; }
     public string categoria { get; set; }
