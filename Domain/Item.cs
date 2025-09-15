@@ -29,8 +29,7 @@ public class Item
         get => _marca;
         set
         {
-            if (string.IsNullOrEmpty(value))
-                throw new ArgumentException("La marca no puede estar vacía.");
+       
             _marca = value;
         }
     }
