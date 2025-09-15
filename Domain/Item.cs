@@ -13,12 +13,13 @@ public class Item
         set
         {
             if (string.IsNullOrEmpty(value))
-            {
                 throw new ArgumentException("El título no puede estar vacío.");
-                _titulo = value;
-            }
-        }
 
+            if (value.Length > 120)
+                throw new ArgumentException("El título debe tener entre 1 y 120 caracteres.");
+
+            _titulo = value;
+        }
     }
 
     
