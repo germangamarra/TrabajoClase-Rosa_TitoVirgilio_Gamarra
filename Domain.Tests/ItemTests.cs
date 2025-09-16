@@ -68,4 +68,14 @@ public class ItemTests
         Assert.AreEqual("La marca debe tener hasta 60 caracteres.", ex.Message);
     }
     
+    [TestMethod]
+    public void createItem_WhenModeloIsNullOrEmpty_ShouldAllow()
+    {
+        var item = new Item();
+        item.modelo = "";
+        Assert.AreEqual("", item.modelo);
+
+        item.modelo = null;
+        Assert.AreEqual(null, item.modelo);
+    }
 }

@@ -34,8 +34,18 @@ public class Item
             _marca = value;
         }
     }
-     
-    public string modelo { get; set; }
+    private string _modelo;
+
+    public string modelo
+    {
+        get => _modelo;
+        set
+        {
+            if (string.IsNullOrEmpty(value))
+                throw new ArgumentException("El modelo no puede estar vacío.");
+        }
+    }
+
     public string descripcion { get; set; }
     public string categoria { get; set; }
     public string catalogo { get; set; }
