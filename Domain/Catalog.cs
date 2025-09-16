@@ -1,13 +1,13 @@
 namespace Domain;
 
-public class Catalogo
+public class Catalog
 {
-    private string _titulo;
-    private string _descripcion;
+    private string _title;
+    private string _description;
 
-    public string titulo
+    public string Title
     {
-        get => _titulo;
+        get => _title;
         set
         {
             if (string.IsNullOrEmpty(value))
@@ -16,18 +16,18 @@ public class Catalogo
             if (value.Length > 120)
                 throw new ArgumentException("El título debe tener entre 1 y 120 caracteres.");
 
-            _titulo = value;
+            _title = value;
         }
     }
 
-    public string descripcion
+    public string Description
     {
-        get => _descripcion;
+        get => _description;
         set
         {
             if (value !=null && value.Length > 400)
                 throw new ArgumentException("La descripción debe de tener entre 1 y 400 caracteres.");
-            _descripcion = value;
+            _description = value;
         }
     }
 
