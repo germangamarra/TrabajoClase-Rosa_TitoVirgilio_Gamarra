@@ -26,7 +26,15 @@ public class CatalogoTests
         });
         Assert.AreEqual("El título no puede estar vacío.", ex.Message);
     }
-    
-    
+
+    [TestMethod]
+    public void CreateCatalogo_WhenTitleLengthIsOutRange_ShouldThrowException()
+    {
+        var catalogo = new Catalogo();
+            
+        string largo = new string('a', 110);
+        var ex2 = Assert.ThrowsException<ArgumentException>(() => catalogo.titulo  = largo);
+        Assert.AreEqual("El título debe tener entre 1 y 120 caracteres.", ex2.Message);
+    }   
     
 }

@@ -9,5 +9,6 @@
     &lt;TestId&gt;MSTest::6314449E-DEE8-4278-AACD-D5D82EBB521C::net8.0::Domain.Tests.ItemTests.CreateItem_WhenEmptyTitle_ShouldThrowArgumentException&lt;/TestId&gt;
     &lt;TestId&gt;MSTest::6314449E-DEE8-4278-AACD-D5D82EBB521C::net8.0::Domain.Tests.CatalogoTests.CreateCatalogo_WhenValidParameters_ShouldCreateCatalogo&lt;/TestId&gt;
     &lt;TestId&gt;MSTest::6314449E-DEE8-4278-AACD-D5D82EBB521C::net8.0::Domain.Tests.CatalogoTests.CreateCatalogo_WhenEmptyTitle_ShouldThrowException&lt;/TestId&gt;
+    &lt;TestId&gt;MSTest::6314449E-DEE8-4278-AACD-D5D82EBB521C::net8.0::Domain.Tests.CatalogoTests.CreateCatalogo_WhenTitleLengthIsOutRange_ShouldThrowException&lt;/TestId&gt;
   &lt;/TestAncestor&gt;
 &lt;/SessionState&gt;</s:String></wpf:ResourceDictionary>
