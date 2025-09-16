@@ -54,6 +54,10 @@ public string _descripcion;
         {
             if (string.IsNullOrEmpty(value))
                 throw new ArgumentException("La Descripción no puede estar vacía.");
+            
+            if (value.Length > 400)
+                throw new ArgumentException("La Descripción debe tener entre 1 y 400 caracteres.");
+            
             _descripcion = value;
         }
         
