@@ -128,4 +128,15 @@ public class ItemTests
         var ex2 = Assert.ThrowsException<ArgumentException>(() => item.categoria = maslargo);
         Assert.AreEqual("La Categoria debe tener entre 1 y 40 caracteres.", ex2.Message);
     }
+    
+    [TestMethod]
+    public void createItem_WhenCatalogIsNullOrEmpty_ShouldAllow()
+    {
+        var item = new Item();
+        item.catalogo = "";
+        Assert.AreEqual("", item.catalogo);
+
+        item.catalogo = null;
+        Assert.AreEqual(null, item.catalogo);
+    }
 }

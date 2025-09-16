@@ -74,5 +74,9 @@ public string _descripcion;
             _categoria = value;
         } }
 
-    public string catalogo { get; set; }
+    private string _catalogo;
+    public string catalogo 
+    { get => _catalogo;
+         set{}
+    }
 }
