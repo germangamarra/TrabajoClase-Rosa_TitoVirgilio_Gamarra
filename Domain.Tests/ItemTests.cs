@@ -95,7 +95,7 @@ public class ItemTests
             var item = new Item();
             item.descripcion = "";
         });
-        Assert.AreEqual("lA Descripción no puede estar vacía.", ex.Message);
+        Assert.AreEqual("La Descripción no puede estar vacía.", ex.Message);
     }
     
 }

@@ -46,8 +46,19 @@ public class Item
           _modelo = value;
         }
     }
-
-    public string descripcion { get; set; }
+public string _descripcion;
+    public string descripcion
+    {
+        get => _descripcion;
+        set
+        {
+            if (string.IsNullOrEmpty(value))
+                throw new ArgumentException("La Descripción no puede estar vacía.");
+            _descripcion = value;
+        }
+        
+        
+    }
     public string categoria { get; set; }
     public string catalogo { get; set; }
 }
