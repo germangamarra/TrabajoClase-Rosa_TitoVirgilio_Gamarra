@@ -78,4 +78,14 @@ public class ItemTests
         item.modelo = null;
         Assert.AreEqual(null, item.modelo);
     }
+
+    [TestMethod]
+    public void CreateItem_WhenModeloLengthIsOutOfRange_ShouldThrowArgumentException()
+{
+    var item = new Item();
+    string largo = new string('a', 61);
+    var ex = Assert.ThrowsException<ArgumentException>(() => item.modelo = largo);
+    Assert.AreEqual("El modelo debe tener hasta 60 caracteres.", ex.Message);
+}
+
 }
