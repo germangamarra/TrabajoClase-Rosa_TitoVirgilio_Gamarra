@@ -79,6 +79,8 @@ public string _descripcion;
     { get => _catalogo;
         set
         {
+            if (value != null && value.Length > 120)
+                throw new ArgumentException("El catalogo debe de tener entre 1 y 120 caracteres");
             _catalogo = value;
         }
     }
