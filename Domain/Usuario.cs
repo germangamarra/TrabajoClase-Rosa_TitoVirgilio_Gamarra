@@ -19,14 +19,28 @@ public class Usuario
         }
     }
 
-    public string Apellido { get => apellido;
+    public string Apellido {
+        get => apellido;
         set
         {
             if (string.IsNullOrEmpty(value))
                 throw new ArgumentException("El Apellido no puede estar vacío.");
             apellido = value;
-        } }
-    public string Email { get; set; }
+        }
+        
+    }
+
+    public string Email
+    {
+        get => email;
+        set
+        {
+            if (string.IsNullOrEmpty(value))
+                throw new ArgumentException("El Email no puede estar vacío.");
+            email = value;
+        }
+    }
+
     public DateTime FechaNacimiento { get; set; }
     public string Contrasenia { get; set; }
 
