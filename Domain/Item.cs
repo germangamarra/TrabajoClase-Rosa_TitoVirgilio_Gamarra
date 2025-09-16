@@ -69,6 +69,8 @@ public string _descripcion;
     { get => _categoria;
         set
         {
+            if (value != null && value.Length > 40)
+                throw new ArgumentException("La Categoria debe tener entre 1 y 40 caracteres.");
             _categoria = value;
         } }
 
