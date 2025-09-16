@@ -77,6 +77,9 @@ public string _descripcion;
     private string _catalogo;
     public string catalogo 
     { get => _catalogo;
-         set{}
+        set
+        {
+            _catalogo = value;
+        }
     }
 }
