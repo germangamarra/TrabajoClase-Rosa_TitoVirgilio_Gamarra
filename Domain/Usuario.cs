@@ -54,7 +54,16 @@ public class Usuario
         }
     }
 
-    public string Contrasenia { get; set; }
+    public string Contrasenia
+    {
+        get => contrasenia;
+        set
+        {
+            if (string.IsNullOrEmpty(value))
+                throw new ArgumentException("La contraseña no puede estar vacía.");
+            contrasenia = value;
+        }
+    }
 
         public Usuario(string nombre, string apellido, string email, DateTime fechaNacimiento, string contrasenia)
         {
