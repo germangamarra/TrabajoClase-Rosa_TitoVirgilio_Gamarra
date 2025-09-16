@@ -26,4 +26,20 @@ public class UsuarioTests
         Assert.AreEqual(contrasenia, usuario.Contrasenia);
     }
     
+    [TestMethod]
+    public void CreateUser_WhenEmptyName_ShouldThrowArgumentException()
+    {   
+    
+        string nombre = "";
+        string apellido = "Pérez";
+        string email = "juanperez@mail.com";
+        var fecha = new DateTime(2000,12,31); 
+        string contrasenia = "1234";
+        
+        var ex = Assert.ThrowsException<ArgumentException>(() => {
+            var user = new Usuario(nombre, apellido, email, fecha, contrasenia);
+        });
+        
+        Assert.AreEqual("El Nombre no puede estar vacío.", ex.Message);
+    }
 }
