@@ -98,4 +98,13 @@ public class ItemTests
         Assert.AreEqual("La Descripción no puede estar vacía.", ex.Message);
     }
     
+    [TestMethod]
+    public void CreateItem_WhenDescriptionLengthIsOutOfRange_ShouldThrowArgumentException()
+    {
+        var item = new Item();
+
+        string maslargo = new string('a', 401);
+        var ex2 = Assert.ThrowsException<ArgumentException>(() => item.descripcion = maslargo);
+        Assert.AreEqual("La Descripción debe tener entre 1 y 400 caracteres.", ex2.Message);
+    }
 }
