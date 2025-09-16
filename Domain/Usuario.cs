@@ -2,7 +2,23 @@ namespace Domain;
 
 public class Usuario
 {
-    public string Nombre { get; set; }
+    private string nombre;
+    private string apellido;
+    private string email;
+    private DateTime fecha;
+    private string contrasenia;
+
+    public string Nombre
+    {
+        get => nombre;
+        set
+        {
+            if (string.IsNullOrEmpty(value))
+                throw new ArgumentException("El Nombre no puede estar vacío.");
+            nombre = value;
+        }
+    }
+
     public string Apellido { get; set; }
     public string Email { get; set; }
     public DateTime FechaNacimiento { get; set; }
