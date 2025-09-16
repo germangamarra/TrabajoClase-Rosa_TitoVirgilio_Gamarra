@@ -46,10 +46,10 @@ public class Usuario
         get => fecha;
         set
         {
-            if (fecha == DateTime.MinValue)
+            if (value == DateTime.MinValue)
                 throw new ArgumentException("La Fecha no puede estar vacía.");
-            //if (fecha > DateTime.Now)
-            //  throw new ArgumentException("La fecha no puede ser en el futuro.")
+            if (value > DateTime.Now)
+                throw new ArgumentException("La fecha no puede ser en el futuro.");
             fecha = value;
         }
     }
