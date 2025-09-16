@@ -65,7 +65,12 @@ public string _descripcion;
     }
  
     private string _categoria;
-    public string categoria { get => _categoria; set{} }
+    public string categoria 
+    { get => _categoria;
+        set
+        {
+            _categoria = value;
+        } }
 
     public string catalogo { get; set; }
 }
