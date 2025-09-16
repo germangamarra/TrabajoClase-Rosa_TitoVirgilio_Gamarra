@@ -41,8 +41,7 @@ public class Item
         get => _modelo;
         set
         {
-            if (string.IsNullOrEmpty(value))
-                throw new ArgumentException("El modelo no puede estar vacío.");
+          _modelo = value;
         }
     }
 
