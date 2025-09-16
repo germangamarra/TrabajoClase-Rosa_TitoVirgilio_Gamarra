@@ -139,4 +139,14 @@ public class ItemTests
         item.catalogo = null;
         Assert.AreEqual(null, item.catalogo);
     }
+        
+    [TestMethod]
+    public void CreateItem_WhenCatalogLengthIsOutOfRange_ShouldThrowArgumentException()
+    {
+        var item = new Item();
+
+        string maslargo = new string('a', 121);
+        var ex2 = Assert.ThrowsException<ArgumentException>(() => item.catalogo = maslargo);
+        Assert.AreEqual("El catalogo debe de tener entre 1 y 120 caracteres", ex2.Message);
+    }
 }
