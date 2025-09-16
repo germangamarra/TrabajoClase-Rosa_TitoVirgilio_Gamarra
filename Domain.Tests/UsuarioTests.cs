@@ -85,14 +85,14 @@ public class UsuarioTests
         string nombre = "Juan";
         string apellido = "Perez";
         string email = "juanperez@mail.com";
-        var fecha = new DateTime(); 
+        var fecha = DateTime.MinValue; 
         string contrasenia = "1234";
         
         var ex = Assert.ThrowsException<ArgumentException>(() => {
             var user = new Usuario(nombre, apellido, email, fecha, contrasenia);
         });
         
-        Assert.AreEqual("La fecha no puede estar vacía.", ex.Message);
+        Assert.AreEqual("La Fecha no puede estar vacía.", ex.Message);
     }
     
 }

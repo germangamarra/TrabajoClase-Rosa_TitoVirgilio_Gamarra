@@ -40,12 +40,20 @@ public class Usuario
             email = value;
         }
     }
-// if (fecha == DateTime.MinValue)
-    throw new ArgumentException("La fecha no puede estar vacía.");
-    //if (fecha > DateTime.Now)
-    //  throw new ArgumentException("La fecha no puede ser en el futuro.")
-    fecha = value;
-    public DateTime FechaNacimiento { get; set; }
+// 
+    public DateTime FechaNacimiento
+    {
+        get => fecha;
+        set
+        {
+            if (fecha == DateTime.MinValue)
+                throw new ArgumentException("La Fecha no puede estar vacía.");
+            //if (fecha > DateTime.Now)
+            //  throw new ArgumentException("La fecha no puede ser en el futuro.")
+            fecha = value;
+        }
+    }
+
     public string Contrasenia { get; set; }
 
         public Usuario(string nombre, string apellido, string email, DateTime fechaNacimiento, string contrasenia)
