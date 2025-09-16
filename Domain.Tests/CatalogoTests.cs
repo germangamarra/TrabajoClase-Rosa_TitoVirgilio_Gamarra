@@ -22,7 +22,7 @@ public class CatalogoTests
         var ex = Assert.ThrowsException<ArgumentException>(() =>
         {
             var catalogo = new Catalogo();
-            catalogo.titulo = "titulo";
+            catalogo.titulo = "";
         });
         Assert.AreEqual("El título no puede estar vacío.", ex.Message);
     }
