@@ -12,7 +12,7 @@ public class UsuarioTests
         string nombre = "Juan";
         string apellido = "Pérez";
         string email = "juanperez@mail.com";
-        string fecha = "12-31-2000"; // MM-DD-YYYY
+        var fecha = new DateTime(2000,12,31); // MM-DD-YYYY Esto falta comprobarlo aun
         string contrasenia = "1234";
 
         // Act
