@@ -85,6 +85,6 @@ public string _descripcion;
     }
     public Item()
     {
-
+        id = ++_contador;
     }
 }
