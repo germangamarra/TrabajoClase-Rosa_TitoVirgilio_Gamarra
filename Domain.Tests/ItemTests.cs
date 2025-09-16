@@ -12,21 +12,21 @@ public class ItemTests
         Item item = new Item();
         //Act
         
-        item.titulo = "titulo";
-        item.marca = "";
-        item.modelo = "";
-        item.descripcion = "obligatoria";
-        item.categoria = "";
-        item.catalogo = "";
+        item.Title = "titulo";
+        item.Brand = "";
+        item.Model = "";
+        item.Description = "obligatoria";
+        item.Category = "";
+        item.Catalog = "";
         //Assert
-        Assert.IsTrue(item.id > 0);  
+        Assert.IsTrue(item.Id > 0);  
 
-        Assert.AreEqual("titulo", item.titulo);
-        Assert.AreEqual("", item.marca);
-        Assert.AreEqual("", item.modelo);
-        Assert.AreEqual("obligatoria", item.descripcion);
-        Assert.AreEqual("", item.categoria);
-        Assert.AreEqual("", item.catalogo);
+        Assert.AreEqual("titulo", item.Title);
+        Assert.AreEqual("", item.Brand);
+        Assert.AreEqual("", item.Model);
+        Assert.AreEqual("obligatoria", item.Description);
+        Assert.AreEqual("", item.Category);
+        Assert.AreEqual("", item.Catalog);
     }
 
     [TestMethod]
@@ -36,8 +36,8 @@ public class ItemTests
         var item2 = new Item();
         var item3 = new Item();
 
-        Assert.AreEqual(item1.id + 1, item2.id);
-        Assert.AreEqual(item2.id + 1, item3.id);
+        Assert.AreEqual(item1.Id + 1, item2.Id);
+        Assert.AreEqual(item2.Id + 1, item3.Id);
     }
 
     
@@ -46,7 +46,7 @@ public class ItemTests
     {
         var ex = Assert.ThrowsException<ArgumentException>(() => {
             var item = new Item();
-            item.titulo = "";
+            item.Title = "";
         });
         Assert.AreEqual("El título no puede estar vacío.", ex.Message);
     }
@@ -56,28 +56,28 @@ public class ItemTests
     {
         var item = new Item();
 
-        string maslargo = new string('a', 121);
-        var ex2 = Assert.ThrowsException<ArgumentException>(() => item.titulo = maslargo);
-        Assert.AreEqual("El título debe tener entre 1 y 120 caracteres.", ex2.Message);
+        string longer = new string('a', 121);
+        var Ex2 = Assert.ThrowsException<ArgumentException>(() => item.Title = longer);
+        Assert.AreEqual("El título debe tener entre 1 y 120 caracteres.", Ex2.Message);
     }
     
     [TestMethod]
     public void CreateItem_WhenMarcaIsNullOrEmpty_ShouldAllow()
     {
         var item = new Item();
-        item.marca = "";
-        Assert.AreEqual("", item.marca);
+        item.Brand = "";
+        Assert.AreEqual("", item.Brand);
 
-        item.marca = null;
-        Assert.AreEqual(null, item.marca);
+        item.Brand = null;
+        Assert.AreEqual(null, item.Brand);
     }
 
     [TestMethod]
     public void CreateItem_WhenMarcaLengthIsOutOfRange_ShouldThrowArgumentException()
     {
         var item = new Item();
-        string largo = new string('a', 61);
-        var ex = Assert.ThrowsException<ArgumentException>(() => item.marca = largo);
+        string longstr = new string('a', 61);
+        var ex = Assert.ThrowsException<ArgumentException>(() => item.Brand = longstr);
         Assert.AreEqual("La marca debe tener entre 1 y 60 caracteres.", ex.Message);
     }
     
@@ -85,19 +85,19 @@ public class ItemTests
     public void createItem_WhenModeloIsNullOrEmpty_ShouldAllow()
     {
         var item = new Item();
-        item.modelo = "";
-        Assert.AreEqual("", item.modelo);
+        item.Model = "";
+        Assert.AreEqual("", item.Model);
 
-        item.modelo = null;
-        Assert.AreEqual(null, item.modelo);
+        item.Model = null;
+        Assert.AreEqual(null, item.Model);
     }
 
     [TestMethod]
     public void CreateItem_WhenModeloLengthIsOutOfRange_ShouldThrowArgumentException()
 {
     var item = new Item();
-    string largo = new string('a', 61);
-    var ex = Assert.ThrowsException<ArgumentException>(() => item.modelo = largo);
+    string longstr = new string('a', 61);
+    var ex = Assert.ThrowsException<ArgumentException>(() => item.Model = longstr);
     Assert.AreEqual("El modelo debe tener entre 1 y 60 caracteres.", ex.Message);
 }
     
@@ -106,7 +106,7 @@ public class ItemTests
     {
         var ex = Assert.ThrowsException<ArgumentException>(() => {
             var item = new Item();
-            item.descripcion = "";
+            item.Description = "";
         });
         Assert.AreEqual("La Descripción no puede estar vacía.", ex.Message);
     }
@@ -116,8 +116,8 @@ public class ItemTests
     {
         var item = new Item();
 
-        string maslargo = new string('a', 401);
-        var ex2 = Assert.ThrowsException<ArgumentException>(() => item.descripcion = maslargo);
+        string longer = new string('a', 401);
+        var ex2 = Assert.ThrowsException<ArgumentException>(() => item.Description = longer);
         Assert.AreEqual("La Descripción debe tener entre 1 y 400 caracteres.", ex2.Message);
     }
     
@@ -125,11 +125,11 @@ public class ItemTests
     public void createItem_WhenCategoryIsNullOrEmpty_ShouldAllow()
     {
         var item = new Item();
-        item.categoria = "";
-        Assert.AreEqual("", item.categoria);
+        item.Category = "";
+        Assert.AreEqual("", item.Category);
 
-        item.categoria = null;
-        Assert.AreEqual(null, item.categoria);
+        item.Category = null;
+        Assert.AreEqual(null, item.Category);
     }
     
     [TestMethod]
@@ -137,8 +137,8 @@ public class ItemTests
     {
         var item = new Item();
 
-        string maslargo = new string('a', 41);
-        var ex2 = Assert.ThrowsException<ArgumentException>(() => item.categoria = maslargo);
+        string longer = new string('a', 41);
+        var ex2 = Assert.ThrowsException<ArgumentException>(() => item.Category = longer);
         Assert.AreEqual("La Categoria debe tener entre 1 y 40 caracteres.", ex2.Message);
     }
     
@@ -146,11 +146,11 @@ public class ItemTests
     public void createItem_WhenCatalogIsNullOrEmpty_ShouldAllow()
     {
         var item = new Item();
-        item.catalogo = "";
-        Assert.AreEqual("", item.catalogo);
+        item.Catalog = "";
+        Assert.AreEqual("", item.Catalog);
 
-        item.catalogo = null;
-        Assert.AreEqual(null, item.catalogo);
+        item.Catalog = null;
+        Assert.AreEqual(null, item.Catalog);
     }
         
     [TestMethod]
@@ -158,8 +158,8 @@ public class ItemTests
     {
         var item = new Item();
 
-        string maslargo = new string('a', 121);
-        var ex2 = Assert.ThrowsException<ArgumentException>(() => item.catalogo = maslargo);
+        string longer = new string('a', 121);
+        var ex2 = Assert.ThrowsException<ArgumentException>(() => item.Catalog = longer);
         Assert.AreEqual("El catalogo debe de tener entre 1 y 120 caracteres", ex2.Message);
     }
 }

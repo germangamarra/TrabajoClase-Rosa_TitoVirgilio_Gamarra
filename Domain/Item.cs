@@ -2,14 +2,14 @@ namespace Domain;
 
 public class Item
 {
-    private string _titulo;
+    private string _title;
     
-    private static int _contador = 0; 
-    public int id { get; private set; }
+    private static int _counter = 0; 
+    public int Id { get; private set; }
 
-    public string titulo
+    public string Title
     {
-        get => _titulo;
+        get => _title;
         set
         {
             if (string.IsNullOrEmpty(value))
@@ -18,37 +18,38 @@ public class Item
             if (value.Length > 120)
                 throw new ArgumentException("El título debe tener entre 1 y 120 caracteres.");
 
-            _titulo = value;
+            _title = value;
         }
     }
 
     
-    private string _marca;  
-    public string marca
+    private string _brand;  
+    public string Brand
     {
-        get => _marca;
+        get => _brand;
         set
         {
             if (value != null && value.Length > 60)
                 throw new ArgumentException("La marca debe tener entre 1 y 60 caracteres.");
-            _marca = value;
+            _brand = value;
         }
     }
-    private string _modelo;
-    public string modelo
+    
+    private string _model;
+    public string Model
     {
-        get => _modelo;
+        get => _model;
         set
         {
             if (value != null && value.Length > 60)
                 throw new ArgumentException("El modelo debe tener entre 1 y 60 caracteres.");
-            _modelo = value;
+            _model = value;
         }
     }
-public string _descripcion;
-    public string descripcion
+public string _description;
+    public string Description
     {
-        get => _descripcion;
+        get => _description;
         set
         {
             if (string.IsNullOrEmpty(value))
@@ -57,34 +58,33 @@ public string _descripcion;
             if (value.Length > 400)
                 throw new ArgumentException("La Descripción debe tener entre 1 y 400 caracteres.");
             
-            _descripcion = value;
+            _description = value;
         }
-        
         
     }
  
-    private string _categoria;
-    public string categoria 
-    { get => _categoria;
+    private string _category;
+    public string Category 
+    { get => _category;
         set
         {
             if (value != null && value.Length > 40)
                 throw new ArgumentException("La Categoria debe tener entre 1 y 40 caracteres.");
-            _categoria = value;
+            _category = value;
         } }
 
-    private string _catalogo;
-    public string catalogo 
-    { get => _catalogo;
+    private string _catalog;
+    public string Catalog
+    { get => _catalog;
         set
         {
             if (value != null && value.Length > 120)
                 throw new ArgumentException("El catalogo debe de tener entre 1 y 120 caracteres");
-            _catalogo = value;
+            _catalog = value;
         }
     }
     public Item()
     {
-        id = ++_contador;
+        Id = ++_counter;
     }
 }
