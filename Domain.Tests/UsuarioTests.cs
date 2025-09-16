@@ -9,72 +9,72 @@ public class UsuarioTests
     public void CreateUser_WithValidData_ShouldCreateSuccessfully()
     {
         // Arrange
-        string nombre = "Juan";
-        string apellido = "Pérez";
+        string Name = "Juan";
+        string Surname = "Pérez";
         string email = "juanperez@mail.com";
-        var fecha = new DateTime(2000,12,31); // MM-DD-YYYY Esto falta comprobarlo aun
-        string contrasenia = "1234";
+        var Date = new DateTime(2000,12,31); // MM-DD-YYYY Esto falta comprobarlo aun
+        string Password = "1234";
 
         // Act
-        Usuario usuario = new Usuario(nombre, apellido, email, fecha, contrasenia);
+        Usuario usuario = new Usuario(Name, Surname, email, Date, Password);
 
         // Assert
-        Assert.AreEqual(nombre, usuario.Nombre);
-        Assert.AreEqual(apellido, usuario.Apellido);
+        Assert.AreEqual(Name, usuario.Nombre);
+        Assert.AreEqual(Surname, usuario.Apellido);
         Assert.AreEqual(email, usuario.Email);
         Assert.AreEqual(new DateTime(2000, 12, 31), usuario.FechaNacimiento);
-        Assert.AreEqual(contrasenia, usuario.Contrasenia);
+        Assert.AreEqual(Password, usuario.Contrasenia);
     }
     
     [TestMethod]
     public void CreateUser_WhenEmptyName_ShouldThrowArgumentException()
     {   
     
-        string nombre = "";
-        string apellido = "Pérez";
+        string Name = "";
+        string Surname = "Pérez";
         string email = "juanperez@mail.com";
-        var fecha = new DateTime(2000,12,31); 
-        string contrasenia = "1234";
+        var Date = new DateTime(2000,12,31); 
+        string Password = "1234";
         
         var ex = Assert.ThrowsException<ArgumentException>(() => {
-            var user = new Usuario(nombre, apellido, email, fecha, contrasenia);
+            var user = new Usuario(Name, Surname, email, Date, Password);
         });
         
-        Assert.AreEqual("El Nombre no puede estar vacío.", ex.Message);
+        Assert.AreEqual("Name can not be empty", ex.Message);
     }
     
     [TestMethod]
     public void CreateUser_WhenEmptySurname_ShouldThrowArgumentException()
     {   
     
-        string nombre = "Juan";
-        string apellido = "";
+        string Name = "Juan";
+        string Surname = "";
         string email = "juanperez@mail.com";
-        var fecha = new DateTime(); 
-        string contrasenia = "1234";
+        var Date = new DateTime(); 
+        string Password = "1234";
         
         var ex = Assert.ThrowsException<ArgumentException>(() => {
-            var user = new Usuario(nombre, apellido, email, fecha, contrasenia);
+            var user = new Usuario(Name, Surname, email, Date, Password);
         });
         
-        Assert.AreEqual("El Apellido no puede estar vacío.", ex.Message);
+        Assert.AreEqual("Surname can not be empty", ex.Message);
     }
     
     [TestMethod]
     public void CreateUser_WhenEmptyMail_ShouldThrowArgumentException()
     {   
     
-        string nombre = "Juan";
-        string apellido = "Perez";
+        string Name = "Juan";
+        string Surname = "Perez";
         string email = "";
-        var fecha = new DateTime(2000,12,31); 
-        string contrasenia = "1234";
+        var Date = new DateTime(2000,12,31); 
+        string Password = "1234";
         
         var ex = Assert.ThrowsException<ArgumentException>(() => {
-            var user = new Usuario(nombre, apellido, email, fecha, contrasenia);
+            var user = new Usuario(Name, Surname, email, Date, Password);
         });
         
-        Assert.AreEqual("El Email no puede estar vacío.", ex.Message);
+        Assert.AreEqual("Email can not be empty", ex.Message);
     }
     
     
@@ -82,51 +82,76 @@ public class UsuarioTests
     public void CreateUser_WhenEmptyDate_ShouldThrowArgumentException()
     {   
     
-        string nombre = "Juan";
-        string apellido = "Perez";
+        string Name = "Juan";
+        string Surname = "Perez";
         string email = "juanperez@mail.com";
-        var fecha = DateTime.MinValue; 
-        string contrasenia = "1234";
+        var Date = DateTime.MinValue; 
+        string Password = "1234";
         
         var ex = Assert.ThrowsException<ArgumentException>(() => {
-            var user = new Usuario(nombre, apellido, email, fecha, contrasenia);
+            var user = new Usuario(Name, Surname, email, Date, Password);
         });
         
-        Assert.AreEqual("La Fecha no puede estar vacía.", ex.Message);
+        Assert.AreEqual("Date can not be empty", ex.Message);
     }
     
     [TestMethod]
     public void CreateUser_DateIsInTheFuture_ShouldThrowArgumentException()
     {   
     
-        string nombre = "Juan";
-        string apellido = "Perez";
+        string Name = "Juan";
+        string Surname = "Perez";
         string email = "juanperez@mail.com";
-        var fecha = DateTime.Now.AddMonths(2); 
-        string contrasenia = "1234";
+        var Date = DateTime.Now.AddMonths(2); 
+        string Password = "1234";
         
         var ex = Assert.ThrowsException<ArgumentException>(() => {
-            var user = new Usuario(nombre, apellido, email, fecha, contrasenia);
+            var user = new Usuario(Name, Surname, email, Date, Password);
         });
         
-        Assert.AreEqual("La fecha no puede ser en el futuro.", ex.Message);
+        Assert.AreEqual("Date can not be in the future", ex.Message);
     }
     
     [TestMethod]
     public void CreateUser_WhenEmptyPassWord_ShouldThrowArgumentException()
     {   
     
-        string nombre = "Juan";
-        string apellido = "Perez";
+        string Name = "Juan";
+        string Surname = "Perez";
         string email = "juanperez@mail.com";
-        var fecha = new DateTime(2000,12,31); 
-        string contrasenia = "";
+        var Date = new DateTime(2000,12,31); 
+        string Password = "";
         
         var ex = Assert.ThrowsException<ArgumentException>(() => {
-            var user = new Usuario(nombre, apellido, email, fecha, contrasenia);
+            var user = new Usuario(Name, Surname, email, Date, Password);
         });
         
-        Assert.AreEqual("La contraseña no puede estar vacía.", ex.Message);
+        Assert.AreEqual("Password can not be empty", ex.Message);
     }
+    /*
+    
+    [DataTestMethod]
+    [DataRow("")]                       
+    [DataRow("   ")]                    
+    [DataRow(null)]                     
+    [DataRow("sin-arroba.com")]         
+    [DataRow("user@")]                  
+    [DataRow("@domain.com")]           
+    [DataRow("user@domain")]           
+    [DataRow("user@.com")]              
+    [DataRow("user@domain..com")]       
+    [DataRow("user domain@com")]        
+    [DataRow("user@domain,com")]        
+    public void CreateUser_WithInvalidEmail_ShouldThrowArgumentException(string badEmail)
+    {
+        // Arrange
+        Func<Usuario> build = () => new Usuario(VNombre, VApellido, badEmail, VFecha, VPassword);
 
+        // Act
+        var ex = Assert.ThrowsException<ArgumentException>(() => _ = build());
+
+        // Assert
+        StringAssert.Contains(ex.Message, "Email");
+    }
+*/
 }

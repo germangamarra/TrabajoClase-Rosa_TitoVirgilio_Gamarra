@@ -14,7 +14,7 @@ public class Usuario
         set
         {
             if (string.IsNullOrEmpty(value))
-                throw new ArgumentException("El Nombre no puede estar vacío.");
+                throw new ArgumentException("Name can not be empty");
             nombre = value;
         }
     }
@@ -24,7 +24,7 @@ public class Usuario
         set
         {
             if (string.IsNullOrEmpty(value))
-                throw new ArgumentException("El Apellido no puede estar vacío.");
+                throw new ArgumentException("Surname can not be empty");
             apellido = value;
         }
         
@@ -36,7 +36,7 @@ public class Usuario
         set
         {
             if (string.IsNullOrEmpty(value))
-                throw new ArgumentException("El Email no puede estar vacío.");
+                throw new ArgumentException("Email can not be empty");
             email = value;
         }
     }
@@ -47,9 +47,9 @@ public class Usuario
         set
         {
             if (value == DateTime.MinValue)
-                throw new ArgumentException("La Fecha no puede estar vacía.");
+                throw new ArgumentException("Date can not be empty");
             if (value > DateTime.Now)
-                throw new ArgumentException("La fecha no puede ser en el futuro.");
+                throw new ArgumentException("Date can not be in the future");
             fecha = value;
         }
     }
@@ -60,7 +60,7 @@ public class Usuario
         set
         {
             if (string.IsNullOrEmpty(value))
-                throw new ArgumentException("La contraseña no puede estar vacía.");
+                throw new ArgumentException("Password can not be empty");
             contrasenia = value;
         }
     }
