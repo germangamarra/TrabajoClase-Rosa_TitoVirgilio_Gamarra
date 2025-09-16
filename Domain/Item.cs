@@ -41,6 +41,8 @@ public class Item
         get => _modelo;
         set
         {
+            if (value != null && value.Length > 60)
+                throw new ArgumentException("El modelo debe tener hasta 60 caracteres.");
           _modelo = value;
         }
     }
