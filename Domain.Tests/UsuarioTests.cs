@@ -50,7 +50,7 @@ public class UsuarioTests
         string nombre = "Juan";
         string apellido = "";
         string email = "juanperez@mail.com";
-        var fecha = new DateTime(2000,12,31); 
+        var fecha = new DateTime(); 
         string contrasenia = "1234";
         
         var ex = Assert.ThrowsException<ArgumentException>(() => {
@@ -75,6 +75,24 @@ public class UsuarioTests
         });
         
         Assert.AreEqual("El Email no puede estar vacío.", ex.Message);
+    }
+    
+    
+    [TestMethod]
+    public void CreateUser_WhenEmptyDate_ShouldThrowArgumentException()
+    {   
+    
+        string nombre = "Juan";
+        string apellido = "Perez";
+        string email = "juanperez@mail.com";
+        var fecha = new DateTime(); 
+        string contrasenia = "1234";
+        
+        var ex = Assert.ThrowsException<ArgumentException>(() => {
+            var user = new Usuario(nombre, apellido, email, fecha, contrasenia);
+        });
+        
+        Assert.AreEqual("La fecha no puede estar vacía.", ex.Message);
     }
     
 }
