@@ -41,7 +41,7 @@ public class CatalogoTests
     public void CreateCatalogo_WhenDescriptionLengthIsOutRange_ShouldThrowException()
     {
         var catalogo = new Catalogo();
-        string descripcionLarga = new string('a', 300);
+        string descripcionLarga = new string('a', 403);
         var exDescripcion = Assert.ThrowsException<ArgumentException>(() => catalogo.descripcion  = descripcionLarga);
         Assert.AreEqual("La descripción debe de tener entre 1 y 400 caracteres.", exDescripcion.Message);
     }
