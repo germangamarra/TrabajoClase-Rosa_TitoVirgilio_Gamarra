@@ -4,8 +4,8 @@ public class Item
 {
     private string _titulo;
     
-    
-    public int id { get; set; }
+    private static int _contador = 0; 
+    public int id { get; private set; }
 
     public string titulo
     {
@@ -30,20 +30,19 @@ public class Item
         set
         {
             if (value != null && value.Length > 60)
-                throw new ArgumentException("La marca debe tener hasta 60 caracteres.");
+                throw new ArgumentException("La marca debe tener entre 1 y 60 caracteres.");
             _marca = value;
         }
     }
     private string _modelo;
-
     public string modelo
     {
         get => _modelo;
         set
         {
             if (value != null && value.Length > 60)
-                throw new ArgumentException("El modelo debe tener hasta 60 caracteres.");
-          _modelo = value;
+                throw new ArgumentException("El modelo debe tener entre 1 y 60 caracteres.");
+            _modelo = value;
         }
     }
 public string _descripcion;
@@ -83,5 +82,9 @@ public string _descripcion;
                 throw new ArgumentException("El catalogo debe de tener entre 1 y 120 caracteres");
             _catalogo = value;
         }
+    }
+    public Item()
+    {
+
     }
 }

@@ -11,7 +11,7 @@ public class ItemTests
         //Arrange
         Item item = new Item();
         //Act
-        item.id = 1;
+        
         item.titulo = "titulo";
         item.marca = "";
         item.modelo = "";
@@ -19,7 +19,8 @@ public class ItemTests
         item.categoria = "";
         item.catalogo = "";
         //Assert
-        Assert.AreEqual(1,item.id);
+        Assert.IsTrue(item.id > 0);  
+
         Assert.AreEqual("titulo", item.titulo);
         Assert.AreEqual("", item.marca);
         Assert.AreEqual("", item.modelo);
@@ -28,6 +29,18 @@ public class ItemTests
         Assert.AreEqual("", item.catalogo);
     }
 
+    [TestMethod]
+    public void CreateItem_WhenMultipleItems_ShouldIncrementId()
+    {
+        var item1 = new Item();
+        var item2 = new Item();
+        var item3 = new Item();
+
+        Assert.AreEqual(item1.id + 1, item2.id);
+        Assert.AreEqual(item2.id + 1, item3.id);
+    }
+
+    
     [TestMethod]
     public void CreateItem_WhenEmptyTitle_ShouldThrowArgumentException()
     {
@@ -65,7 +78,7 @@ public class ItemTests
         var item = new Item();
         string largo = new string('a', 61);
         var ex = Assert.ThrowsException<ArgumentException>(() => item.marca = largo);
-        Assert.AreEqual("La marca debe tener hasta 60 caracteres.", ex.Message);
+        Assert.AreEqual("La marca debe tener entre 1 y 60 caracteres.", ex.Message);
     }
     
     [TestMethod]
@@ -85,7 +98,7 @@ public class ItemTests
     var item = new Item();
     string largo = new string('a', 61);
     var ex = Assert.ThrowsException<ArgumentException>(() => item.modelo = largo);
-    Assert.AreEqual("El modelo debe tener hasta 60 caracteres.", ex.Message);
+    Assert.AreEqual("El modelo debe tener entre 1 y 60 caracteres.", ex.Message);
 }
     
     [TestMethod]
