@@ -87,5 +87,15 @@ public class ItemTests
     var ex = Assert.ThrowsException<ArgumentException>(() => item.modelo = largo);
     Assert.AreEqual("El modelo debe tener hasta 60 caracteres.", ex.Message);
 }
-
+    
+    [TestMethod]
+    public void CreateItem_WhenEmptyDescription_ShouldThrowArgumentException()
+    {
+        var ex = Assert.ThrowsException<ArgumentException>(() => {
+            var item = new Item();
+            item.descripcion = "";
+        });
+        Assert.AreEqual("lA Descripción no puede estar vacía.", ex.Message);
+    }
+    
 }
