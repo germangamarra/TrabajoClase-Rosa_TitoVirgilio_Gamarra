@@ -2,66 +2,66 @@ namespace Domain;
 
 public class Usuario
 {
-    private string nombre;
-    private string apellido;
-    private string email;
-    private DateTime fecha;
-    private string contrasenia;
+    private string _nombre;
+    private string _apellido;
+    private string _email;
+    private DateTime _fecha;
+    private string _contrasenia;
 
     public string Nombre
     {
-        get => nombre;
+        get => _nombre;
         set
         {
             if (string.IsNullOrEmpty(value))
                 throw new ArgumentException("Name can not be empty");
-            nombre = value;
+            _nombre = value;
         }
     }
 
     public string Apellido {
-        get => apellido;
+        get => _apellido;
         set
         {
             if (string.IsNullOrEmpty(value))
                 throw new ArgumentException("Surname can not be empty");
-            apellido = value;
+            _apellido = value;
         }
         
     }
 
     public string Email
     {
-        get => email;
+        get => _email;
         set
         {
             if (string.IsNullOrEmpty(value))
                 throw new ArgumentException("Email can not be empty");
-            email = value;
+            _email = value;
         }
     }
 // 
     public DateTime FechaNacimiento
     {
-        get => fecha;
+        get => _fecha;
         set
         {
             if (value == DateTime.MinValue)
                 throw new ArgumentException("Date can not be empty");
             if (value > DateTime.Now)
                 throw new ArgumentException("Date can not be in the future");
-            fecha = value;
+            _fecha = value;
         }
     }
 
     public string Contrasenia
     {
-        get => contrasenia;
+        get => _contrasenia;
         set
         {
             if (string.IsNullOrEmpty(value))
                 throw new ArgumentException("Password can not be empty");
-            contrasenia = value;
+            _contrasenia = value;
         }
     }
 

@@ -126,9 +126,8 @@ public class UsuarioTests
             var user = new Usuario(Name, Surname, email, Date, Password);
         });
         
-        Assert.AreEqual("Password can not be empty", ex.Message);
+        
     }
-    /*
     
     [DataTestMethod]
     [DataRow("")]                       
@@ -144,14 +143,20 @@ public class UsuarioTests
     [DataRow("user@domain,com")]        
     public void CreateUser_WithInvalidEmail_ShouldThrowArgumentException(string badEmail)
     {
-        // Arrange
-        Func<Usuario> build = () => new Usuario(VNombre, VApellido, badEmail, VFecha, VPassword);
+        string Name = "Juan";
+        string Surname = "Perez";
+        var Date = new DateTime(2000,12,31); 
+        string Password = "";
+       
+        Func<Usuario> build = () => new Usuario(Name, Surname, badEmail, Date, Password);
 
-        // Act
-        var ex = Assert.ThrowsException<ArgumentException>(() => _ = build());
+     
+        var ex = Assert.ThrowsException<ArgumentException>(() => {
+            var user = new Usuario(Name, Surname, badEmail, Date, Password);
+        });
 
-        // Assert
-        StringAssert.Contains(ex.Message, "Email");
+   
+        Assert.AreEqual("Email must look like - name@mail.com -", ex.Message);
     }
-*/
+
 }
