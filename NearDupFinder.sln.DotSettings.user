@@ -25,5 +25,6 @@
     &lt;TestId&gt;MSTest::6314449E-DEE8-4278-AACD-D5D82EBB521C::net8.0::Domain.Tests.ItemTests.CreateItem_WhenValidParameters_ShouldCreateItem&lt;/TestId&gt;&#xD;
     &lt;TestId&gt;MSTest::6314449E-DEE8-4278-AACD-D5D82EBB521C::net8.0::Domain.Tests.ItemTests.CreateItem_WhenEmptyTitle_ShouldThrowArgumentException&lt;/TestId&gt;&#xD;
     &lt;TestId&gt;MSTest::6314449E-DEE8-4278-AACD-D5D82EBB521C::net8.0::Domain.Tests.ItemTests.CreateItem_WithValidCatalog_ShouldAssignCatalog&lt;/TestId&gt;&#xD;
+    &lt;TestId&gt;MSTest::6314449E-DEE8-4278-AACD-D5D82EBB521C::net8.0::Domain.Tests.ItemTests.CreateItem_WithNullCatalog_ShouldThrowArgumentException&lt;/TestId&gt;&#xD;
   &lt;/TestAncestor&gt;&#xD;
 &lt;/SessionState&gt;</s:String></wpf:ResourceDictionary>

@@ -79,7 +79,6 @@ public string _description;
         set
         {
             if (value == null)
-                throw new ArgumentException("El catálogo es obligatorio.");
             _catalog = value;  }
     }
     public Item()
