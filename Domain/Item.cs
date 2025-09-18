@@ -74,8 +74,14 @@ public string _description;
         } }
 
     private Catalogo _catalog;
-    public Catalogo Catalog { get; set; }
-    
+    public Catalogo Catalog
+    { get => _catalog;
+        set
+        {
+            if (value == null)
+                throw new ArgumentException("El catálogo es obligatorio.");
+            _catalog = value;  }
+    }
     public Item()
     {
         Id = ++_counter;
