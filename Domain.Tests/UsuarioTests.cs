@@ -8,22 +8,24 @@ public class UsuarioTests
     [TestMethod]
     public void CreateUser_WithValidData_ShouldCreateSuccessfully()
     {
-        // Arrange
+
         string Name = "Juan";
         string Surname = "Pérez";
         string email = "juanperez@mail.com";
-        var Date = new DateTime(2000,12,31); // MM-DD-YYYY Esto falta comprobarlo aun
+        var Date = new DateTime(2000,12,31); 
         string Password = "1234";
+        bool Role = false;
 
-        // Act
-        Usuario usuario = new Usuario(Name, Surname, email, Date, Password);
+     
+        Usuario usuario = new Usuario(Name, Surname, email, Date, Password, Role);
 
-        // Assert
+        
         Assert.AreEqual(Name, usuario.Nombre);
         Assert.AreEqual(Surname, usuario.Apellido);
         Assert.AreEqual(email, usuario.Email);
         Assert.AreEqual(new DateTime(2000, 12, 31), usuario.FechaNacimiento);
         Assert.AreEqual(Password, usuario.Contrasenia);
+        Assert.AreEqual(Role, usuario.Role);
     }
     
     [TestMethod]
@@ -35,9 +37,10 @@ public class UsuarioTests
         string email = "juanperez@mail.com";
         var Date = new DateTime(2000,12,31); 
         string Password = "1234";
+        bool Role = false;
         
         var ex = Assert.ThrowsException<ArgumentException>(() => {
-            var user = new Usuario(Name, Surname, email, Date, Password);
+            var user = new Usuario(Name, Surname, email, Date, Password, Role);
         });
         
         Assert.AreEqual("Name can not be empty", ex.Message);
@@ -52,9 +55,10 @@ public class UsuarioTests
         string email = "juanperez@mail.com";
         var Date = new DateTime(); 
         string Password = "1234";
+        bool Role = false;
         
         var ex = Assert.ThrowsException<ArgumentException>(() => {
-            var user = new Usuario(Name, Surname, email, Date, Password);
+            var user = new Usuario(Name, Surname, email, Date, Password, Role);
         });
         
         Assert.AreEqual("Surname can not be empty", ex.Message);
@@ -69,14 +73,14 @@ public class UsuarioTests
         string email = "";
         var Date = new DateTime(2000,12,31); 
         string Password = "1234";
+        bool Role = false;
         
         var ex = Assert.ThrowsException<ArgumentException>(() => {
-            var user = new Usuario(Name, Surname, email, Date, Password);
+            var user = new Usuario(Name, Surname, email, Date, Password, Role);
         });
         
         Assert.AreEqual("Email must look like: name@mail.com", ex.Message);
     }
-    
     
     [TestMethod]
     public void CreateUser_WhenEmptyDate_ShouldThrowArgumentException()
@@ -87,9 +91,10 @@ public class UsuarioTests
         string email = "juanperez@mail.com";
         var Date = DateTime.MinValue; 
         string Password = "1234";
+        bool Role = false;
         
         var ex = Assert.ThrowsException<ArgumentException>(() => {
-            var user = new Usuario(Name, Surname, email, Date, Password);
+            var user = new Usuario(Name, Surname, email, Date, Password, Role);
         });
         
         Assert.AreEqual("Date can not be empty", ex.Message);
@@ -104,9 +109,10 @@ public class UsuarioTests
         string email = "juanperez@mail.com";
         var Date = DateTime.Now.AddMonths(2); 
         string Password = "1234";
+        bool Role = false;
         
         var ex = Assert.ThrowsException<ArgumentException>(() => {
-            var user = new Usuario(Name, Surname, email, Date, Password);
+            var user = new Usuario(Name, Surname, email, Date, Password, Role);
         });
         
         Assert.AreEqual("Date can not be in the future", ex.Message);
@@ -121,9 +127,10 @@ public class UsuarioTests
         string email = "juanperez@mail.com";
         var Date = new DateTime(2000,12,31); 
         string Password = "";
+        bool Role = false;
         
         var ex = Assert.ThrowsException<ArgumentException>(() => {
-            var user = new Usuario(Name, Surname, email, Date, Password);
+            var user = new Usuario(Name, Surname, email, Date, Password, Role);
         });
         
         
@@ -137,9 +144,10 @@ public class UsuarioTests
         var Date = new DateTime(2000,12,31); 
         string Password = "1234";
         string Email = "sin-arroba.com";
+        bool Role = false;
         
         var ex = Assert.ThrowsException<ArgumentException>(() => {
-            var user = new Usuario(Name, Surname, Email, Date, Password);
+            var user = new Usuario(Name, Surname, Email, Date, Password, Role);
         });
 
    
@@ -154,9 +162,10 @@ public class UsuarioTests
         var Date = new DateTime(2000,12,31); 
         string Password = "1234";
         string Email = "user@";
+        bool Role = false;
         
         var ex = Assert.ThrowsException<ArgumentException>(() => {
-            var user = new Usuario(Name, Surname, Email, Date, Password);
+            var user = new Usuario(Name, Surname, Email, Date, Password, Role);
         });
 
    
@@ -171,9 +180,10 @@ public class UsuarioTests
         var Date = new DateTime(2000,12,31); 
         string Password = "1234";
         string Email = "@domain.com";
+        bool Role = false;
         
         var ex = Assert.ThrowsException<ArgumentException>(() => {
-            var user = new Usuario(Name, Surname, Email, Date, Password);
+            var user = new Usuario(Name, Surname, Email, Date, Password, Role);
         });
 
    
@@ -188,9 +198,10 @@ public class UsuarioTests
         var Date = new DateTime(2000,12,31); 
         string Password = "1234";
         string Email = "user@.com";
+        bool Role = false;
         
         var ex = Assert.ThrowsException<ArgumentException>(() => {
-            var user = new Usuario(Name, Surname, Email, Date, Password);
+            var user = new Usuario(Name, Surname, Email, Date, Password, Role);
         });
 
    
@@ -205,9 +216,10 @@ public class UsuarioTests
         var Date = new DateTime(2000,12,31); 
         string Password = "1234";
         string Email = "user domain@com";
+        bool Role = false;
         
         var ex = Assert.ThrowsException<ArgumentException>(() => {
-            var user = new Usuario(Name, Surname, Email, Date, Password);
+            var user = new Usuario(Name, Surname, Email, Date, Password, Role);
         });
 
    

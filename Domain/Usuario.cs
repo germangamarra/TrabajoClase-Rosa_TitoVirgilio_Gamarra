@@ -9,6 +9,7 @@ public class Usuario
     private string _email;
     private DateTime _fecha;
     private string _contrasenia;
+    private bool _role;
 
     public string Nombre
     {
@@ -82,14 +83,23 @@ public class Usuario
             _contrasenia = value;
         }
     }
+    public bool Role
+    {
+        get => _role;
+        set
+        {
+            _role = value;
+        }
+    }
 
-        public Usuario(string nombre, string apellido, string email, DateTime fechaNacimiento, string contrasenia)
+        public Usuario(string nombre, string apellido, string email, DateTime fechaNacimiento, string contrasenia, bool  role)
         {
             Nombre = nombre;
             Apellido = apellido;
             Email = email;
             FechaNacimiento = fechaNacimiento;
             Contrasenia = contrasenia;
+            Role = role;
         }
     
 }
