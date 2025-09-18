@@ -1,0 +1,37 @@
+namespace Domain;
+
+public class Catalog
+{
+    private string _title;
+    private string _description;
+
+    public string Title
+    {
+        get => _title;
+        set
+        {
+            if (string.IsNullOrEmpty(value))
+                throw new ArgumentException("El título no puede estar vacío.");
+
+            if (value.Length > 120)
+                throw new ArgumentException("El título debe tener entre 1 y 120 caracteres.");
+
+            _title = value;
+        }
+    }
+
+    public string Description
+    {
+        get => _description;
+        set
+        {
+            if (value !=null && value.Length > 400)
+                throw new ArgumentException("La descripción debe de tener entre 1 y 400 caracteres.");
+            _description = value;
+        }
+    }
+
+   
+    
+    
+}
