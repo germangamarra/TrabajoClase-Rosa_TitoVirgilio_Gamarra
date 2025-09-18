@@ -129,15 +129,6 @@ public class UsuarioTests
         
     }
     
-    /*[DataTestMethod]
-    [DataRow("sin-arroba.com")]         
-    [DataRow("user@")]                  
-    [DataRow("@domain.com")]           
-    [DataRow("user@domain")]           
-    [DataRow("user@.com")]              
-    [DataRow("user@domain..com")]       
-    [DataRow("user domain@com")]        
-    [DataRow("user@domain,com")]        */
     [TestMethod]
     public void CreateUser_WithInvalidEmail_ShouldThrowArgumentException()
     {
@@ -154,5 +145,72 @@ public class UsuarioTests
    
         Assert.AreEqual("Email must look like: name@mail.com", ex.Message);
     }
+    
+    [TestMethod]
+    public void CreateUser_WithInvalidEmail_ShouldThrowArgumentException1()
+    {
+        string Name = "Juan";
+        string Surname = "Perez";
+        var Date = new DateTime(2000,12,31); 
+        string Password = "1234";
+        string Email = "user@";
+        
+        var ex = Assert.ThrowsException<ArgumentException>(() => {
+            var user = new Usuario(Name, Surname, Email, Date, Password);
+        });
 
+   
+        Assert.AreEqual("Email must look like: name@mail.com", ex.Message);
+    }
+    
+    [TestMethod]
+    public void CreateUser_WithInvalidEmail_ShouldThrowArgumentException2()
+    {
+        string Name = "Juan";
+        string Surname = "Perez";
+        var Date = new DateTime(2000,12,31); 
+        string Password = "1234";
+        string Email = "@domain.com";
+        
+        var ex = Assert.ThrowsException<ArgumentException>(() => {
+            var user = new Usuario(Name, Surname, Email, Date, Password);
+        });
+
+   
+        Assert.AreEqual("Email must look like: name@mail.com", ex.Message);
+    }
+    
+    [TestMethod]
+    public void CreateUser_WithInvalidEmail_ShouldThrowArgumentException3()
+    {
+        string Name = "Juan";
+        string Surname = "Perez";
+        var Date = new DateTime(2000,12,31); 
+        string Password = "1234";
+        string Email = "user@.com";
+        
+        var ex = Assert.ThrowsException<ArgumentException>(() => {
+            var user = new Usuario(Name, Surname, Email, Date, Password);
+        });
+
+   
+        Assert.AreEqual("Email must look like: name@mail.com", ex.Message);
+    }
+    
+    [TestMethod]
+    public void CreateUser_WithInvalidEmail_ShouldThrowArgumentException4()
+    {
+        string Name = "Juan";
+        string Surname = "Perez";
+        var Date = new DateTime(2000,12,31); 
+        string Password = "1234";
+        string Email = "user domain@com";
+        
+        var ex = Assert.ThrowsException<ArgumentException>(() => {
+            var user = new Usuario(Name, Surname, Email, Date, Password);
+        });
+
+   
+        Assert.AreEqual("Email must look like: name@mail.com", ex.Message);
+    }
 }
