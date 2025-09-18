@@ -1,3 +1,5 @@
+using System.Net.Mail;
+
 namespace Domain;
 
 public class Usuario
@@ -35,12 +37,28 @@ public class Usuario
         get => _email;
         set
         {
-            if (string.IsNullOrEmpty(value))
-                throw new ArgumentException("Email can not be empty");
-            _email = value;
+            if (!IsValidEmail(value))
+                throw new ArgumentException("Email must look like: name@mail.com");
+
+            _email = value.Trim();
         }
     }
-// 
+
+    private static bool IsValidEmail(string mail)
+    {
+        if (string.IsNullOrWhiteSpace(mail))
+            return false;
+
+        try
+        {
+            var addr = new MailAddress(mail);
+            return addr.Address == mail;
+        }
+        catch
+        {
+            return false;
+        }
+    }
     public DateTime FechaNacimiento
     {
         get => _fecha;
