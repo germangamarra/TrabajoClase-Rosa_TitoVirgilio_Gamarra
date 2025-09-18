@@ -86,5 +86,6 @@ public string _description;
     public Item()
     {
         Id = ++_counter;
+        
     }
 }
