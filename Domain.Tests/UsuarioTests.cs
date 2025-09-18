@@ -13,7 +13,7 @@ public class UsuarioTests
         string Surname = "Pérez";
         string email = "juanperez@mail.com";
         var Date = new DateTime(2000, 12, 31);
-        string Password = "1234";
+        string Password = "Ort2025!";
         bool Role = false;
 
 
@@ -36,7 +36,7 @@ public class UsuarioTests
         string Surname = "Pérez";
         string email = "juanperez@mail.com";
         var Date = new DateTime(2000, 12, 31);
-        string Password = "1234";
+        string Password = "Ort2025!";
         bool Role = false;
 
         var ex = Assert.ThrowsException<ArgumentException>(() =>
@@ -55,7 +55,7 @@ public class UsuarioTests
         string Surname = "";
         string email = "juanperez@mail.com";
         var Date = new DateTime();
-        string Password = "1234";
+        string Password = "Ort2025!";
         bool Role = false;
 
         var ex = Assert.ThrowsException<ArgumentException>(() =>
@@ -93,7 +93,7 @@ public class UsuarioTests
         string Surname = "Perez";
         string email = "juanperez@mail.com";
         var Date = DateTime.MinValue;
-        string Password = "1234";
+        string Password = "Ort2025!";
         bool Role = false;
 
         var ex = Assert.ThrowsException<ArgumentException>(() =>
@@ -112,7 +112,7 @@ public class UsuarioTests
         string Surname = "Perez";
         string email = "juanperez@mail.com";
         var Date = DateTime.Now.AddMonths(2);
-        string Password = "1234";
+        string Password = "Ort2025!";
         bool Role = false;
 
         var ex = Assert.ThrowsException<ArgumentException>(() =>
@@ -138,8 +138,7 @@ public class UsuarioTests
         {
             var user = new Usuario(Name, Surname, email, Date, Password, Role);
         });
-
-
+        Assert.AreEqual("Password should have one uppercase letter, one lowercase letter, one number, one special character, and be at least 8 characters long", ex.Message);
     }
 
     [TestMethod]
