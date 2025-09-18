@@ -254,6 +254,6 @@ public class UsuarioTests
             var user = new Usuario(Name, Surname, Email, Date, Password, Role);
         });
 
-        Assert.AreEqual("Password does not meet security requirements", ex.Message);
+        Assert.AreEqual("Password should have one uppercase letter, one lowercase letter, one number, one special character, and be at least 8 characters long", ex.Message);
     }
 }

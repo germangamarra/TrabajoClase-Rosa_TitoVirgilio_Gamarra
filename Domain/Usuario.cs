@@ -1,4 +1,5 @@
 using System.Net.Mail;
+using System.Text.RegularExpressions;
 
 namespace Domain;
 
@@ -78,10 +79,24 @@ public class Usuario
         get => _contrasenia;
         set
         {
-            if (string.IsNullOrEmpty(value))
-                throw new ArgumentException("Password can not be empty");
+            if (!IsValidPassword(value))
+                throw new ArgumentException("Password should have one uppercase letter, one lowercase letter, one number, one special character, and be at least 8 characters long");
             _contrasenia = value;
         }
+    }
+    
+    public static bool IsValidPassword(string password)
+    {
+        if (string.IsNullOrWhiteSpace(password)) return false;
+        
+        if (password.Length < 8) return false;
+        
+        bool hasUpper    = Regex.IsMatch(password, "[A-Z]");
+        bool hasLower    = Regex.IsMatch(password, "[a-z]");
+        bool hasDigit    = Regex.IsMatch(password, "[0-9]");
+        bool hasSpecial  = Regex.IsMatch(password, "[^a-zA-Z0-9]");
+
+        return hasUpper && hasLower && hasDigit && hasSpecial;
     }
     public bool Role
     {
