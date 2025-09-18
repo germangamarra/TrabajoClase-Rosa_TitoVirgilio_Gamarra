@@ -10,6 +10,8 @@ public class ItemTests
     {
         //Arrange
         Item item = new Item();
+        var catalogo = new Catalogo("Título", "Descripción");
+
         //Act
         
         item.Title = "titulo";
@@ -17,8 +19,7 @@ public class ItemTests
         item.Model = "";
         item.Description = "obligatoria";
         item.Category = "";
-        item.Catalog = "";
-        //Assert
+        item.Catalog = catalogo;
         Assert.IsTrue(item.Id > 0);  
 
         Assert.AreEqual("titulo", item.Title);
@@ -26,7 +27,7 @@ public class ItemTests
         Assert.AreEqual("", item.Model);
         Assert.AreEqual("obligatoria", item.Description);
         Assert.AreEqual("", item.Category);
-        Assert.AreEqual("", item.Catalog);
+        Assert.AreEqual(null, item.Catalog);
     }
 
     [TestMethod]
@@ -143,23 +144,19 @@ public class ItemTests
     }
     
     [TestMethod]
-    public void createItem_WhenCatalogIsNullOrEmpty_ShouldAllow()
+    public void CreateItem_WithValidCatalog_ShouldAssignCatalog()
     {
+        var catalog = new Catalogo("Título válido", "Descripción válida");
         var item = new Item();
-        item.Catalog = "";
-        Assert.AreEqual("", item.Catalog);
-
-        item.Catalog = null;
-        Assert.AreEqual(null, item.Catalog);
+        item.Catalog = catalog;
+        Assert.AreEqual(catalog, item.Catalog);
     }
         
     [TestMethod]
-    public void CreateItem_WhenCatalogLengthIsOutOfRange_ShouldThrowArgumentException()
+    public void CreateItem_WithNullCatalog_ShouldThrowArgumentException()
     {
         var item = new Item();
-
-        string longer = new string('a', 121);
-        var ex2 = Assert.ThrowsException<ArgumentException>(() => item.Catalog = longer);
-        Assert.AreEqual("El catalogo debe de tener entre 1 y 120 caracteres", ex2.Message);
+        var ex = Assert.ThrowsException<ArgumentException>(() => item.Catalog = null);
+        Assert.AreEqual("El catálogo es obligatorio.", ex.Message);
     }
 }

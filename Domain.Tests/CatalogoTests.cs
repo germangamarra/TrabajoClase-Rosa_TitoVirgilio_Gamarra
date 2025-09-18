@@ -7,13 +7,13 @@ public class CatalogoTests
     public void CreateCatalogo_WhenValidParameters_ShouldCreateCatalogo()
     {
         //Act
-        Catalogo catalogo = new Catalogo();
+        Catalogo catalog = new Catalogo("titulo", "descripcion");
         //Arrange
-        catalogo.titulo = "titulo";
-        catalogo.descripcion = "";
+        catalog.Title = "titulo";
+        catalog.Description = "";
         //Asserts
-        Assert.AreEqual("titulo", catalogo.titulo);
-        Assert.AreEqual("", catalogo.descripcion);
+        Assert.AreEqual("titulo", catalog.Title);
+        Assert.AreEqual("", catalog.Description);
     }
 
     [TestMethod]
@@ -21,8 +21,9 @@ public class CatalogoTests
     {
         var ex = Assert.ThrowsException<ArgumentException>(() =>
         {
-            var catalogo = new Catalogo();
-            catalogo.titulo = "";
+            var catalog = new Catalogo("","");
+            catalog.Title = "";
+            
         });
         Assert.AreEqual("El título no puede estar vacío.", ex.Message);
     }
@@ -30,20 +31,20 @@ public class CatalogoTests
     [TestMethod]
     public void CreateCatalogo_WhenTitleLengthIsOutRange_ShouldThrowException()
     {
-        var catalogo = new Catalogo();
+        var catalog = new Catalogo("","");
             
-        string largo = new string('a', 121);
-        var ex2 = Assert.ThrowsException<ArgumentException>(() => catalogo.titulo  = largo);
+        string longstr = new string('a', 121);
+        var ex2 = Assert.ThrowsException<ArgumentException>(() => catalog.Title  = longstr);
         Assert.AreEqual("El título debe tener entre 1 y 120 caracteres.", ex2.Message);
     }
 
     [TestMethod]
     public void CreateCatalogo_WhenDescriptionLengthIsOutRange_ShouldThrowException()
     {
-        var catalogo = new Catalogo();
-        string descripcionLarga = new string('a', 403);
-        var exDescripcion = Assert.ThrowsException<ArgumentException>(() => catalogo.descripcion  = descripcionLarga);
-        Assert.AreEqual("La descripción debe de tener entre 1 y 400 caracteres.", exDescripcion.Message);
+        var catalog = new Catalogo("","");
+        string descriptionLong = new string('a', 403);
+        var exDescription = Assert.ThrowsException<ArgumentException>(() => catalog.Description  = descriptionLong);
+        Assert.AreEqual("La descripción debe de tener entre 1 y 400 caracteres.", exDescription.Message);
     }
     
 }

@@ -73,14 +73,13 @@ public string _description;
             _category = value;
         } }
 
-    private string _catalog;
-    public string Catalog
+    private Catalogo _catalog;
+    public Catalogo Catalog
     { get => _catalog;
         set
         {
-            if (value != null && value.Length > 120)
-                throw new ArgumentException("El catalogo debe de tener entre 1 y 120 caracteres");
-            _catalog = value;
+            if (value == null)
+                throw new ArgumentException("El catálogo es obligatorio.");
         }
     }
     public Item()
