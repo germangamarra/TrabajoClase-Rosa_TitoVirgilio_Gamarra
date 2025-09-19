@@ -1,6 +1,6 @@
 namespace Domain;
 
-public class Catalogo
+public class Catalog
 {
     private string _title;
     private string _description;
@@ -18,6 +18,7 @@ public class Catalogo
 
             _title = value;
         }
+        
     }
 
     public string Description
@@ -31,7 +32,7 @@ public class Catalogo
         }
     }
 
-    public Catalogo(string titulo, string descripcion)
+    public Catalog(string titulo, string descripcion)
     {
         Title = titulo;
         Description = descripcion;

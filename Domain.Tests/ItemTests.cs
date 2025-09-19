@@ -6,11 +6,12 @@ using Domain;
 public class ItemTests
 {
     [TestMethod]
+    
     public void CreateItem_WhenValidParameters_ShouldCreateItem()
     {
         //Arrange
         Item item = new Item();
-        var catalogo = new Catalogo("Título", "Descripción");
+        var catalogo = new Catalog("Título", "Descripción");
 
         //Act
         
@@ -146,7 +147,7 @@ public class ItemTests
     [TestMethod]
     public void CreateItem_WithValidCatalog_ShouldAssignCatalog()
     {
-        var catalog = new Catalogo("Título válido", "Descripción válida");
+        var catalog = new Catalog("Título válido", "Descripción válida");
         var item = new Item();
         item.Catalog = catalog;
         Assert.AreEqual(catalog, item.Catalog);

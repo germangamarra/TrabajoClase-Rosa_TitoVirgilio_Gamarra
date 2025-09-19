@@ -1,13 +1,13 @@
 namespace Domain.Tests;
 using Domain;
 [TestClass]
-public class CatalogoTests
+public class CatalogTests
 {
     [TestMethod]
     public void CreateCatalogo_WhenValidParameters_ShouldCreateCatalogo()
     {
         //Act
-        Catalogo catalog = new Catalogo("titulo", "descripcion");
+        Catalog catalog = new Catalog("titulo", "descripcion");
         //Arrange
         catalog.Title = "titulo";
         catalog.Description = "";
@@ -21,7 +21,7 @@ public class CatalogoTests
     {
         var ex = Assert.ThrowsException<ArgumentException>(() =>
         {
-            var catalog = new Catalogo("","");
+            var catalog = new Catalog("","");
             catalog.Title = "";
             
         });
@@ -31,7 +31,7 @@ public class CatalogoTests
     [TestMethod]
     public void CreateCatalogo_WhenTitleLengthIsOutRange_ShouldThrowException()
     {
-        var catalog = new Catalogo("","");
+        var catalog = new Catalog("","");
             
         string longstr = new string('a', 121);
         var ex2 = Assert.ThrowsException<ArgumentException>(() => catalog.Title  = longstr);
@@ -41,7 +41,7 @@ public class CatalogoTests
     [TestMethod]
     public void CreateCatalogo_WhenDescriptionLengthIsOutRange_ShouldThrowException()
     {
-        var catalog = new Catalogo("","");
+        var catalog = new Catalog("","");
         string descriptionLong = new string('a', 403);
         var exDescription = Assert.ThrowsException<ArgumentException>(() => catalog.Description  = descriptionLong);
         Assert.AreEqual("La descripción debe de tener entre 1 y 400 caracteres.", exDescription.Message);

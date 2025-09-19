@@ -3,8 +3,13 @@ namespace Domain;
 public class Item
 {
     private string _title;
+    private static int _counter = 0;
+    private const int MaxTitleLength = 120;
+    private const int MaxBrandLength = 60;
+    private const int MaxModelLength = 60;
+    private const int MaxDescriptionLength = 400;
+    private const int MaxCategoryLength = 40;
     
-    private static int _counter = 0; 
     public int Id { get; private set; }
 
     public string Title
@@ -15,7 +20,7 @@ public class Item
             if (string.IsNullOrEmpty(value))
                 throw new ArgumentException("El título no puede estar vacío.");
 
-            if (value.Length > 120)
+            if (value.Length > MaxTitleLength)
                 throw new ArgumentException("El título debe tener entre 1 y 120 caracteres.");
 
             _title = value;
@@ -29,7 +34,7 @@ public class Item
         get => _brand;
         set
         {
-            if (value != null && value.Length > 60)
+            if (value != null && value.Length > MaxBrandLength)
                 throw new ArgumentException("La marca debe tener entre 1 y 60 caracteres.");
             _brand = value;
         }
@@ -41,7 +46,7 @@ public class Item
         get => _model;
         set
         {
-            if (value != null && value.Length > 60)
+            if (value != null && value.Length > MaxModelLength)
                 throw new ArgumentException("El modelo debe tener entre 1 y 60 caracteres.");
             _model = value;
         }
@@ -55,7 +60,7 @@ public string _description;
             if (string.IsNullOrEmpty(value))
                 throw new ArgumentException("La Descripción no puede estar vacía.");
             
-            if (value.Length > 400)
+            if (value.Length > MaxDescriptionLength)
                 throw new ArgumentException("La Descripción debe tener entre 1 y 400 caracteres.");
             
             _description = value;
@@ -68,13 +73,13 @@ public string _description;
     { get => _category;
         set
         {
-            if (value != null && value.Length > 40)
+            if (value != null && value.Length > MaxCategoryLength)
                 throw new ArgumentException("La Categoria debe tener entre 1 y 40 caracteres.");
             _category = value;
         } }
 
-    private Catalogo _catalog;
-    public Catalogo Catalog
+    private Catalog _catalog;
+    public Catalog Catalog
     { get => _catalog;
         set
         {
