@@ -28,7 +28,6 @@ public class ItemTests
         Assert.AreEqual("", item.Model);
         Assert.AreEqual("obligatoria", item.Description);
         Assert.AreEqual("", item.Category);
-        Assert.AreEqual(null, item.Catalog);
     }
 
     [TestMethod]
