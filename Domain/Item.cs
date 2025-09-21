@@ -2,41 +2,126 @@ namespace Domain;
 
 public class Item
 {
-    private string _titulo;
+    private string _title;
+    private static int _counter = 0;
+    private const int MaxTitleLength = 120;
+    private const int MaxBrandLength = 60;
+    private const int MaxModelLength = 60;
+    private const int MaxDescriptionLength = 400;
+    private const int MaxCategoryLength = 40;
     
-    
-    public int id { get; set; }
+    public int Id { get; private set; }
 
-    public string titulo
+    public string Title
     {
-        get => _titulo;
+        get => _title;
         set
         {
-            if (string.IsNullOrEmpty(value))
-                throw new ArgumentException("El título no puede estar vacío.");
-
-            if (value.Length > 120)
-                throw new ArgumentException("El título debe tener entre 1 y 120 caracteres.");
-
-            _titulo = value;
+           ValidateTitle(value);
+            _title = value;
         }
     }
+    private void ValidateTitle(string value)
+    {
+        if (string.IsNullOrEmpty(value))
+            throw new ArgumentException("El título no puede estar vacío.");
+
+        if (value.Length > MaxTitleLength)
+            throw new ArgumentException("El título debe tener entre 1 y 120 caracteres.");
+
+    }
+
 
     
-    private string _marca;  
-    public string marca
+    private string _brand;  
+    public string Brand
     {
-        get => _marca;
+        get => _brand;
         set
         {
-            if (value != null && value.Length > 60)
-                throw new ArgumentException("La marca debe tener hasta 60 caracteres.");
-            _marca = value;
+            ValidateBrand(value);
+            _brand = value;
         }
     }
-     
-    public string modelo { get; set; }
-    public string descripcion { get; set; }
-    public string categoria { get; set; }
-    public string catalogo { get; set; }
+    
+    private void ValidateBrand(string value)
+    {
+        if (value != null && value.Length > MaxBrandLength)
+            throw new ArgumentException("La marca debe tener entre 1 y 60 caracteres.");
+    }
+    
+    
+    private string _model;
+    public string Model
+    {
+        get => _model;
+        set
+        {
+            ValidateModel(value);
+            _model = value;
+        }
+    }
+    private void ValidateModel(string value)
+    {
+        if (value != null && value.Length > MaxModelLength)
+            throw new ArgumentException("El modelo debe tener entre 1 y 60 caracteres.");
+    }
+    
+    
+public string _description;
+    public string Description
+    {
+        get => _description;
+        set
+        {
+            ValidateDescription(value);
+            _description = value;
+        }
+    }
+    
+    private void ValidateDescription(string value)
+    {
+        if (string.IsNullOrEmpty(value))
+            throw new ArgumentException("La Descripción no puede estar vacía.");
+
+        if (value.Length > MaxDescriptionLength)
+            throw new ArgumentException("La Descripción debe tener entre 1 y 400 caracteres.");
+    }
+ 
+    
+    private string _category;
+    public string Category 
+    { get => _category;
+        set
+        {
+            ValidateCategory(value);
+            _category = value;
+        } }
+private void ValidateCategory(string value)
+    {
+        if (value != null && value.Length > MaxCategoryLength)
+            throw new ArgumentException("La Categoria debe tener entre 1 y 40 caracteres.");
+    }
+    
+    
+    private Catalog _catalog;
+    public Catalog Catalog
+    { get => _catalog;
+        set
+        {
+            ValidateCatalog(value);
+            _catalog = value;  }
+    }
+    
+    private void ValidateCatalog(Catalog value)
+    {
+        if (value == null)
+            throw new ArgumentException("El catálogo es obligatorio.");
+    }
+    
+    public Item()
+    {
+        Id = ++_counter;
+        
+    }
 }
