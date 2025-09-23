@@ -2,8 +2,6 @@ namespace Domain;
 
 public class DeteccionDuplicado
 {
-
-
     public string NormaliceText(string text)
     {
         text = ConvertLowercase(text);
@@ -13,8 +11,7 @@ public class DeteccionDuplicado
         
         return text;
     }
-    
-    private string ConvertLowercase(string text)
+    public string ConvertLowercase(string text)
     {
         return text.ToLower();
     }
