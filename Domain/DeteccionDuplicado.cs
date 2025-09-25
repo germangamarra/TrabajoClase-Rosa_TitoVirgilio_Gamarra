@@ -19,7 +19,8 @@ public class DeteccionDuplicado
     
     public List<string> TokenizeText(string text)
     {
-        return null;
+        var tokens = SplitBySpaces(text);
+        return RemoveShortTokens(tokens);
     }
 
     public List<string> SplitBySpaces(string text)
