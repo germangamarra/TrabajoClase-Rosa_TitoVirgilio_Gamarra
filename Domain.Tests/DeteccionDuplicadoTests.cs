@@ -32,5 +32,18 @@ public class DeteccionDuplicadoTests
         //Asert
         Assert.AreEqual(expectedText, result);
     }
-    
+
+    [TestMethod]
+    public void ReplaceNonAlphanumeric_ShouldReplaceCorrectly()
+    {
+        var OriginalText = "Producto! @tecnologico #2025";
+        var expectedText = "Producto   tecnologico  2025";
+        
+        var detector = new DeteccionDuplicado();
+        //Act
+        var result = detector.ReplaceNonAlphanumeric(OriginalText);
+        
+        //Asert
+        Assert.AreEqual(expectedText, result);
+    }
 }
