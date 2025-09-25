@@ -1,5 +1,5 @@
 namespace Domain;
-
+using System.Text.RegularExpressions;
 public class DeteccionDuplicado
 {
 
@@ -42,6 +42,10 @@ public class DeteccionDuplicado
 
     public String ReplaceNonAlphanumeric(String text)
     {
-        return "Producto   tecnologico  2025";
+        if (string.IsNullOrEmpty(text))
+            return text;
+
+        //Reemplaza todo lo que NO sea a-z, A-Z o 0-9 por un espacio
+        return Regex.Replace(text, @"[^a-zA-Z0-9]", " ");
     }
 }
