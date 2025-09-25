@@ -30,7 +30,7 @@ public class DeteccionDuplicado
 
     public List<string> RemoveShortTokens(List<string> tokens)
     {
-        return tokens.Where(t => t.Length > 1).ToList();
+        return null;
     }
     
     

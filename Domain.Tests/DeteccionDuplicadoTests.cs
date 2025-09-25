@@ -30,5 +30,17 @@ public class DeteccionDuplicadoTests
         
         CollectionAssert.AreEqual(expectedTokens, result);
     }
+
+    [TestMethod]
+    public void RemoveShortTokens_ShouldRemoveCorrectly()
+    {
+        var tokens = new List<string> { "a", "iphone", "x", "13", "pro", "c", "max" };
+        var expectedTokens = new List<string> { "iphone", "13", "pro", "max" };
+        var detector = new DeteccionDuplicado();
+        
+        var result = detector.RemoveShortTokens(tokens);
+        
+        CollectionAssert.AreEqual(expectedTokens, result);
+    }
     
 }
