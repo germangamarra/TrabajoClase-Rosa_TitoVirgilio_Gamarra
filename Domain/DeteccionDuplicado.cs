@@ -15,4 +15,15 @@ public class DeteccionDuplicado
     {
         return text.ToLower();
     }
+
+    
+    public List<string> TokenizeText(string text)
+    {
+        return null;
+
+
+
+    }
+    
+    
 }

@@ -18,4 +18,17 @@ public class DeteccionDuplicadoTests
         Assert.AreEqual(expectedText, result);
     }
     
+    [TestMethod]
+    
+    public void SeparateTextIntoTokens_ShouldTokenizeCorrectly()
+    {
+        var OriginalText = "Iphone 13 Pro Max";
+        var expectedTokens = new List<string> { "iphone", "13", "pro", "max" };
+        var detector = new DeteccionDuplicado();
+        
+        var result = detector.TokenizeText(OriginalText);
+        
+        CollectionAssert.AreEqual(expectedTokens, result);
+    }
+    
 }
