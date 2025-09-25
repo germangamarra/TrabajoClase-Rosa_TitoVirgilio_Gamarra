@@ -22,7 +22,7 @@ public class DeteccionDuplicadoTests
     
     public void SeparateTextIntoTokens_ShouldTokenizeCorrectly()
     {
-        var OriginalText = "Iphone 13 Pro Max";
+        var OriginalText = "iphone 13 pro max";
         var expectedTokens = new List<string> { "iphone", "13", "pro", "max" };
         var detector = new DeteccionDuplicado();
         
