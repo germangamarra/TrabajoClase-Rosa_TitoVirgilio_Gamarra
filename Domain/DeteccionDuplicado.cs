@@ -52,6 +52,13 @@ public class DeteccionDuplicado
     public String CollapseSpaces(String text)
     {
 
-        return "Producto tecnologico 2025";
+        if (string.IsNullOrWhiteSpace(text))
+            return string.Empty;
+
+        // Reemplaza varios espacios seguidos por uno solo
+        string result = Regex.Replace(text, @"\s+", " ");
+
+        // Quita espacios al principio y al final
+        return result.Trim();
     }
 }
