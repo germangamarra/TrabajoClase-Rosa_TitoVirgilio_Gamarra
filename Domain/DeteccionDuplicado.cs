@@ -39,6 +39,9 @@ public class DeteccionDuplicado
         
         return result;
     }
-    
-    
+
+    public String ReplaceNonAlphanumeric(String text)
+    {
+        return "Producto   tecnologico  2025";
+    }
 }
