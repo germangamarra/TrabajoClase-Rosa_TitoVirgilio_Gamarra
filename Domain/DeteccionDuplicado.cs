@@ -7,7 +7,7 @@ public class DeteccionDuplicado
     public string NormaliceText(string text)
     {
         text = ConvertLowercase(text);
-        //func remover tildes
+        text = RemoveAccents(text);
         //func remplazar caracteres
         //func colapsar espacios
         
@@ -21,7 +21,23 @@ public class DeteccionDuplicado
 
     public string RemoveAccents(string text)
     {
-        return "Producto TECNOLOGICO 2025";
+        if (string.IsNullOrEmpty(text)) return text;
+        string result = text;
+        
+        //Remplazo todas las vocales minusculas
+        result = result.Replace("á","a")
+                        .Replace("é", "e")
+                        .Replace("í", "i")
+                        .Replace("ó", "o")
+                        .Replace("ú", "u");
+        // Vocales mayúsculas
+        result = result.Replace("Á", "A")
+            .Replace("É", "E")
+            .Replace("Í", "I")
+            .Replace("Ó", "O")
+            .Replace("Ú", "U");
+        
+        return result;
     }
     
     
