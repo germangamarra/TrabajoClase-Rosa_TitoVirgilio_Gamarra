@@ -18,7 +18,9 @@ public class DeteccionDuplicadoTests
         Assert.AreEqual(expectedText, result);
     }
 
-    public void RemoveAccentsCorrect()
+    
+    [TestMethod]
+    public void RemoveAccents_ShouldRemoveCorrectly()
     {
         var OriginalText = "Producto TECNOLÓGICO 2025";
         var expectedText = "Producto TECNOLOGICO 2025";

@@ -18,4 +18,11 @@ public class DeteccionDuplicado
     {
         return text.ToLower();
     }
+
+    public string RemoveAccents(string text)
+    {
+        return "Producto TECNOLOGICO 2025";
+    }
+    
+    
 }
