@@ -8,9 +8,8 @@ public class DeteccionDuplicado
     {
         text = ConvertLowercase(text);
         text = RemoveAccents(text);
-        //func remplazar caracteres
-        //func colapsar espacios
-        
+        text = ReplaceNonAlphanumeric(text);
+        text = CollapseSpaces(text);
         return text;
     }
     
@@ -45,8 +44,8 @@ public class DeteccionDuplicado
         if (string.IsNullOrEmpty(text))
             return text;
 
-        //Reemplaza todo lo que NO sea a-z, A-Z o 0-9 por un espacio
-        return Regex.Replace(text, @"[^a-zA-Z0-9]", " ");
+        //Reemplaza todo lo que NO sea a-z o 0-9 por un espacio (mayusculas no tendria)
+        return Regex.Replace(text, @"[^a-z0-9]", " ");
     }
 
     public String CollapseSpaces(String text)
