@@ -42,5 +42,15 @@ public class DeteccionDuplicadoTests
         
         CollectionAssert.AreEqual(expectedTokens, result);
     }
-    
+    [TestMethod]
+    public void TokenizeText_ShouldTokenizeAndRemoveShortTokensCorrectly()
+    {
+        var OriginalText = "a iphone x 13 pro c max";
+        var expectedTokens = new List<string> { "iphone", "13", "pro", "max" };
+        var detector = new DeteccionDuplicado();
+        
+        var result = detector.TokenizeText(OriginalText);
+        
+        CollectionAssert.AreEqual(expectedTokens, result);
+    }
 }
