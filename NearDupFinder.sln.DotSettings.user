@@ -3,6 +3,7 @@
 	<s:String x:Key="/Default/Environment/UnitTesting/UnitTestSessionStore/Sessions/=f1ccd8fe_002D7255_002D49c6_002Daab4_002D38f7973fcbd2/@EntryIndexedValue">&lt;SessionState ContinuousTestingMode="0" IsActive="True" Name="RemoveAccents_ShouldRemoveCorrectly" xmlns="urn:schemas-jetbrains-com:jetbrains-ut-session"&gt;
   &lt;TestAncestor&gt;
     &lt;TestId&gt;MSTest::6314449E-DEE8-4278-AACD-D5D82EBB521C::net8.0::Domain.Tests.DeteccionDuplicadoTests.RemoveAccents_ShouldRemoveCorrectly&lt;/TestId&gt;
+    &lt;TestId&gt;MSTest::6314449E-DEE8-4278-AACD-D5D82EBB521C::net8.0::Domain.Tests.DeteccionDuplicadoTests.ReplaceNonAlphanumeric_ShouldReplaceCorrectly&lt;/TestId&gt;
   &lt;/TestAncestor&gt;
 &lt;/SessionState&gt;</s:String>
 	

@@ -46,4 +46,18 @@ public class DeteccionDuplicadoTests
         //Asert
         Assert.AreEqual(expectedText, result);
     }
+    
+    [TestMethod]
+    public void CollapseSpaces_ShouldCollapseCorrectly()
+    {
+        var OriginalText = "  Producto tecnologico     2025 ";
+        var expectedText = "Producto tecnologico 2025";
+        
+        var detector = new DeteccionDuplicado();
+        //Act
+        var result = detector.CollapseSpaces(OriginalText);
+        
+        //Asert
+        Assert.AreEqual(expectedText, result);
+    
 }
