@@ -17,5 +17,18 @@ public class DeteccionDuplicadoTests
         //Asert
         Assert.AreEqual(expectedText, result);
     }
+
+    public void RemoveAccentsCorrect()
+    {
+        var OriginalText = "Producto TECNOLÓGICO 2025";
+        var expectedText = "Producto TECNOLOGICO 2025";
+        
+        var detector = new DeteccionDuplicado();
+        //Act
+        var result = detector.RemoveAccents(OriginalText);
+        
+        //Asert
+        Assert.AreEqual(expectedText, result);
+    }
     
 }
