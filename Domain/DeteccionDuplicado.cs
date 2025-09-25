@@ -30,7 +30,7 @@ public class DeteccionDuplicado
                         .Replace("í", "i")
                         .Replace("ó", "o")
                         .Replace("ú", "u");
-        // Vocales mayúsculas
+        // Vocales mayúsculas, teoricamente paso por "ConvertLowercase" entonces no deberia haber mayusculas
         result = result.Replace("Á", "A")
             .Replace("É", "E")
             .Replace("Í", "I")
