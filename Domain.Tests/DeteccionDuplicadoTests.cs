@@ -26,7 +26,7 @@ public class DeteccionDuplicadoTests
         var expectedTokens = new List<string> { "iphone", "13", "pro", "max" };
         var detector = new DeteccionDuplicado();
         
-        var result = detector.TokenizeText(OriginalText);
+        var result = detector.SplitBySpaces(OriginalText);
         
         CollectionAssert.AreEqual(expectedTokens, result);
     }

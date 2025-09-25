@@ -19,9 +19,18 @@ public class DeteccionDuplicado
     
     public List<string> TokenizeText(string text)
     {
-        string cad = text;
-        string[] tokens = cad.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-        return new List<string>(tokens);
+        var tokens = SplitBySpaces(text);
+        return RemoveShortTokens(tokens);
+    }
+
+    public List<string> SplitBySpaces(string text)
+    {
+        return text.Split(' ', StringSplitOptions.RemoveEmptyEntries).ToList();
+    }
+
+    public List<string> RemoveShortTokens(List<string> tokens)
+    {
+        return tokens.Where(t => t.Length > 1).ToList();
     }
     
     
