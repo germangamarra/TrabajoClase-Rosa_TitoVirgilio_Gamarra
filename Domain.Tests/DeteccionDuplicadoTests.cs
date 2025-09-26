@@ -107,7 +107,7 @@ public class DeteccionDuplicadosTests
     {
         var tokens1 = new List<string> { "iphone", "13", "pro", "max" };
         var tokens2 = new List<string> { "iphone", "13", "mini" };
-        var expectedSimilarity = 0.5; 
+        var expectedSimilarity = 0.4; 
         var detector = new DeteccionDuplicado();
         
         var result = detector.JaccardSimilarity(tokens1, tokens2);
