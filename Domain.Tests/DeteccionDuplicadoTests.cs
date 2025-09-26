@@ -181,7 +181,7 @@ public class DeteccionDuplicadosTests
 
     [TestMethod]
     
-    public void model_similarity_DiferentModels()
+    public void model_similarity_ShouldCalculateCorrectly()
     {
         var model1 = "iphone 13 PRo Max";
         var model2 = "iphone 13 pro max";
@@ -194,7 +194,7 @@ public class DeteccionDuplicadosTests
     }
     
     [TestMethod]
-    public void model_similarity_ShouldCalculateIncorrectly()
+    public void model_similarity_DiferentModels()
     {
         var model1 = "Iphone 13";
         var model2 = "iphone 13 pro max";
