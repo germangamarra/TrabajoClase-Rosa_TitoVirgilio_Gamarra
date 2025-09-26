@@ -3,7 +3,9 @@ using System.Text.RegularExpressions;
 public class DeteccionDuplicado
 {
 
-
+    double T_alert = 0.60;  //Posible duplicado
+    double T_dup   = 0.75;  //Duplicado sugerido
+    
     public string NormaliceText(string text)
     {
         text = ConvertLowercase(text);
@@ -132,4 +134,6 @@ public class DeteccionDuplicado
                + 0.10 * EqBrand
                + 0.10 * EqModel;
     }
+    
+    
 }

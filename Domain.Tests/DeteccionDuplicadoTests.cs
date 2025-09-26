@@ -212,12 +212,11 @@ public class DeteccionDuplicadosTests
         // Arrange
         var detector = new DeteccionDuplicado();
 
-        double jaccardTitle = 0.8;  // ejemplo: títulos bastante similares
-        double jaccardDesc  = 0.5;  // ejemplo: descripciones medianamente similares
-        int eqBrand = 1;             // marcas iguales
-        int eqModel = 0;             // modelos distintos
+        double jaccardTitle = 0.8; 
+        double jaccardDesc  = 0.5;  
+        int eqBrand = 1;             
+        int eqModel = 0;             
 
-        // Peso: 0.45*0.8 + 0.35*0.5 + 0.10*1 + 0.10*0 = 0.36 + 0.175 + 0.10 + 0 = 0.635
         double expectedScore = 0.635;
 
         // Act
