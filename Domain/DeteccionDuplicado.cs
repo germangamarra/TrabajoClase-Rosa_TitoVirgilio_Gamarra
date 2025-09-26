@@ -44,8 +44,8 @@ public class DeteccionDuplicado
         if (string.IsNullOrEmpty(text))
             return text;
 
-        //Reemplaza todo lo que NO sea a-z o 0-9 por un espacio (mayusculas no tendria)
-        return Regex.Replace(text, @"[^a-z0-9]", " ");
+       
+        return Regex.Replace(text, @"[^a-zA-z0-9]", " ");
     }
 
     public String CollapseSpaces(String text)
