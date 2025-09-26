@@ -60,4 +60,23 @@ public class DeteccionDuplicado
         // Quita espacios al principio y al final
         return result.Trim();
     }
+    
+    
+    public List<string> TokenizeText(string text)
+    {
+        var tokens = SplitBySpaces(text);
+        return RemoveShortTokens(tokens);
+    }
+
+    public List<string> SplitBySpaces(string text)
+    {
+        return text.Split(' ', StringSplitOptions.RemoveEmptyEntries).ToList();
+    }
+
+    public List<string> RemoveShortTokens(List<string> tokens)
+    {
+        return tokens.Where(t => t.Length > 1).ToList();
+    }
+    
+    
 }

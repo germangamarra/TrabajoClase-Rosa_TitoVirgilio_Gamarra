@@ -7,7 +7,7 @@ public class CatalogTests
     public void CreateCatalogo_WhenValidParameters_ShouldCreateCatalogo()
     {
         //Act
-        Catalog catalog = new Catalog();
+        Catalog catalog = new Catalog("titulo", "descripcion");
         //Arrange
         catalog.Title = "titulo";
         catalog.Description = "";
@@ -21,8 +21,9 @@ public class CatalogTests
     {
         var ex = Assert.ThrowsException<ArgumentException>(() =>
         {
-            var catalog = new Catalog();
+            var catalog = new Catalog("","");
             catalog.Title = "";
+            
         });
         Assert.AreEqual("El título no puede estar vacío.", ex.Message);
     }
@@ -30,19 +31,19 @@ public class CatalogTests
     [TestMethod]
     public void CreateCatalogo_WhenTitleLengthIsOutRange_ShouldThrowException()
     {
-        var catalog = new Catalog();
+        var catalog = new Catalog("tituloValido","");
             
-        string large = new string('a', 121);
-        var ex2 = Assert.ThrowsException<ArgumentException>(() => catalog.Title  = large);
+        string longstr = new string('a', 121);
+        var ex2 = Assert.ThrowsException<ArgumentException>(() => catalog.Title  = longstr);
         Assert.AreEqual("El título debe tener entre 1 y 120 caracteres.", ex2.Message);
     }
 
     [TestMethod]
     public void CreateCatalogo_WhenDescriptionLengthIsOutRange_ShouldThrowException()
     {
-        var  catalog = new Catalog();
-        string largeDescription = new string('a', 403);
-        var exDescription = Assert.ThrowsException<ArgumentException>(() =>  catalog.Description  = largeDescription);
+        var catalog = new Catalog("tituloValido","");
+        string descriptionLong = new string('a', 403);
+        var exDescription = Assert.ThrowsException<ArgumentException>(() => catalog.Description  = descriptionLong);
         Assert.AreEqual("La descripción debe de tener entre 1 y 400 caracteres.", exDescription.Message);
     }
     
