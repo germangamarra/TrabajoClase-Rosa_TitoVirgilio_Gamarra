@@ -100,4 +100,19 @@ public class DeteccionDuplicadosTests
         
         CollectionAssert.AreEqual(expectedTokens, result);
     }
+    
+    
+    [TestMethod]
+    public void jaccardSimilarity_ShouldCalculateCorrectly()
+    {
+        var tokens1 = new List<string> { "iphone", "13", "pro", "max" };
+        var tokens2 = new List<string> { "iphone", "13", "mini" };
+        var expectedSimilarity = 0.5; 
+        var detector = new DeteccionDuplicado();
+        
+        var result = detector.JaccardSimilarity(tokens1, tokens2);
+        
+        Assert.AreEqual(expectedSimilarity, result);
+    }
+    
 }
