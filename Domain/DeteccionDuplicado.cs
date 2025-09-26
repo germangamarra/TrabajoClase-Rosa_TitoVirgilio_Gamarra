@@ -105,9 +105,6 @@ public class DeteccionDuplicado
 
         if (normBrandA == normBrandB)
             return 1;
-        
-        if (normBrandA.Contains(normBrandB) || normBrandB.Contains(normBrandA))
-            return 1;
 
         return 0;
     }
@@ -125,5 +122,8 @@ public class DeteccionDuplicado
         
         return 0;
     }
+
+
+  
     
 }

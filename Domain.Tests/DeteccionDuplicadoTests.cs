@@ -206,5 +206,29 @@ public class DeteccionDuplicadosTests
         Assert.AreEqual(expectedSimilarity, result);
     }
     
+    [TestMethod]
+    public void ScoreItems_ShouldCalculateCorrectly()
+    {
+        var item1 = new Item
+        {
+            Title = "iPhone 13 Pro Max",
+            Brand = "Apple",
+            Model = "iPhone 13 Pro Max"
+        };
+        
+        var item2 = new Item
+        {
+            Title = "Apple iPhone 13 Pro",
+            Brand = "Apple Inc.",
+            Model = "iPhone 13 Pro"
+        };
+        
+        var expectedScore = 0.7; 
+        var detector = new DeteccionDuplicado();
+        
+        var result = detector.ScoreItems(item1, item2);
+        
+        Assert.AreEqual(expectedScore, result, 0.01); 
+    }
     
 }
