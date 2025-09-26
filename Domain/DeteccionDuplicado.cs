@@ -124,6 +124,12 @@ public class DeteccionDuplicado
     }
 
 
-  
     
+    public double ScoreItems(double jaccardTitle, double jaccardDesc, int EqBrand, int EqModel)
+    {
+        return 0.45 * jaccardTitle
+               + 0.35 * jaccardDesc
+               + 0.10 * EqBrand
+               + 0.10 * EqModel;
+    }
 }

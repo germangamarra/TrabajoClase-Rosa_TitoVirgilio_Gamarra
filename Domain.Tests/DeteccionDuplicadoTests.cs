@@ -205,30 +205,26 @@ public class DeteccionDuplicadosTests
         
         Assert.AreEqual(expectedSimilarity, result);
     }
-    
+
     [TestMethod]
     public void ScoreItems_ShouldCalculateCorrectly()
     {
-        var item1 = new Item
-        {
-            Title = "iPhone 13 Pro Max",
-            Brand = "Apple",
-            Model = "iPhone 13 Pro Max"
-        };
-        
-        var item2 = new Item
-        {
-            Title = "Apple iPhone 13 Pro",
-            Brand = "Apple Inc.",
-            Model = "iPhone 13 Pro"
-        };
-        
-        var expectedScore = 0.7; 
+        // Arrange
         var detector = new DeteccionDuplicado();
-        
-        var result = detector.ScoreItems(item1, item2);
-        
-        Assert.AreEqual(expectedScore, result, 0.01); 
+
+        double jaccardTitle = 0.8;  // ejemplo: títulos bastante similares
+        double jaccardDesc  = 0.5;  // ejemplo: descripciones medianamente similares
+        int eqBrand = 1;             // marcas iguales
+        int eqModel = 0;             // modelos distintos
+
+        // Peso: 0.45*0.8 + 0.35*0.5 + 0.10*1 + 0.10*0 = 0.36 + 0.175 + 0.10 + 0 = 0.635
+        double expectedScore = 0.635;
+
+        // Act
+        double actualScore = detector.ScoreItems(jaccardTitle, jaccardDesc, eqBrand, eqModel);
+
+        // Assert
+        Assert.AreEqual(expectedScore, actualScore, 0.0001, "El score calculado no coincide con el esperado");
     }
     
 }
