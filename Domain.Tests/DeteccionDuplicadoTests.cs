@@ -181,11 +181,24 @@ public class DeteccionDuplicadosTests
 
     [TestMethod]
     
-    public void model_similarity_ShouldCalculateCorrectly()
+    public void model_similarity_DiferentModels()
     {
         var model1 = "iphone 13 PRo Max";
         var model2 = "iphone 13 pro max";
-        var expectedSimilarity = 1.0; 
+        var expectedSimilarity = 1; 
+        var detector = new DeteccionDuplicado();
+        
+        var result = detector.ModelSimilarity(model1, model2);
+        
+        Assert.AreEqual(expectedSimilarity, result);
+    }
+    
+    [TestMethod]
+    public void model_similarity_ShouldCalculateIncorrectly()
+    {
+        var model1 = "Iphone 13";
+        var model2 = "iphone 13 pro max";
+        var expectedSimilarity = 0; 
         var detector = new DeteccionDuplicado();
         
         var result = detector.ModelSimilarity(model1, model2);
