@@ -115,4 +115,43 @@ public class DeteccionDuplicadosTests
         Assert.AreEqual(expectedSimilarity, result);
     }
     
+    [TestMethod]
+    public void jaccardSimilarity_IdenticalLists_ShouldReturnOne()
+    {
+        var tokens1 = new List<string> { "iphone", "13", "pro", "max" };
+        var tokens2 = new List<string> { "iphone", "13", "pro", "max" };
+        var expectedSimilarity = 1.0; 
+        var detector = new DeteccionDuplicado();
+        
+        var result = detector.JaccardSimilarity(tokens1, tokens2);
+        
+        Assert.AreEqual(expectedSimilarity, result);
+    }
+    
+    [TestMethod]
+    public void jaccardSimilarity_NoCommonTokens_ShouldReturnZero()
+    {
+        var tokens1 = new List<string> { "iphone", "13", "pro", "max" };
+        var tokens2 = new List<string> { "samsung", "galaxy", "note" };
+        var expectedSimilarity = 0.0; 
+        var detector = new DeteccionDuplicado();
+        
+        var result = detector.JaccardSimilarity(tokens1, tokens2);
+        
+        Assert.AreEqual(expectedSimilarity, result);
+    }
+    
+    [TestMethod]
+    public void jaccardSimilarity_EmptyLists_ShouldReturnZero()
+    {
+        var tokens1 = new List<string> { };
+        var tokens2 = new List<string> { };
+        var expectedSimilarity = 0.0; 
+        var detector = new DeteccionDuplicado();
+        
+        var result = detector.JaccardSimilarity(tokens1, tokens2);
+        
+        Assert.AreEqual(expectedSimilarity, result);
+    }
+    
 }
