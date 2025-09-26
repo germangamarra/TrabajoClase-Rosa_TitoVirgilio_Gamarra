@@ -95,7 +95,22 @@ public class DeteccionDuplicado
         return (double)intersection / union;
     }
    
+    public double BrandSimilarity(string brandA, string brandB)
+    {
+        if (string.IsNullOrWhiteSpace(brandA) || string.IsNullOrWhiteSpace(brandB))
+            return 0;
 
+        var normBrandA = NormaliceText(brandA);
+        var normBrandB = NormaliceText(brandB);
+
+        if (normBrandA == normBrandB)
+            return 1;
+        
+        if (normBrandA.Contains(normBrandB) || normBrandB.Contains(normBrandA))
+            return 1.0;
+
+        return 0;
+    }
    
     
 }
