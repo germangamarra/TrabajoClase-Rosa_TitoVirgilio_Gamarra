@@ -154,4 +154,18 @@ public class DeteccionDuplicadosTests
         Assert.AreEqual(expectedSimilarity, result);
     }
     
+    [TestMethod]
+    
+    public void brand_similarity_ShouldCalculateCorrectly()
+    {
+        var brand1 = "Apple Inc.";
+        var brand2 = "apple";
+        var expectedSimilarity = 1.0; 
+        var detector = new DeteccionDuplicado();
+        
+        var result = detector.BrandSimilarity(brand1, brand2);
+        
+        Assert.AreEqual(expectedSimilarity, result);
+    }
+    
 }
