@@ -95,7 +95,7 @@ public class DeteccionDuplicado
         return (double)intersection / union;
     }
    
-    public double BrandSimilarity(string brandA, string brandB)
+    public int BrandSimilarity(string brandA, string brandB)
     {
         if (string.IsNullOrWhiteSpace(brandA) || string.IsNullOrWhiteSpace(brandB))
             return 0;
@@ -107,10 +107,26 @@ public class DeteccionDuplicado
             return 1;
         
         if (normBrandA.Contains(normBrandB) || normBrandB.Contains(normBrandA))
-            return 1.0;
+            return 1;
 
         return 0;
     }
    
+    public int ModelSimilarity(string ModelA, string ModelB)
+    {
+        if (string.IsNullOrWhiteSpace(ModelA) || string.IsNullOrWhiteSpace(ModelB))
+            return 0;
+
+        var normModelA = NormaliceText(ModelA);
+        var normModelB = NormaliceText(ModelB);
+
+        if (normModelA == normModelB)
+            return 1;
+        
+        if (normModelA.Contains(normModelB) || normModelB.Contains(normModelA))
+            return 1;
+
+        return 0;
+    }
     
 }
