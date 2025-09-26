@@ -45,7 +45,7 @@ public class DeteccionDuplicado
             return text;
 
        
-        return Regex.Replace(text, @"[^a-zA-z0-9]", " ");
+        return Regex.Replace(text, @"[^a-z0-9]", " ");
     }
 
     public String CollapseSpaces(String text)

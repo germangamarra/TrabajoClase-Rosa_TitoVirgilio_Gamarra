@@ -37,8 +37,8 @@ public class DeteccionDuplicadosTests
     [TestMethod]
     public void ReplaceNonAlphanumeric_ShouldReplaceCorrectly()
     {
-        var OriginalText = "Producto! @tecnologico #2025";
-        var expectedText = "Producto   tecnologico  2025";
+        var OriginalText = "producto! @tecnologico #2025";
+        var expectedText = "producto   tecnologico  2025";
 
         var detector = new DeteccionDuplicado();
         //Act
