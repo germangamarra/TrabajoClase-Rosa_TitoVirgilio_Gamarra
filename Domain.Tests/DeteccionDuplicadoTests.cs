@@ -183,7 +183,7 @@ public class DeteccionDuplicadosTests
     
     public void model_similarity_ShouldCalculateCorrectly()
     {
-        var model1 = "iPhone 13 Pro Max";
+        var model1 = "iphone 13 PRo Max";
         var model2 = "iphone 13 pro max";
         var expectedSimilarity = 1.0; 
         var detector = new DeteccionDuplicado();
@@ -192,5 +192,6 @@ public class DeteccionDuplicadosTests
         
         Assert.AreEqual(expectedSimilarity, result);
     }
+    
     
 }

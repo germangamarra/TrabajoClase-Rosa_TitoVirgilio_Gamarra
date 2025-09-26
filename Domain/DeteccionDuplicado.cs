@@ -123,9 +123,6 @@ public class DeteccionDuplicado
         if (normModelA == normModelB)
             return 1;
         
-        if (normModelA.Contains(normModelB) || normModelB.Contains(normModelA))
-            return 1;
-
         return 0;
     }
     
