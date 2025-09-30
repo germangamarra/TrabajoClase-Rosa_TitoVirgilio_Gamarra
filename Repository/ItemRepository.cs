@@ -1,0 +1,26 @@
+﻿using Domain;
+
+namespace Repository;
+
+public class ItemRepository
+{
+    private List<Item> _items;
+    
+    public List<Item> GetItems()
+    {
+        return _items;
+    }
+    
+    public ItemRepository()
+    {
+        _items = new List<Item>();
+    }
+    
+    public void Add(Item item)
+    {
+        _items.Add(item);
+    }
+    
+    
+    
+}
