@@ -16,11 +16,16 @@ public class ItemRepository
         _items = new List<Item>();
     }
     
+    
     public void Add(Item item)
     {
         _items.Add(item);
     }
     
+    public void delete(Item item)
+    {
+        _items.Remove(item);
+    }
     
     
 }
