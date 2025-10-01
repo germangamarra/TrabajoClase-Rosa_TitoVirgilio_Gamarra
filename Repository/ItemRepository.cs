@@ -22,10 +22,12 @@ public class ItemRepository
         _items.Add(item);
     }
     
-    public void delete(Item item)
+    public void Delete(Item item)
     {
         _items.Remove(item);
     }
+
+    
     
     
 }

@@ -10,7 +10,7 @@ public class Item
     private const int MaxDescriptionLength = 400;
     private const int MaxCategoryLength = 40;
     
-    public int Id { get; private set; }
+    public int Id { get; set; }
 
     public string Title
     {

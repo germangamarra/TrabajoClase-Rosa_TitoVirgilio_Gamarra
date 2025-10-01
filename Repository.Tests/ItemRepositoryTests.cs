@@ -23,12 +23,35 @@ public class ItemRepositoryTests
     {
         var repo = new ItemRepository();
         var item = new Item();
-        repo.delete(item);
+        repo.Delete(item);
         Assert.IsFalse(repo.GetItems().Contains(item));
     }
-    
-    
-        
-    
-    
+
+    [TestMethod]
+    public void ItemRepository_GetItems()
+    {
+        var repo = new ItemRepository();
+        var item = new Item();
+        repo.Add(item);
+        var items = repo.GetItems();
+        Assert.IsTrue(items.Contains(item));
+    }
+
+    [TestMethod]
+    public void ItemRepository_FindItemCorrectly()
+    {
+        var repo = new ItemRepository();
+        var item = new Item { Id = 1 };
+        repo.Add(item);
+
+        var found = repo.FindById(1);
+
+        Assert.IsNotNull(found);
+        Assert.AreEqual(item, found);
+    }
+}
+
+
+
+
 }
