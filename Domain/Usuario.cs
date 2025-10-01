@@ -3,7 +3,7 @@ using System.Text.RegularExpressions;
 
 namespace Domain;
 
-public class Usuario
+public class User
 {
     private string _nombre;
     private string _apellido;
@@ -107,7 +107,7 @@ public class Usuario
         }
     }
 
-        public Usuario(string nombre, string apellido, string email, DateTime fechaNacimiento, string contrasenia, bool  role)
+        public User(string nombre, string apellido, string email, DateTime fechaNacimiento, string contrasenia, bool  role)
         {
             Nombre = nombre;
             Apellido = apellido;

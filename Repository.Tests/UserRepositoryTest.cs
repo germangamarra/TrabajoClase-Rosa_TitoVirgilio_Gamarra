@@ -7,11 +7,24 @@ using Domain;
 [TestClass]
 public class UserRepositoryTest
 {
+   
     [TestMethod]
-    public void User_ShouldAddCorrectly(Usuario usuario, List<Usuario> users)
+    public void User_ShouldAddCorrectly()
     {
-        UserRepository userRepository = new UserRepository();
-        userRepository.Add(usuario,users);
-        Assert.IsTrue(users.Contains(usuario));
+        var repository = new UserRepository();
+
+        var user = new User(
+            "Juan",
+            "Pérez",
+            "juan@",
+            new DateTime(2000, 1, 1),
+            "Password1!",
+            true
+        );
+
+        repository.Add(user);
+
+        CollectionAssert.Contains(repository.GetUsers(), user);
     }
+    
 }

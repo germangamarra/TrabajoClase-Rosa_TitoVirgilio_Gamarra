@@ -17,7 +17,7 @@ public class UsuarioTests
         bool Role = false;
 
 
-        Usuario usuario = new Usuario(Name, Surname, email, Date, Password, Role);
+        User usuario = new User(Name, Surname, email, Date, Password, Role);
 
 
         Assert.AreEqual(Name, usuario.Nombre);
@@ -41,7 +41,7 @@ public class UsuarioTests
 
         var ex = Assert.ThrowsException<ArgumentException>(() =>
         {
-            var user = new Usuario(Name, Surname, email, Date, Password, Role);
+            var user = new User(Name, Surname, email, Date, Password, Role);
         });
 
         Assert.AreEqual("Name can not be empty", ex.Message);
@@ -60,7 +60,7 @@ public class UsuarioTests
 
         var ex = Assert.ThrowsException<ArgumentException>(() =>
         {
-            var user = new Usuario(Name, Surname, email, Date, Password, Role);
+            var user = new User(Name, Surname, email, Date, Password, Role);
         });
 
         Assert.AreEqual("Surname can not be empty", ex.Message);
@@ -79,7 +79,7 @@ public class UsuarioTests
 
         var ex = Assert.ThrowsException<ArgumentException>(() =>
         {
-            var user = new Usuario(Name, Surname, email, Date, Password, Role);
+            var user = new User(Name, Surname, email, Date, Password, Role);
         });
 
         Assert.AreEqual("Email must look like: name@mail.com", ex.Message);
@@ -98,7 +98,7 @@ public class UsuarioTests
 
         var ex = Assert.ThrowsException<ArgumentException>(() =>
         {
-            var user = new Usuario(Name, Surname, email, Date, Password, Role);
+            var user = new User(Name, Surname, email, Date, Password, Role);
         });
 
         Assert.AreEqual("Date can not be empty", ex.Message);
@@ -117,7 +117,7 @@ public class UsuarioTests
 
         var ex = Assert.ThrowsException<ArgumentException>(() =>
         {
-            var user = new Usuario(Name, Surname, email, Date, Password, Role);
+            var user = new User(Name, Surname, email, Date, Password, Role);
         });
 
         Assert.AreEqual("Date can not be in the future", ex.Message);
@@ -136,7 +136,7 @@ public class UsuarioTests
 
         var ex = Assert.ThrowsException<ArgumentException>(() =>
         {
-            var user = new Usuario(Name, Surname, email, Date, Password, Role);
+            var user = new User(Name, Surname, email, Date, Password, Role);
         });
         Assert.AreEqual("Password should have one uppercase letter, one lowercase letter, one number, one special character, and be at least 8 characters long", ex.Message);
     }
@@ -153,7 +153,7 @@ public class UsuarioTests
 
         var ex = Assert.ThrowsException<ArgumentException>(() =>
         {
-            var user = new Usuario(Name, Surname, Email, Date, Password, Role);
+            var user = new User(Name, Surname, Email, Date, Password, Role);
         });
 
 
@@ -172,7 +172,7 @@ public class UsuarioTests
 
         var ex = Assert.ThrowsException<ArgumentException>(() =>
         {
-            var user = new Usuario(Name, Surname, Email, Date, Password, Role);
+            var user = new User(Name, Surname, Email, Date, Password, Role);
         });
 
 
@@ -191,7 +191,7 @@ public class UsuarioTests
 
         var ex = Assert.ThrowsException<ArgumentException>(() =>
         {
-            var user = new Usuario(Name, Surname, Email, Date, Password, Role);
+            var user = new User(Name, Surname, Email, Date, Password, Role);
         });
 
 
@@ -210,7 +210,7 @@ public class UsuarioTests
 
         var ex = Assert.ThrowsException<ArgumentException>(() =>
         {
-            var user = new Usuario(Name, Surname, Email, Date, Password, Role);
+            var user = new User(Name, Surname, Email, Date, Password, Role);
         });
 
 
@@ -229,7 +229,7 @@ public class UsuarioTests
 
         var ex = Assert.ThrowsException<ArgumentException>(() =>
         {
-            var user = new Usuario(Name, Surname, Email, Date, Password, Role);
+            var user = new User(Name, Surname, Email, Date, Password, Role);
         });
 
 
@@ -250,7 +250,7 @@ public class UsuarioTests
 
         var ex = Assert.ThrowsException<ArgumentException>(() =>
         {
-            var user = new Usuario(Name, Surname, Email, Date, Password, Role);
+            var user = new User(Name, Surname, Email, Date, Password, Role);
         });
 
         Assert.AreEqual("Password should have one uppercase letter, one lowercase letter, one number, one special character, and be at least 8 characters long", ex.Message);
