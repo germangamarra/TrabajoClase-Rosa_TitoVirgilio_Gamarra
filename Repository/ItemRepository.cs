@@ -27,7 +27,10 @@ public class ItemRepository
         _items.Remove(item);
     }
 
-    
+    public Item? FindById(int id)
+    {
+        return _items.FirstOrDefault(i => i.Id == id);
+    }
     
     
 }
