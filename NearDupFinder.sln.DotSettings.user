@@ -1,0 +1,22 @@
+﻿<wpf:ResourceDictionary xml:space="preserve" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:s="clr-namespace:System;assembly=mscorlib" xmlns:ss="urn:shemas-jetbrains-com:settings-storage-xaml" xmlns:wpf="http://schemas.microsoft.com/winfx/2006/xaml/presentation">
+	<s:String x:Key="/Default/CodeInspection/ExcludedFiles/FilesAndFoldersToSkip2/=7020124F_002D9FFC_002D4AC3_002D8F3D_002DAAB8E0240759_002Ff_003AAssert_002Ecs_002Fl_003A_002E_002E_003F_002E_002E_003FAppData_003FRoaming_003FJetBrains_003FRider2025_002E2_003Fresharper_002Dhost_003FSourcesCache_003Fdf3a5d166359f3be77c6a4c18d8b451173aecfe3a6673cbe1545fdc424a40_003FAssert_002Ecs/@EntryIndexedValue">ForceIncluded</s:String>
+	<s:String x:Key="/Default/CodeInspection/ExcludedFiles/FilesAndFoldersToSkip2/=7020124F_002D9FFC_002D4AC3_002D8F3D_002DAAB8E0240759_002Ff_003AObject_002Ecs_002Fl_003A_002E_002E_003F_002E_002E_003FAppData_003FRoaming_003FJetBrains_003FRider2025_002E2_003Fresharper_002Dhost_003FSourcesCache_003F9a6b1457cbcf17db31a383ba49ef9bcc786cf3ef77146d997eee499b27a46d_003FObject_002Ecs/@EntryIndexedValue">ForceIncluded</s:String>
+	
+	<s:String x:Key="/Default/Environment/UnitTesting/UnitTestSessionStore/Sessions/=f1ccd8fe_002D7255_002D49c6_002Daab4_002D38f7973fcbd2/@EntryIndexedValue">&lt;SessionState ContinuousTestingMode="0" IsActive="True" Name="RemoveAccents_ShouldRemoveCorrectly" xmlns="urn:schemas-jetbrains-com:jetbrains-ut-session"&gt;&#xD;
+  &lt;TestAncestor&gt;&#xD;
+    &lt;TestId&gt;MSTest::6314449E-DEE8-4278-AACD-D5D82EBB521C::net8.0::Domain.Tests.DeteccionDuplicadosTests.jaccardSimilarity_ShouldCalculateCorrectly&lt;/TestId&gt;&#xD;
+    &lt;TestId&gt;MSTest::6314449E-DEE8-4278-AACD-D5D82EBB521C::net8.0::Domain.Tests.DeteccionDuplicadosTests.jaccardSimilarity_IdenticalLists_ShouldReturnOne&lt;/TestId&gt;&#xD;
+    &lt;TestId&gt;MSTest::6314449E-DEE8-4278-AACD-D5D82EBB521C::net8.0::Domain.Tests.DeteccionDuplicadosTests.brand_similarity_ShouldCalculateCorrectly&lt;/TestId&gt;&#xD;
+    &lt;TestId&gt;MSTest::6314449E-DEE8-4278-AACD-D5D82EBB521C::net8.0::Domain.Tests.DeteccionDuplicadosTests.brand_similarity_DifferentBrands_ShouldReturnZero&lt;/TestId&gt;&#xD;
+    &lt;TestId&gt;MSTest::6314449E-DEE8-4278-AACD-D5D82EBB521C::net8.0::Domain.Tests.DeteccionDuplicadosTests.model_similarity_ShouldCalculateCorrectly&lt;/TestId&gt;&#xD;
+    &lt;TestId&gt;MSTest::6314449E-DEE8-4278-AACD-D5D82EBB521C::net8.0::Domain.Tests.DeteccionDuplicadosTests.model_similarity_ShouldCalculateIncorrectly&lt;/TestId&gt;&#xD;
+    &lt;TestId&gt;MSTest::6314449E-DEE8-4278-AACD-D5D82EBB521C::net8.0::Domain.Tests.DeteccionDuplicadosTests.model_similarity_DiferentModels&lt;/TestId&gt;&#xD;
+    &lt;TestId&gt;MSTest::6314449E-DEE8-4278-AACD-D5D82EBB521C::net8.0::Domain.Tests.DeteccionDuplicadosTests.ScoreItems_ShouldReturnCorrectScore&lt;/TestId&gt;&#xD;
+    &lt;TestId&gt;MSTest::6314449E-DEE8-4278-AACD-D5D82EBB521C::net8.0::Domain.Tests.DeteccionDuplicadosTests.ScoreItems_ShouldCalculateCorrectly&lt;/TestId&gt;&#xD;
+  &lt;/TestAncestor&gt;&#xD;
+&lt;/SessionState&gt;</s:String>
+	
+	
+	
+	</wpf:ResourceDictionary>
+	

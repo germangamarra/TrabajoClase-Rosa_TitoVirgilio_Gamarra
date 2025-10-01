@@ -14,7 +14,6 @@
 
 
 
-
 # Created by https://www.toptal.com/developers/gitignore/api/rider,csharp,dotnetcore,windows
 # Edit at https://www.toptal.com/developers/gitignore?templates=rider,csharp,dotnetcore,windows
 
@@ -434,9 +433,7 @@ obj/
 .idea/**/tasks.xml
 .idea/**/usage.statistics.xml
 .idea/**/dictionaries
-.idea/**/shelf
 .idea
-
 # AWS User-specific
 .idea/**/aws.xml
 
