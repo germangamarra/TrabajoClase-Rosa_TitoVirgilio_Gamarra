@@ -1,11 +1,12 @@
 namespace Domain;
 using System.Text.RegularExpressions;
+
 public class DeteccionDuplicado
 {
 
-    double T_alert = 0.60;  //Posible duplicado
-    double T_dup   = 0.75;  //Duplicado sugerido
-    
+    double T_alert = 0.60; //Posible duplicado
+    double T_dup = 0.75; //Duplicado sugerido
+
     public string NormaliceText(string text)
     {
         text = ConvertLowercase(text);
@@ -14,7 +15,7 @@ public class DeteccionDuplicado
         text = CollapseSpaces(text);
         return text;
     }
-    
+
     public string ConvertLowercase(string text)
     {
         return text.ToLower();
@@ -24,20 +25,20 @@ public class DeteccionDuplicado
     {
         if (string.IsNullOrEmpty(text)) return text;
         string result = text;
-        
+
         //Remplazo todas las vocales minusculas
-        result = result.Replace("á","a")
-                        .Replace("é", "e")
-                        .Replace("í", "i")
-                        .Replace("ó", "o")
-                        .Replace("ú", "u");
+        result = result.Replace("á", "a")
+            .Replace("é", "e")
+            .Replace("í", "i")
+            .Replace("ó", "o")
+            .Replace("ú", "u");
         // Vocales mayúsculas, teoricamente paso por "ConvertLowercase" entonces no deberia haber mayusculas
         result = result.Replace("Á", "A")
             .Replace("É", "E")
             .Replace("Í", "I")
             .Replace("Ó", "O")
             .Replace("Ú", "U");
-        
+
         return result;
     }
 
@@ -46,7 +47,7 @@ public class DeteccionDuplicado
         if (string.IsNullOrEmpty(text))
             return text;
 
-       
+
         return Regex.Replace(text, @"[^a-z0-9]", " ");
     }
 
@@ -62,8 +63,8 @@ public class DeteccionDuplicado
         // Quita espacios al principio y al final
         return result.Trim();
     }
-    
-    
+
+
     public List<string> TokenizeText(string text)
     {
         var tokens = SplitBySpaces(text);
@@ -79,9 +80,9 @@ public class DeteccionDuplicado
     {
         return tokens.Where(t => t.Length > 1).ToList();
     }
-    
-    
-    
+
+
+
     public double JaccardSimilarity(List<string> tokensA, List<string> tokensB)
     {
         if (tokensA.Count == 0 && tokensB.Count == 0)
@@ -96,7 +97,7 @@ public class DeteccionDuplicado
 
         return (double)intersection / union;
     }
-   
+
     public int BrandSimilarity(string brandA, string brandB)
     {
         if (string.IsNullOrWhiteSpace(brandA) || string.IsNullOrWhiteSpace(brandB))
@@ -110,7 +111,7 @@ public class DeteccionDuplicado
 
         return 0;
     }
-   
+
     public int ModelSimilarity(string ModelA, string ModelB)
     {
         if (string.IsNullOrWhiteSpace(ModelA) || string.IsNullOrWhiteSpace(ModelB))
@@ -121,12 +122,12 @@ public class DeteccionDuplicado
 
         if (normModelA == normModelB)
             return 1;
-        
+
         return 0;
     }
 
 
-    
+
     public double ScoreItems(double jaccardTitle, double jaccardDesc, int EqBrand, int EqModel)
     {
         return 0.45 * jaccardTitle
@@ -134,6 +135,5 @@ public class DeteccionDuplicado
                + 0.10 * EqBrand
                + 0.10 * EqModel;
     }
-    
-    
+
 }
