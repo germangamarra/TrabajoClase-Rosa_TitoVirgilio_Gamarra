@@ -13,6 +13,7 @@
     &lt;TestId&gt;MSTest::6314449E-DEE8-4278-AACD-D5D82EBB521C::net8.0::Domain.Tests.DeteccionDuplicadosTests.model_similarity_DiferentModels&lt;/TestId&gt;&#xD;
     &lt;TestId&gt;MSTest::6314449E-DEE8-4278-AACD-D5D82EBB521C::net8.0::Domain.Tests.DeteccionDuplicadosTests.ScoreItems_ShouldReturnCorrectScore&lt;/TestId&gt;&#xD;
     &lt;TestId&gt;MSTest::6314449E-DEE8-4278-AACD-D5D82EBB521C::net8.0::Domain.Tests.DeteccionDuplicadosTests.ScoreItems_ShouldCalculateCorrectly&lt;/TestId&gt;&#xD;
+    &lt;TestId&gt;MSTest::6314449E-DEE8-4278-AACD-D5D82EBB521C::net8.0::Domain.Tests.UsuarioTests.CreateUser_WithValidData_ShouldCreateSuccessfully&lt;/TestId&gt;&#xD;
   &lt;/TestAncestor&gt;&#xD;
 &lt;/SessionState&gt;</s:String>
 	
