@@ -6,6 +6,7 @@
     &lt;TestId&gt;MSTest::44134E0E-D3AA-4A5D-8627-4A0BC6D80F38::net8.0::Repository.Tests.UserRepositoryTest.User_ShouldAddCorrectly&lt;/TestId&gt;
     &lt;TestId&gt;MSTest::44134E0E-D3AA-4A5D-8627-4A0BC6D80F38::net8.0::Repository.Tests.UserRepositoryTest.GetUsers_ShouldRetrieveAllUsers&lt;/TestId&gt;
     &lt;TestId&gt;MSTest::3219EDB8-59D0-4C9B-B34A-EF45D3907847::net8.0::ServicesTest.UserServicesTests.CreateUser_WhenInvalidData_ShouldThrow_AndNotAddToRepository&lt;/TestId&gt;
+    &lt;TestId&gt;MSTest::44134E0E-D3AA-4A5D-8627-4A0BC6D80F38::net8.0::Repository.Tests.UserRepositoryTest.UserFind_ShouldReturnCorrectUser&lt;/TestId&gt;
   &lt;/TestAncestor&gt;
 &lt;/SessionState&gt;</s:String>
 	
