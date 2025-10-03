@@ -19,7 +19,7 @@ public class UserService
     public User CreateUser(string firstName, string lastName, string email, DateTime birthDate, string password, bool Role)
     {
         var user = new User(firstName, lastName, email, birthDate, password, Role);
-        _users.Add(user);
+        AddUser(user);
         return user;
     }
     public void AddUser(User user)

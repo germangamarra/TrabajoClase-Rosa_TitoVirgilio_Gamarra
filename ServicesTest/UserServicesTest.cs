@@ -29,6 +29,19 @@ namespace ServicesTest;
             Assert.AreEqual("Juan", users[0].Nombre);
         }
         
+        [TestMethod]
+        public void CreateUser_WhenInvalidData_ShouldThrow_AndNotAddToRepository()
+        {
+            var repository = new UserRepository();
+            var service = new UserService(repository);
+
+     
+            Assert.ThrowsException<ArgumentException>(() => 
+                service.CreateUser("", "Perez", "juan@mail.com", DateTime.Now, "pass", false));
+            
+            Assert.AreEqual(0, repository.GetUsers().Count);
+        }
+        
         
             
         }
