@@ -26,5 +26,29 @@ public class UserRepositoryTest
 
         CollectionAssert.Contains(repository.GetUsers(), user);
     }
+
+    [TestMethod]
+    public void UserFind_ShouldReturnCorrectUser()
+    {
+        var repository = new UserRepository();
+
+        var user = new User(
+            "Juan",
+            "Pérez",
+            "juan@correo.com",
+            new DateTime(2000, 1, 1),
+            "Password1!",
+            true
+        );
+
+        repository.Add(user);
+
+        var foundUser = repository.Find("juan@correo.com");
+
+        Assert.IsNotNull(foundUser);
+        Assert.AreEqual(user.Email, foundUser.Email);
+        Assert.AreEqual(user.Nombre, foundUser.Nombre);
+        Assert.AreEqual(user.Apellido, foundUser.Apellido);
+    }
     
 }

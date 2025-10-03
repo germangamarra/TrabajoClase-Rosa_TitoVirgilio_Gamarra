@@ -22,4 +22,9 @@ public class UserRepository
     {
         return _users;
     }
+    
+    public User Find(string email)
+    {
+        return _users.FirstOrDefault(u => u.Email == email);
+    }
 }
