@@ -37,6 +37,18 @@ public class CatalogRepositoryTest
             Assert.AreEqual(catalog.Description, foundCatalog.Description);
         }
 
+        [TestMethod]
+        public void CatalogDelete_ShouldRemoveCatalog()
+        {
+            var repo = new CatalogRepository();
+            var catalog = new Catalog(
+                "Catalogo1",
+                "Descripcion del catalogo 1"
+            );
+            repo.Add(catalog);
+            repo.GetCatalog().Delete(catalog);
+            Assert.IsFalse(repo.GetCatalog().Contains(catalog));
+        }
   
 
 
