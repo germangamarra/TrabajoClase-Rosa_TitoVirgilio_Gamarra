@@ -25,6 +25,10 @@ public class CatalogRepository
         return _catalogs.FirstOrDefault(c => c.Title == title);
     }
    
+    public void DeleteCatalog(Catalog catalog)
+    {
+        _catalogs.Remove(catalog);
+    }
 
  
 }

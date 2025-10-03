@@ -46,7 +46,7 @@ public class CatalogRepositoryTest
                 "Descripcion del catalogo 1"
             );
             repo.Add(catalog);
-            repo.GetCatalog().Delete(catalog);
+            repo.DeleteCatalog(catalog);
             Assert.IsFalse(repo.GetCatalog().Contains(catalog));
         }
   
