@@ -28,5 +28,12 @@ public class UserRepository
         return _users.FirstOrDefault(u => u.Email == email);
     }
     
-
+public void DeleteUser(string email)
+    {
+        var user = Find(email);
+        if (user != null)
+        {
+            _users.Remove(user);
+        }
+    }
 }

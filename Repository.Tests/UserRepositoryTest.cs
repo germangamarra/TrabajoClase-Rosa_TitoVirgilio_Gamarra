@@ -63,7 +63,8 @@ public class UserRepositoryTest
             "Password1!",
             true
         );
-        repository.DeleteUser(user);
+        repository.Add(user);
+        repository.DeleteUser("juan@correo.com");
         CollectionAssert.DoesNotContain(repository.GetUsers(), user);
 
 
