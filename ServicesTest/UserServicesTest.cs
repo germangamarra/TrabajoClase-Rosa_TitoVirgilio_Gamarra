@@ -14,17 +14,21 @@ namespace ServicesTest;
         {
             var repository = new UserRepository();
             var service = new UserService(repository);
-            string Name = "Juan";
-            string Surname = "Pérez";
+            string name = "Juan";
+            string surname = "Pérez";
             string email = "juanperez@mail.com";
-            var Date = new DateTime(2000, 12, 31);
-            string Password = "Ort2025!";
-            bool Role = false;
+            var date = new DateTime(2000, 12, 31);
+            string password = "Ort2025!";
+            bool role = false;
 
-            service.CreateUser(Name, Surname, email, Date, Password, Role);
+            service.CreateUser(name, surname, email, date, password, role);
             
             var users = service.GetAllUsers();
             
             Assert.AreEqual(1, users.Count);
-            Assert.AreEqual("Juan", users[0].Name);
+            Assert.AreEqual("Juan", users[0].Nombre);
+        }
+        
+        
+            
         }

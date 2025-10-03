@@ -1,6 +1,29 @@
+using Domain;
+using Repository;
+
 namespace Services;
 
 public class UserService
 {
+    private UserRepository _users;
     
+    public UserService(UserRepository users)
+    {
+        _users = users;
+    }
+
+    public List<User> GetAllUsers()
+    {
+        return _users.GetUsers();
+    }
+    public User CreateUser(string firstName, string lastName, string email, DateTime birthDate, string password, bool Role)
+    {
+        var user = new User(firstName, lastName, email, birthDate, password, Role);
+        _users.Add(user);
+        return user;
+    }
+    public void AddUser(User user)
+    {
+        _users.Add(user);
+    }
 }
