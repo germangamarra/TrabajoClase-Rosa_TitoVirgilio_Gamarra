@@ -7,9 +7,9 @@ public class UserService
 {
     private UserRepository _users;
     
-    public UserService(UserRepository users)
+    public UserService()
     {
-        _users = users;
+        _users = new UserRepository();
     }
 
     public List<User> GetAllUsers()
