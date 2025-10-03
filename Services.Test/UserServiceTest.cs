@@ -38,4 +38,21 @@ public class UserServiceTest
         Assert.AreEqual(0, repository.GetUsers().Count);
     }
 
+    [TestMethod]
+    public void GetUser_WhenEmailIsValid_ShouldReturnUser()
+    {
+        var repository = new UserRepository();
+        var service = new UserService(repository);
+        string name = "Juan";
+        string surname = "Pérez";
+        string email = "juanperez@mail.com";
+        var date = new DateTime(2000, 12, 31);
+        string password = "Ort2025!";
+        bool role = false;
+
+        service.CreateUser(name, surname, email, date, password, role);
+
+        Assert.AreEqual((service.GetUser(email).email), email);
+    }
+
 }

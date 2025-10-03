@@ -1,6 +1,8 @@
 using Interface.Components;
 
 using Services;
+using Repository;
+
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -8,7 +10,8 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 
-
+builder.Services.AddSingleton<UserRepository>();
+builder.Services.AddSingleton<UserService>();
 
 
 var app = builder.Build();

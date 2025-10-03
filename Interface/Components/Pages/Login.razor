@@ -1,0 +1,53 @@
+@page "/login"
+@using System.ComponentModel.DataAnnotations
+@using Services
+@inject UserService Users     
+@inject NavigationManager Nav
+
+<div class="container" style="max-width:420px">
+    <h3 class="mt-4 mb-3">Iniciar sesión</h3>
+
+    @if (!string.IsNullOrEmpty(_error))
+    {
+        <div class="alert alert-danger" role="alert">@_error</div>
+    }
+
+    <EditForm OnValidSubmit="OnSubmit">
+        <DataAnnotationsValidator />
+        <div class="mb-3">
+            <label class="form-label">Email</label>
+            <InputText @bind-Value="_model.Email" class="form-control" />
+            <ValidationMessage For="@(()=> _model.Email)" />
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Contraseña</label>
+            <InputText @bind-Value="_model.Password" class="form-control" type="password" />
+            <ValidationMessage For="@(()=> _model.Password)" />
+        </div>
+
+        <button type="submit" class="btn btn-primary w-100">Entrar</button>
+    </EditForm>
+</div>
+
+@code {
+    
+    private string _email = string.Empty;
+    private string _pasword = string.Empty;
+    private string _error = string.Empty;
+
+    private void OnSubmit()
+    {
+       
+        var user = Users.Find(_email);
+        bool isValid = user is not null && user.Contrasenia == _pasword;
+        if (isValid)
+        {
+            Nav.NavigateTo("/home", true);
+        }
+        else
+        {
+            _error = "Email o contraseña incorrectos.";
+        }
+    }
+}

@@ -11,6 +11,8 @@ public class UserRepository
     public UserRepository()
     {
         _users = new List<User>();
+        User admin = new User("Admin", "Admin", "admin@admin.com", DateTime.Now, "Admin2025!", true);
+        Add(admin);
     }
     
     public void Add(User usuario)
