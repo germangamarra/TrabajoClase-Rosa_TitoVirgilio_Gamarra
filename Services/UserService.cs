@@ -27,4 +27,8 @@ public class UserService
         _users.Add(user);
     }
     
+    public User GetUser(string email)
+    {
+        return _users.Find(email);
+    }
 }

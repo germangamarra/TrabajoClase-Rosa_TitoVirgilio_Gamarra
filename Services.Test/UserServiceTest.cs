@@ -1,5 +1,6 @@
 namespace Services.Test;
 using Services;
+using Domain;
 using Repository;
 
 [TestClass]
@@ -52,7 +53,7 @@ public class UserServiceTest
 
         service.CreateUser(name, surname, email, date, password, role);
 
-        Assert.AreEqual((service.GetUser(email).email), email);
+        Assert.AreEqual((service.GetUser(email)).Email, email);
     }
 
 }
