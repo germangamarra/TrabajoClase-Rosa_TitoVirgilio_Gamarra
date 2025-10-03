@@ -31,6 +31,24 @@
     &lt;TestId&gt;MSTest::3219EDB8-59D0-4C9B-B34A-EF45D3907847::net8.0::ServicesTest.UserServicesTests&lt;/TestId&gt;&#xD;
   &lt;/TestAncestor&gt;&#xD;
 &lt;/SessionState&gt;</s:String>
+	<s:String x:Key="/Default/Environment/UnitTesting/UnitTestSessionStore/Sessions/=f1ccd8fe_002D7255_002D49c6_002Daab4_002D38f7973fcbd2/@EntryIndexedValue">&lt;SessionState ContinuousTestingMode="0" IsActive="True" Name="RemoveAccents_ShouldRemoveCorrectly" xmlns="urn:schemas-jetbrains-com:jetbrains-ut-session"&gt;&#xD;
+  &lt;TestAncestor&gt;&#xD;
+    &lt;TestId&gt;MSTest::6314449E-DEE8-4278-AACD-D5D82EBB521C::net8.0::Domain.Tests.DeteccionDuplicadosTests.jaccardSimilarity_ShouldCalculateCorrectly&lt;/TestId&gt;&#xD;
+    &lt;TestId&gt;MSTest::6314449E-DEE8-4278-AACD-D5D82EBB521C::net8.0::Domain.Tests.DeteccionDuplicadosTests.jaccardSimilarity_IdenticalLists_ShouldReturnOne&lt;/TestId&gt;&#xD;
+    &lt;TestId&gt;MSTest::6314449E-DEE8-4278-AACD-D5D82EBB521C::net8.0::Domain.Tests.DeteccionDuplicadosTests.brand_similarity_ShouldCalculateCorrectly&lt;/TestId&gt;&#xD;
+    &lt;TestId&gt;MSTest::6314449E-DEE8-4278-AACD-D5D82EBB521C::net8.0::Domain.Tests.DeteccionDuplicadosTests.brand_similarity_DifferentBrands_ShouldReturnZero&lt;/TestId&gt;&#xD;
+    &lt;TestId&gt;MSTest::6314449E-DEE8-4278-AACD-D5D82EBB521C::net8.0::Domain.Tests.DeteccionDuplicadosTests.model_similarity_ShouldCalculateCorrectly&lt;/TestId&gt;&#xD;
+    &lt;TestId&gt;MSTest::6314449E-DEE8-4278-AACD-D5D82EBB521C::net8.0::Domain.Tests.DeteccionDuplicadosTests.model_similarity_ShouldCalculateIncorrectly&lt;/TestId&gt;&#xD;
+    &lt;TestId&gt;MSTest::6314449E-DEE8-4278-AACD-D5D82EBB521C::net8.0::Domain.Tests.DeteccionDuplicadosTests.model_similarity_DiferentModels&lt;/TestId&gt;&#xD;
+    &lt;TestId&gt;MSTest::6314449E-DEE8-4278-AACD-D5D82EBB521C::net8.0::Domain.Tests.DeteccionDuplicadosTests.ScoreItems_ShouldReturnCorrectScore&lt;/TestId&gt;&#xD;
+    &lt;TestId&gt;MSTest::6314449E-DEE8-4278-AACD-D5D82EBB521C::net8.0::Domain.Tests.DeteccionDuplicadosTests.ScoreItems_ShouldCalculateCorrectly&lt;/TestId&gt;&#xD;
+    &lt;TestId&gt;MSTest::6314449E-DEE8-4278-AACD-D5D82EBB521C::net8.0::Domain.Tests.UsuarioTests.CreateUser_WithValidData_ShouldCreateSuccessfully&lt;/TestId&gt;&#xD;
+    &lt;TestId&gt;MSTest::3219EDB8-59D0-4C9B-B34A-EF45D3907847::net8.0::ServicesTest.UserServicesTests.CreateUser_WhenValidUser_ShouldAddToRepository&lt;/TestId&gt;&#xD;
+    &lt;TestId&gt;MSTest::3219EDB8-59D0-4C9B-B34A-EF45D3907847::net8.0::ServicesTest.UserServicesTests&lt;/TestId&gt;&#xD;
+    &lt;TestId&gt;MSTest::1AD28BA2-223B-4BF9-AB98-A28C3E445432::net8.0::Services.Test.UserServiceTest.CreateUser_WhenInvalidData_ShouldThrow_AndNotAddToRepository&lt;/TestId&gt;&#xD;
+    &lt;TestId&gt;MSTest::1AD28BA2-223B-4BF9-AB98-A28C3E445432::net8.0::Services.Test.UserServiceTest.CreateUser_WhenValidUser_ShouldAddToRepository&lt;/TestId&gt;&#xD;
+  &lt;/TestAncestor&gt;&#xD;
+&lt;/SessionState&gt;</s:String>
 	
 	
 	

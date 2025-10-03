@@ -10,7 +10,6 @@ builder.Services.AddRazorComponents()
 
 
 
-builder.Services.AddSingleton<UserService>();
 
 var app = builder.Build();
 
