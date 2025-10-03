@@ -1,20 +1,24 @@
+
+
+using System.Collections.Generic;
+
 namespace Domain;
 
 public class Catalog
 {
     private string _title;
     private string _description;
+    private List<Item> _items = new List<Item>();
 
     public string Title
     {
         get => _title;
         set
         {
-           
-            validateTitle(value); 
+
+            validateTitle(value);
             _title = value;
         }
-        
     }
 private void validateTitle(string value)
     {
@@ -23,10 +27,9 @@ private void validateTitle(string value)
 
         if (value.Length > 120)
             throw new ArgumentException("El título debe tener entre 1 y 120 caracteres.");
-
     }
-    
-    
+
+
     public string Description
     {
         get => _description;
@@ -41,13 +44,21 @@ private void validateTitle(string value)
         if (value != null && value.Length > 400)
             throw new ArgumentException("La descripción debe de tener entre 1 y 400 caracteres.");
     }
-    
-    
+
+
     public Catalog(string titulo, string descripcion)
     {
         Title = titulo;
         Description = descripcion;
     }
-    
-    
+
+    public void AddItem(Item item)
+    {
+        _items.Add(item);
+    }
+
+    public List<Item> GetItems()
+    {
+        return _items;
+    }
 }

@@ -22,12 +22,15 @@ public class ItemServiceTest
         string category = "Tecnología";
         
         service.CreateItem(title, brand, model, description, category, catalog);
-        var items = service.GetAllItems(catalog);            Assert.AreEqual(1, items.Count);            
-        Assert.AreEqual("Smartwatch", items[0].Title);        }
+        var items = service.GetAllItems(catalog);            
+        Assert.AreEqual(1, items.Count);            
+        Assert.AreEqual("Smartwatch", items[0].Title);
+        
+        }
     }
 
 
-}
+
 
 
     
