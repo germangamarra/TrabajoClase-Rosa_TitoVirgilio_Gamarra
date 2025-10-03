@@ -1,22 +1,30 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using Domain;   
 
 namespace Repository.Tests;
 using Repository;
-using Domain;
+
+
 
 [TestClass]
 public class CatalogRepositoryTest
 {
     [TestMethod]
-    public void Catalog_ShouldAddCorrectly()
-    {
-        var repository = new CatalogRepository();
-        var catalog = new Catalog(
-            "Electronics",
-            "All kinds of electronic items"
-        );
+   
+        public void Catalog_ShouldAddCorrectly()
+        {
+            var repo = new CatalogRepository();
+            var catalog = new Catalog(
+                "Catalogo1",
+                "Descripcion del catalogo 1"
+            );
+            repo.Add(catalog);
+            Assert.IsTrue(repo.GetCatalog().Contains(catalog));
+        }
 
+        
+
+  
 
 
     }
-}
