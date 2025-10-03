@@ -38,6 +38,14 @@ public class CatalogRepositoryTest
         }
 
         [TestMethod]
+        public void CatalogFind_ShouldReturnNull_WhenCatalogDoesNotExist()
+        {
+            var repo = new CatalogRepository();
+            var foundCatalog = repo.FindByTitle("Inexistente");
+            Assert.IsNull(foundCatalog);
+        }
+        
+        [TestMethod]
         public void CatalogDelete_ShouldRemoveCatalog()
         {
             var repo = new CatalogRepository();
