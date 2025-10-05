@@ -1,0 +1,31 @@
+@page "/Catalog"
+@using Interface.Models
+@rendermode InteractiveServer
+@using Services
+<h3>Catalog</h3>
+
+<EditForm Model="@newCatalog" OnValidSubmit="AddCatalog">
+    <InputText @bind-Value="newCatalog.Title" placeholder="Título" class="form-control mb-2" />
+    <InputTextArea @bind-Value="newCatalog.Description" placeholder="Descripción" class="form-control mb-2" />
+    <button type="submit" class="btn btn-primary">Agregar</button>
+</EditForm>
+
+<ul>
+    @foreach (var catalog in catalogs)
+    {
+        <li><b>@catalog.Title</b>: @catalog.Description</li>
+    }
+</ul>
+
+@code {
+    
+    private Catalog newCatalog = new Catalog();
+    private List<Catalog> catalogs = new List<Catalog>();
+    
+    
+    private void AddCatalog()
+    {
+        catalogs.Add(new Catalog { Title = newCatalog.Title, Description = newCatalog.Description });
+        newCatalog = new Catalog(); // Reset form
+    }
+}
