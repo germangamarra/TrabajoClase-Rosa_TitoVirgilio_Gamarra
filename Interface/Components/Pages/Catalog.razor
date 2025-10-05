@@ -1,31 +1,176 @@
 @page "/Catalog"
-@using Interface.Models
-@rendermode InteractiveServer
+@using Interface.Components.Layout
 @using Services
-<h3>Catalog</h3>
+@inject CatalogService Catalogs
+@inject NavigationManager Nav
 
-<EditForm Model="@newCatalog" OnValidSubmit="AddCatalog">
-    <InputText @bind-Value="newCatalog.Title" placeholder="Título" class="form-control mb-2" />
-    <InputTextArea @bind-Value="newCatalog.Description" placeholder="Descripción" class="form-control mb-2" />
-    <button type="submit" class="btn btn-primary">Agregar</button>
-</EditForm>
 
-<ul>
-    @foreach (var catalog in catalogs)
-    {
-        <li><b>@catalog.Title</b>: @catalog.Description</li>
-    }
-</ul>
+<div class="container py-4">
+     <h3 class="text-center mb-4">Gestión de Catálogos</h3>
+
+    <!-- Formulario para agregar catálogo -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <h5 class="card-title">Agregar nuevo catálogo</h5>
+
+            @if (!string.IsNullOrEmpty(_error))
+            {
+                <div class="alert alert-danger">@_error</div>
+            }
+
+            <form @onsubmit="AddCatalog">
+                <div class="mb-3">
+                    <label class="form-label">Título</label>
+                    <input type="text" class="form-control" @bind="_title" required />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Descripción</label>
+                    <textarea class="form-control" rows="3" @bind="_description" required></textarea>
+                </div>
+
+                <button class="btn btn-primary">Guardar</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Lista de catálogos -->
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <h5 class="card-title">Catálogos existentes</h5>
+
+            @if (_catalogs.Count == 0)
+            {
+                <p class="text-muted">No hay catálogos registrados.</p>
+            }
+            else
+            {
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Título</th>
+                            <th>Descripción</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var catalog in _catalogs)
+                        {
+                            <tr>
+                                <td>
+                                    @if (_editingCatalog == catalog)
+                                    {
+                                        <input class="form-control" @bind="_editingTitle" />
+                                    }
+                                    else
+                                    {
+                                        @catalog.Title
+                                    }
+                                </td>
+                                <td>
+                                    @if (_editingCatalog == catalog)
+                                    {
+                                        <input class="form-control" @bind="_editingDescription" />
+                                    }
+                                    else
+                                    {
+                                        @catalog.Description
+                                    }
+                                </td>
+                                <td>
+                                    @if (_editingCatalog == catalog)
+                                    {
+                                        <button class="btn btn-success btn-sm me-1" @onclick="() => SaveEdit(catalog)">Guardar</button>
+                                        <button class="btn btn-secondary btn-sm" @onclick="CancelEdit">Cancelar</button>
+                                    }
+                                    else
+                                    {
+                                        <button class="btn btn-warning btn-sm me-1" @onclick="() => StartEdit(catalog)">Editar</button>
+                                        <button class="btn btn-danger btn-sm" @onclick="() => DeleteCatalog(catalog.Title)">Eliminar</button>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </div>
+    </div>
+</div>
 
 @code {
-    
-    private Catalog newCatalog = new Catalog();
-    private List<Catalog> catalogs = new List<Catalog>();
-    
-    
+    private string _title = string.Empty;
+    private string _description = string.Empty;
+    private List<Domain.Catalog> _catalogs = new();
+
+    private string _error = string.Empty;
+
+    // Para edición
+    private Domain.Catalog? _editingCatalog;
+    private string _editingTitle = string.Empty;
+    private string _editingDescription = string.Empty;
+
+    protected override void OnInitialized()
+    {
+        RefreshList();
+    }
+
     private void AddCatalog()
     {
-        catalogs.Add(new Catalog { Title = newCatalog.Title, Description = newCatalog.Description });
-        newCatalog = new Catalog(); // Reset form
+        if (!Catalogs.CreateCatalog(_title, _description))
+        {
+            _error = "Ya existe un catálogo con ese título.";
+            return;
+        }
+
+        _error = string.Empty;
+        _title = string.Empty;
+        _description = string.Empty;
+        RefreshList();
+    }
+
+    private void DeleteCatalog(string title)
+    {
+        Catalogs.DeleteCatalog(title);
+        _error = string.Empty;
+        RefreshList();
+    }
+
+    private void StartEdit(Domain.Catalog catalog)
+    {
+        _editingCatalog = catalog;
+        _editingTitle = catalog.Title;
+        _editingDescription = catalog.Description;
+        _error = string.Empty;
+    }
+
+    private void CancelEdit()
+    {
+        _editingCatalog = null;
+        _error = string.Empty;
+    }
+
+    private void SaveEdit(Domain.Catalog catalog)
+    {
+        // Validación de duplicado solo si se cambió el título
+        if (_editingTitle != catalog.Title && Catalogs.Exists(_editingTitle))
+        {
+            _error = "Ya existe un catálogo con ese título.";
+            return;
+        }
+
+        _error = string.Empty;
+
+        // Reemplaza el catálogo viejo con el editado
+        Catalogs.DeleteCatalog(catalog.Title);
+        Catalogs.CreateCatalog(_editingTitle, _editingDescription);
+
+        _editingCatalog = null;
+        RefreshList();
+    }
+
+    private void RefreshList()
+    {
+        _catalogs = Catalogs.GetAllCatalogs();
     }
 }

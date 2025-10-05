@@ -12,11 +12,47 @@ public class CatalogService{
         _catalogRepository = catalogRepository;
     }
     
-    public void CreateCatalog(string title,string description)
+    public bool CreateCatalog(string title, string description)
     {
-        var catalog = new Catalog(title,description);
+        if (Exists(title))
+        {
+            return false; // ya existe
+        }
+
+        var catalog = new Catalog(title, description);
+        _catalogRepository.Add(catalog);
+        return true; // creado correctamente
+    }
+
+    
+    public List<Catalog> GetAllCatalogs()
+    {
+        return _catalogRepository.GetCatalog();
+    }
+    
+    public void AddCatalog(Catalog catalog)
+    {
         _catalogRepository.Add(catalog);
     }
     
+    public void DeleteCatalog(string title)
+    {
+        var catalog = _catalogRepository.FindByTitle(title);
+        if (catalog != null)
+        {
+            _catalogRepository.DeleteCatalog(catalog);
+        }
+    }
+    
+    public Catalog GetCatalogByTitle(string title)
+    {
+        return _catalogRepository.FindByTitle(title);
+    }
+    
+    public bool Exists(string title)
+    {
+        return _catalogRepository.FindByTitle(title) != null;
+    }
+
     
 }
