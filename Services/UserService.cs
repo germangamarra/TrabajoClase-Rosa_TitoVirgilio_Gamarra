@@ -32,7 +32,7 @@ public class UserService
         return _users.Find(email);
     }
     
-    public bool userValid(string email, string password)
+    public bool UserValid(string email, string password)
     {
         var user = _users.Find(email);
         if (user != null && user.Contrasenia == password)
@@ -40,5 +40,10 @@ public class UserService
             return true;
         }
         return false;
+    }
+    
+    public void DeleteUser(string email)
+    {
+        _users.DeleteUser(email);
     }
 }

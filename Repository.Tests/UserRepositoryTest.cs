@@ -66,7 +66,34 @@ public class UserRepositoryTest
         repository.Add(user);
         repository.DeleteUser("juan@correo.com");
         CollectionAssert.DoesNotContain(repository.GetUsers(), user);
+        
+    }
 
+    [TestMethod]
+    public void repeatedEmail_ShouldNotAddUser()
+    {
+        var repository = new UserRepository();
 
+        var user1 = new User(
+            "Juan",
+            "Pérez",
+            "juan@juan.com",
+            new DateTime(2000, 1, 1),
+            "Password1!",
+            true
+        );
+        var user2 = new User(
+            "Pedro",
+            "Gomez",
+            "juan@juan.com",
+            new DateTime(1995, 5, 5),
+            "Password2@",
+            false
+        );
+        repository.Add(user1);
+        repository.Add(user2);
+        var allUsers = repository.GetUsers();
+        Assert.AreEqual(2, allUsers.Count);
+        Assert.AreEqual("Juan", allUsers[1].Nombre);
     }
 }

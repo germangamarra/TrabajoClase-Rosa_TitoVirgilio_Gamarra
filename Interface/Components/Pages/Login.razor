@@ -1,6 +1,5 @@
 @page "/login"
 @layout EmptyLayout
-@using Domain
 @using Interface.Components.Layout
 @using Services
 @inject UserService Users     
@@ -50,9 +49,9 @@
     private string _password = string.Empty;
     private string _error = string.Empty;
 
-    private  async Task LogInAction()
+    private void LogInAction()
     {
-        bool isValid = Users.userValid(_email,_password);
+        bool isValid = Users.UserValid(_email,_password);
         if (isValid)
         {
             Nav.NavigateTo("/counter", true);

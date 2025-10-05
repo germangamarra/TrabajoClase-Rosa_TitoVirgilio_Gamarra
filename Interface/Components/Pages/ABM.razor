@@ -1,0 +1,186 @@
+@page "/ABM"
+@using Services
+@using Domain
+@inject UserService Users     
+@inject NavigationManager Nav
+
+<h3>ABM</h3>
+@if (_userList is null || _userList.Count==0)
+{
+    <h1>No hay datos</h1>
+}
+else
+{
+    <h1>Lista de Usuarios</h1>
+
+    <table class="table table-striped table-bordered align-middle">
+        <thead class="table-dark">
+        <tr>
+            <th>Nombre</th>
+            <th>Apellido</th>
+            <th>Email</th>
+            <th>Rol</th>
+            <th colspan="2" class="text-center">Acciones</th>
+        </tr>
+        </thead>
+        <tbody>
+        @foreach (var user in _userList)
+        {
+            <tr>
+                <td>@user.Nombre</td>
+                <td>@user.Apellido</td>
+                <td>@user.Email</td>
+                <td>@(user.Role ? "Administrador" : "Revisor")</td>
+                <td class="text-center">
+                    <button type="button" class="btn btn-primary btn-sm" @onclick="() => OnUpdate(user.Email)">Actualizar</button>
+                </td>
+                <td class="text-center">
+                    <button type="button" class="btn btn-secondary btn-sm" @onclick="() => OnDelete(user.Email)">Eliminar</button>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+
+    <button type="button" class="btn btn-success" @onclick="() => OpenAddModal()">Agregar Usuario</button>
+}
+
+@if (showAddModal)
+{
+    <!-- Backdrop que bloquea interacción detrás -->
+    <div class="ndf-backdrop" @onclick="CloseAddModal" aria-hidden="true"></div>
+
+    <!-- Modal -->
+    <div class="ndf-modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <div class="card shadow-lg ndf-card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <strong id="modalTitle">Alta de Usuario</strong>
+                <button class="btn btn-sm btn-outline-secondary" @onclick="CloseAddModal" aria-label="Cerrar">✕</button>
+            </div>
+
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Nombre</label>
+                        <input class="form-control" @bind="_name" />
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Apellido</label>
+                        <input class="form-control" @bind="_surname" />
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Email</label>
+                        <input class="form-control" type="email" @bind="_email" />
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Contraseña</label>
+                        <input class="form-control" type="password" @bind="_password" />
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Fecha de Nacimiento</label>
+                        <!-- Calendario nativo -->
+                        <input class="form-control" type="date" @bind="_date" />
+                    </div>
+
+                    <div class="col-md-6 d-flex align-items-end">
+                        <div class="form-check">
+                            <input id="chkAdmin" class="form-check-input" type="checkbox" @bind="_role" />
+                            <label for="chkAdmin" class="form-check-label">Administrador</label>
+                        </div>
+                    </div>
+                </div>
+
+                @if (!string.IsNullOrWhiteSpace(errorMsg))
+                {
+                    <div class="alert alert-danger mt-3 mb-0">@errorMsg</div>
+                }
+            </div>
+
+            <div class="card-footer d-flex justify-content-end gap-2">
+                <button class="btn btn-outline-secondary" @onclick="CloseAddModal">Cancelar</button>
+                <button class="btn btn-primary" @onclick="SaveNewUser">Guardar Usuario</button>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    private List<User> _userList;
+    private bool showAddModal = false;
+
+    // Inicializo para evitar nulls en el bind
+    private string _name = string.Empty;
+    private string _surname = string.Empty;
+    private string _email = string.Empty;
+    private string _password = string.Empty;
+    private bool _role;
+    private DateTime _date = DateTime.Today; // 🗓️ arranca en hoy
+    private string errorMsg;
+
+    protected override void OnInitialized()
+    {
+        _userList = Users.GetAllUsers();
+    }
+
+    public void OnDelete(string email)
+    {
+        Users.DeleteUser(email);
+        _userList = Users.GetAllUsers();
+        StateHasChanged();
+    }
+    public void OnUpdate(string email)
+    {
+        // futuro: abrir modal de edición
+    }
+
+    private void OpenAddModal()
+    {
+        errorMsg = null;
+
+        // Limpio el formulario cada vez que abro
+        _name = string.Empty;
+        _surname = string.Empty;
+        _email = string.Empty;
+        _password = string.Empty;
+        _role = false;
+        _date = DateTime.Today;
+
+        showAddModal = true;
+    }
+
+    private void CloseAddModal()
+    {
+        showAddModal = false;
+        errorMsg = null;
+    }
+
+    private void SaveNewUser()
+    {
+        try
+        {
+            // Validación mínima para no crear dominio inválido
+            if (string.IsNullOrWhiteSpace(_name) ||
+                string.IsNullOrWhiteSpace(_surname) ||
+                string.IsNullOrWhiteSpace(_email) ||
+                string.IsNullOrWhiteSpace(_password))
+            {
+                errorMsg = "Completá todos los campos requeridos.";
+                return;
+            }
+
+            var newUser = new User(_name, _surname, _email, _date, _password, _role);
+            Users.AddUser(newUser);
+            _userList = Users.GetAllUsers();
+            CloseAddModal();
+            StateHasChanged();
+        }
+        catch (ArgumentException ex)
+        {
+            errorMsg = ex.Message;
+        }
+    }
+}

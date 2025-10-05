@@ -21,9 +21,9 @@ public class UserServiceTest
         service.CreateUser(name, surname, email, date, password, role);
             
         var users = service.GetAllUsers();
-            
-        Assert.AreEqual(1, users.Count);
-        Assert.AreEqual("Juan", users[0].Nombre);
+        //Siempre creo un usuario admin por defecto en el repositorio;
+        Assert.AreEqual(2, users.Count);
+        Assert.AreEqual("Juan", users[1].Nombre);
     }
         
     [TestMethod]
@@ -36,7 +36,7 @@ public class UserServiceTest
         Assert.ThrowsException<ArgumentException>(() => 
             service.CreateUser("", "Perez", "juan@mail.com", DateTime.Now, "pass", false));
             
-        Assert.AreEqual(0, repository.GetUsers().Count);
+        Assert.AreEqual(1, repository.GetUsers().Count);
     }
 
     [TestMethod]
@@ -69,7 +69,7 @@ public class UserServiceTest
 
         service.CreateUser(name, surname, email, date, password, role);
 
-        Assert.AreEqual(service.userValid(email,password), true);
+        Assert.AreEqual(service.UserValid(email,password), true);
     }
 
     [TestMethod]
@@ -86,7 +86,7 @@ public class UserServiceTest
 
         service.CreateUser(name, surname, email, date, password, role);
 
-        Assert.AreEqual(service.userValid(email,"Pepe2025"), false);   
+        Assert.AreEqual(service.UserValid(email,"Pepe2025"), false);   
     }
 
     [TestMethod]
@@ -94,6 +94,6 @@ public class UserServiceTest
     {
         var repository = new UserRepository();
         var service = new UserService(repository);
-        Assert.AreEqual(service.userValid("email@email.com","Pepe2025"), false);   
+        Assert.AreEqual(service.UserValid("email@email.com","Pepe2025"), false);   
     }
 }
