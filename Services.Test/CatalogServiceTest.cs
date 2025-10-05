@@ -1,21 +1,25 @@
 namespace Services.Test;
-
+using Repository;
 
 [TestClass]
 public class CatalogServiceTest
 {
     [TestMethod]
-    public void CreateCatalog_WhenValidCatalog_ShouldAddToRepository()
+    public void CreateCatalog_ShouldCreateCatalogSuccessfully()
     {
-        var repository = new CatalogRepository();
-        var service = new CatalogService(repository);
-        string name = "Electronics";
+        // Arrange
+        var catalogRepository = new CatalogRepository();
+        var catalogService = new CatalogService(catalogRepository);
+        string title = "Sample Catalog";
+        string description = "This is a sample catalog description.";
 
-        service.CreateCatalog(name);
-            
-        var catalogs = service.GetAllCatalogs();
-            
-        Assert.AreEqual(1, catalogs.Count);
-        Assert.AreEqual("Electronics", catalogs[0].Name);
+        // Act
+        catalogService.CreateCatalog(title, description);
+        var createdCatalog = catalogRepository.FindByTitle(title);
+
+        // Assert
+        Assert.IsNotNull(createdCatalog);
+        Assert.AreEqual(title, createdCatalog.Title);
+        Assert.AreEqual(description, createdCatalog.Description);
     }
 }
