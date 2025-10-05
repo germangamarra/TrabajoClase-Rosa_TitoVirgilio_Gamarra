@@ -12,7 +12,11 @@ public class CatalogService{
         _catalogRepository = catalogRepository;
     }
     
-   
+    public void CreateCatalog(string title,string description)
+    {
+        var catalog = new Catalog(title,description);
+        _catalogRepository.Add(catalog);
+    }
     
     
 }
