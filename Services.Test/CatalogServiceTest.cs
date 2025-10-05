@@ -83,6 +83,20 @@ public class CatalogServiceTest
         Assert.AreEqual(newTitle, catalogToUpdate.Title);
         Assert.AreEqual(newDescription, catalogToUpdate.Description);
     }
-  
+  [TestMethod]
+    public void CreateCatalog_WithEmptyTitle_ShouldThrowException()
+    {
+        // Arrange
+        var catalogRepository = new CatalogRepository();
+        var catalogService = new CatalogService(catalogRepository);
+        string emptyTitle = "";
+        string description = "Valid Description";
+
+        // Act & Assert
+        var exception = Assert.ThrowsException<ArgumentException>(() =>
+            catalogService.CreateCatalog(emptyTitle, description)
+        );
+        Assert.AreEqual("El título no puede estar vacío.", exception.Message);
+    }
     
 }
