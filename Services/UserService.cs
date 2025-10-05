@@ -46,4 +46,9 @@ public class UserService
     {
         _users.DeleteUser(email);
     }
+    
+    public void UpdateUser(User userWithUpdatedData, string oldEmail)
+    {
+        _users.UpdateUser(userWithUpdatedData,oldEmail);
+    }
 }

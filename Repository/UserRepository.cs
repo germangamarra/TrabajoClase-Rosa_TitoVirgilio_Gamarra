@@ -43,4 +43,20 @@ public void DeleteUser(string email)
             _users.Remove(user);
         }
     }
+
+    public void UpdateUser(User user, string oldEmail)
+    {
+        bool sameEmail = oldEmail == user.Email;
+        if (!sameEmail)
+        {
+            bool emailExists = _users.Any(u => u.Email == user.Email);
+            if (emailExists)
+            {
+                throw new ArgumentException("Email already exists");
+            }
+        }
+        
+        int indexOfUser = _users.FindIndex(u => u.Email == oldEmail);
+        _users[indexOfUser] = user;
+    }
 }

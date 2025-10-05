@@ -109,10 +109,12 @@ public class UserServiceTest
         var date = new DateTime(2000, 12, 31);
         string password = "Ort2025!";
         bool role = false;
+        
         service.CreateUser(name, surname, email, date, password, role);
+        
         var user = service.GetUser(email);
         user.Nombre = "Pepe";
-        service.UpdateUser(user);
+        service.UpdateUser(user,email);
         Assert.AreEqual(service.GetUser(email).Nombre, "Pepe");
     }
 }
