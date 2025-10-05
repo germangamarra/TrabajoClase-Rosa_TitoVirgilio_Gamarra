@@ -55,5 +55,22 @@ public class UserServiceTest
 
         Assert.AreEqual((service.GetUser(email)).Email, email);
     }
+    [TestMethod]
+    public void GetUser_WhenEmailAndPasswordAreValid_ShouldReturnTrue()
+    {
+        var repository = new UserRepository();
+        var service = new UserService(repository);
+        string name = "Juan";
+        string surname = "Pérez";
+        string email = "email@email.com";
+        var date = new DateTime(2000, 12, 31);
+        string password = "Ort2025!";
+        bool role = false;
+
+        service.CreateUser(name, surname, email, date, password, role);
+
+        Assert.AreEqual(service.userValid(service.GetUser(email)), true);
+    }
+
 
 }
