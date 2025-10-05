@@ -8,6 +8,7 @@
     &lt;TestId&gt;MSTest::6314449E-DEE8-4278-AACD-D5D82EBB521C::net8.0::Domain.Tests.ItemTests.CreateItem_WhenTitleLengthIsOutOfRange_ShouldThrowArgumentException&lt;/TestId&gt;&#xD;
     &lt;TestId&gt;MSTest::6314449E-DEE8-4278-AACD-D5D82EBB521C::net8.0::Domain.Tests.ItemTests.CreateItem_WhenMarcaIsNullOrEmpty_ShouldAllow&lt;/TestId&gt;&#xD;
     &lt;TestId&gt;MSTest::6314449E-DEE8-4278-AACD-D5D82EBB521C::net8.0::Domain.Tests.ItemTests.CreateItem_WhenMarcaLengthIsOutOfRange_ShouldThrowArgumentException&lt;/TestId&gt;&#xD;
+    &lt;TestId&gt;MSTest::44134E0E-D3AA-4A5D-8627-4A0BC6D80F38::net8.0::Repository.Tests.UserRepositoryTest.repeatedEmail_ShouldNotAddUser&lt;/TestId&gt;&#xD;
   &lt;/TestAncestor&gt;&#xD;
 &lt;/SessionState&gt;</s:String>
 	<s:String x:Key="/Default/Environment/UnitTesting/UnitTestSessionStore/Sessions/=5eb43c9c_002De484_002D430f_002Db043_002D76d3214b5d36/@EntryIndexedValue">&lt;SessionState ContinuousTestingMode="0" Name="CreateItem_WhenValidParameters_ShouldCreateItem #2" xmlns="urn:schemas-jetbrains-com:jetbrains-ut-session"&gt;&#xD;

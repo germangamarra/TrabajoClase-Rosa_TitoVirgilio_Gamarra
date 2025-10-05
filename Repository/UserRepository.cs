@@ -17,6 +17,11 @@ public class UserRepository
     
     public void Add(User usuario)
     {
+        bool emailExists = _users.Any(u => u.Email == usuario.Email);
+        if (emailExists)
+        {
+            throw new ArgumentException("Email already exists");
+        }
         _users.Add(usuario);
     }
 

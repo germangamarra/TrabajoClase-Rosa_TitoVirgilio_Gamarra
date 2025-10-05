@@ -91,9 +91,11 @@ public class UserRepositoryTest
             false
         );
         repository.Add(user1);
-        repository.Add(user2);
-        var allUsers = repository.GetUsers();
-        Assert.AreEqual(2, allUsers.Count);
-        Assert.AreEqual("Juan", allUsers[1].Nombre);
+       
+        var ex = Assert.ThrowsException<ArgumentException>(() =>
+        {
+            repository.Add(user2);
+        });
+        Assert.AreEqual("Email already exists", ex.Message);
     }
 }
