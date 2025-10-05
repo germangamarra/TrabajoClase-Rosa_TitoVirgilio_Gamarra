@@ -21,4 +21,10 @@ public class ItemService
     {
         return catalog.GetItems();
     }
+
+    public void AddItemOnCatalog(Catalog catalog, Item item)
+    {
+        
+    }
+    
 }

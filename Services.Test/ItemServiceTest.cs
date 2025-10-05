@@ -26,8 +26,35 @@ public class ItemServiceTest
         Assert.AreEqual(1, items.Count);            
         Assert.AreEqual("Smartwatch", items[0].Title);
         
-        }
     }
+
+    [TestMethod]
+    public void GetItemById_ShouldReturnCorrectItem()
+    {
+        var catalog = new Catalog("Catálogo Principal", "MarcaX");
+        var service = new ItemService();
+        var item = new Item
+        {
+            Title = "Auriculares",
+            Brand = "SoundPro",
+            Model = "Auriculares",
+            Description = "Auriculares con cancelacion",
+            Category = "Audio"
+        };
+        
+        service.AddItemOnCatalog(catalog, item);
+        var foundItem = service.GetItemById(catalog, item.Id);
+        
+        Assert.IsNotNull(foundItem);
+        Assert.AreEqual(item.Id, foundItem.Id);            
+        Assert.AreEqual("Auriculares", foundItem.Title);
+
+
+    }
+    
+
+    
+}
 
 
 
