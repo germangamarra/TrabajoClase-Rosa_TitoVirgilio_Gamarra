@@ -41,5 +41,26 @@ public class CatalogServiceTest
         Assert.AreEqual(title, addedCatalog.Title);
         Assert.AreEqual(description, addedCatalog.Description);
     }
+
+    [TestMethod]
+    public void CreateCatalog_WhenValidParameters_ShouldAddCatalog()
+    {
+        // Arrange
+        var catalogRepository = new CatalogRepository();
+        var catalogService = new CatalogService(catalogRepository);
+        string title = "New Catalog";
+        string description = "Catalog Description";
+
+        // Act
+        catalogService.CreateCatalog(title, description);
+        var createdCatalog = catalogRepository.FindByTitle(title);
+
+        // Assert
+        Assert.IsNotNull(createdCatalog);
+        Assert.AreEqual(title, createdCatalog.Title);
+        Assert.AreEqual(description, createdCatalog.Description);
+    }
+    
+  
     
 }
