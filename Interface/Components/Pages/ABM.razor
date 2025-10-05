@@ -4,61 +4,78 @@
 @inject UserService Users     
 @inject NavigationManager Nav
 
-<h3>ABM</h3>
-@if (_userList is null || _userList.Count==0)
-{
-    <h1>No hay datos</h1>
-}
-else
-{
-    <h1>Lista de Usuarios</h1>
-
-    <table class="table table-striped table-bordered align-middle">
-        <thead class="table-dark">
-        <tr>
-            <th>Nombre</th>
-            <th>Apellido</th>
-            <th>Email</th>
-            <th>Rol</th>
-            <th colspan="2" class="text-center">Acciones</th>
-        </tr>
-        </thead>
-        <tbody>
-        @foreach (var user in _userList)
-        {
-            <tr>
-                <td>@user.Nombre</td>
-                <td>@user.Apellido</td>
-                <td>@user.Email</td>
-                <td>@(user.Role ? "Administrador" : "Revisor")</td>
-                <td class="text-center">
-                    <button type="button" class="btn btn-primary btn-sm" @onclick="() => OnUpdate(user.Email)">Actualizar</button>
-                </td>
-                <td class="text-center">
-                    <button type="button" class="btn btn-secondary btn-sm" @onclick="() => OnDelete(user.Email)">Eliminar</button>
-                </td>
-            </tr>
-        }
-        </tbody>
-    </table>
-
-    <button type="button" class="btn btn-success" @onclick="() => OpenAddModal()">Agregar Usuario</button>
-}
-
-@if (showAddModal)
-{
-    <!-- Backdrop que bloquea interacción detrás -->
-    <div class="ndf-backdrop" @onclick="CloseAddModal" aria-hidden="true"></div>
-
-    <!-- Modal -->
-    <div class="ndf-modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-        <div class="card shadow-lg ndf-card">
+<div class="abm-wrap">
+    <h3 class="page-title">ABM de Usuarios</h3>
+    @if (_userList is null || _userList.Count==0)
+    {
+        <div class="empty-state">
+            <h4>No hay datos</h4>
+            <p>Cargá tu primer usuario para comenzar.</p>
+            <button type="button" class="btn btn-success" @onclick="OpenAddModal">
+                + Agregar Usuario
+            </button>
+        </div>
+    }
+    else
+    {
+        <div class="card abm-card shadow-sm">
             <div class="card-header d-flex justify-content-between align-items-center">
-                <strong id="modalTitle">Alta de Usuario</strong>
-                <button class="btn btn-sm btn-outline-secondary" @onclick="CloseAddModal" aria-label="Cerrar">✕</button>
+                <strong>Lista de Usuarios</strong>
+                <div class="d-flex gap-2">
+                    <button type="button" class="btn btn-success" @onclick="OpenAddModal">+ Agregar Usuario</button>
+                </div>
             </div>
 
-            <div class="card-body">
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover table-striped mb-0 modern-table">
+                        <thead>
+                        <tr>
+                            <th>Nombre</th>
+                            <th>Apellido</th>
+                            <th>Email</th>
+                            <th>Rol</th>
+                            <th class="text-center" colspan="2">Acciones</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        @foreach (var user in _userList)
+                        {
+                            <tr>
+                                <td>@user.Nombre</td>
+                                <td>@user.Apellido</td>
+                                <td>@user.Email</td>
+                                <td>
+                                    <span class="badge @(user.Role ? "bg-primary" : "bg-secondary")">
+                                        @(user.Role ? "Administrador" : "Revisor")
+                                    </span>
+                                </td>
+                                <td class="text-center">
+                                    <button type="button" class="btn btn-primary btn-sm" @onclick="() => OnUpdate(user.Email)">Actualizar</button>
+                                </td>
+                                <td class="text-center">
+                                    <button type="button" class="btn btn-outline-danger btn-sm" @onclick="() => OnDelete(user.Email)">Eliminar</button>
+                                </td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    }
+
+  
+    @if (showAddModal)
+    {
+        <div class="sheet-backdrop" @onclick="CloseAddModal" aria-hidden="true"></div>
+        <div class="modal-centered" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+            <div class="sheet-header">
+                <h5 id="sheetTitle" class="m-0">Agregar Usuario</h5>
+                <button class="btn btn-sm btn-ghost" @onclick="CloseAddModal" aria-label="Cerrar">✕</button>
+            </div>
+
+            <div class="sheet-body">
                 <div class="row g-3">
                     <div class="col-md-6">
                         <label class="form-label">Nombre</label>
@@ -82,7 +99,6 @@ else
 
                     <div class="col-md-6">
                         <label class="form-label">Fecha de Nacimiento</label>
-                        <!-- Calendario nativo -->
                         <input class="form-control" type="date" @bind="_date" />
                     </div>
 
@@ -100,10 +116,67 @@ else
                 }
             </div>
 
-            <div class="card-footer d-flex justify-content-end gap-2">
+            <div class="sheet-footer">
                 <button class="btn btn-outline-secondary" @onclick="CloseAddModal">Cancelar</button>
                 <button class="btn btn-primary" @onclick="SaveNewUser">Guardar Usuario</button>
             </div>
+        </div>
+    }
+</div>
+
+@if (showEditModal)
+{
+    <div class="sheet-backdrop" @onclick="CloseEditModal" aria-hidden="true"></div>
+    <div class="modal-centered" role="dialog" aria-modal="true" aria-labelledby="editSheetTitle">
+        <div class="sheet-header">
+            <h5 id="editSheetTitle" class="m-0">Actualizar Usuario</h5>
+            <button class="btn btn-sm btn-ghost" @onclick="CloseEditModal" aria-label="Cerrar">✕</button>
+        </div>
+
+        <div class="sheet-body">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label">Nombre</label>
+                    <input class="form-control" @bind="e_name" />
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Apellido</label>
+                    <input class="form-control" @bind="e_surname" />
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Email (no editable)</label>
+                    <input class="form-control" @bind="e_email" readonly />
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Contraseña (dejar vacío para no cambiar)</label>
+                    <input class="form-control" type="password" @bind="e_password" />
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Fecha de Nacimiento</label>
+                    <input class="form-control" type="date" @bind="e_date" />
+                </div>
+
+                <div class="col-md-6 d-flex align-items-end">
+                    <div class="form-check">
+                        <input id="chkAdminEdit" class="form-check-input" type="checkbox" @bind="e_role" />
+                        <label for="chkAdminEdit" class="form-check-label">Administrador</label>
+                    </div>
+                </div>
+            </div>
+
+            @if (!string.IsNullOrWhiteSpace(errorEditMsg))
+            {
+                <div class="alert alert-danger mt-3 mb-0">@errorEditMsg</div>
+            }
+        </div>
+
+        <div class="sheet-footer">
+            <button class="btn btn-outline-secondary" @onclick="CloseEditModal">Cancelar</button>
+            <button class="btn btn-primary" @onclick="SaveEditedUser">Guardar Cambios</button>
         </div>
     </div>
 }
@@ -111,16 +184,22 @@ else
 @code {
     private List<User> _userList;
     private bool showAddModal = false;
-
-    // Inicializo para evitar nulls en el bind
     private string _name = string.Empty;
     private string _surname = string.Empty;
     private string _email = string.Empty;
     private string _password = string.Empty;
     private bool _role;
-    private DateTime _date = DateTime.Today; // 🗓️ arranca en hoy
+    private DateTime _date = DateTime.Today;
     private string errorMsg;
-
+    private bool showEditModal = false;
+    private string e_name = string.Empty;
+    private string e_surname = string.Empty;
+    private string e_email = string.Empty;     
+    private string e_password = string.Empty;  
+    private bool e_role;
+    private DateTime e_date = DateTime.Today;
+    private string errorEditMsg;
+    private User _editingUser; //
     protected override void OnInitialized()
     {
         _userList = Users.GetAllUsers();
@@ -132,16 +211,11 @@ else
         _userList = Users.GetAllUsers();
         StateHasChanged();
     }
-    public void OnUpdate(string email)
-    {
-        // futuro: abrir modal de edición
-    }
-
+    
     private void OpenAddModal()
     {
         errorMsg = null;
-
-        // Limpio el formulario cada vez que abro
+        // limpiamos el form
         _name = string.Empty;
         _surname = string.Empty;
         _email = string.Empty;
@@ -162,16 +236,6 @@ else
     {
         try
         {
-            // Validación mínima para no crear dominio inválido
-            if (string.IsNullOrWhiteSpace(_name) ||
-                string.IsNullOrWhiteSpace(_surname) ||
-                string.IsNullOrWhiteSpace(_email) ||
-                string.IsNullOrWhiteSpace(_password))
-            {
-                errorMsg = "Completá todos los campos requeridos.";
-                return;
-            }
-
             var newUser = new User(_name, _surname, _email, _date, _password, _role);
             Users.AddUser(newUser);
             _userList = Users.GetAllUsers();
@@ -181,6 +245,72 @@ else
         catch (ArgumentException ex)
         {
             errorMsg = ex.Message;
+        }
+    }
+    
+    public void OnUpdate(string email)
+    {
+        errorEditMsg = null;
+        _editingUser = Users.GetUser(email); 
+
+        if (_editingUser is null)
+        {
+            errorEditMsg = "No se encontró el usuario seleccionado.";
+            return;
+        }
+        
+        e_name = _editingUser.Nombre;
+        e_surname = _editingUser.Apellido;
+        e_email = _editingUser.Email;       
+        e_role = _editingUser.Role;
+        e_date = _editingUser.FechaNacimiento;
+
+        showEditModal = true;
+    }
+
+    private void CloseEditModal()
+    {
+        showEditModal = false;
+        errorEditMsg = null;
+        _editingUser = null;
+        
+        e_name = e_surname = e_email = e_password = string.Empty;
+        e_role = false;
+        e_date = DateTime.Today;
+    }
+
+    private void SaveEditedUser()
+    {
+        try
+        {
+            if (_editingUser is null)
+            {
+                errorEditMsg = "No hay usuario seleccionado para actualizar.";
+                return;
+            }
+            
+            var newPassword = string.IsNullOrWhiteSpace(e_password) ? _editingUser.Contrasenia : e_password;
+            
+            var updated = new User(
+                e_name,
+                e_surname,
+                e_email,       
+                e_date,
+                newPassword,
+                e_role
+            );
+
+            
+            Users.UpdateUser(updated);
+
+           
+            _userList = Users.GetAllUsers();
+            CloseEditModal();
+            StateHasChanged();
+        }
+        catch (ArgumentException ex)
+        {
+            errorEditMsg = ex.Message;
         }
     }
 }
