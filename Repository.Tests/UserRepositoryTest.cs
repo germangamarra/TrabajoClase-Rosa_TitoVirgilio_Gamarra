@@ -7,7 +7,7 @@ using Domain;
 [TestClass]
 public class UserRepositoryTest
 {
-   
+
     [TestMethod]
     public void User_ShouldAddCorrectly()
     {
@@ -50,5 +50,23 @@ public class UserRepositoryTest
         Assert.AreEqual(user.Nombre, foundUser.Nombre);
         Assert.AreEqual(user.Apellido, foundUser.Apellido);
     }
-    
+
+    [TestMethod]
+    public void UserDelete_ShouldRemoveUser()
+    {
+        var repository = new UserRepository();
+        var user = new User(
+            "Juan",
+            "Pérez",
+            "juan@correo.com",
+            new DateTime(2000, 1, 1),
+            "Password1!",
+            true
+        );
+        repository.Add(user);
+        repository.DeleteUser("juan@correo.com");
+        CollectionAssert.DoesNotContain(repository.GetUsers(), user);
+
+
+    }
 }
