@@ -22,9 +22,25 @@ public class ItemService
         return catalog.GetItems();
     }
 
-    public void AddItemOnCatalog(Catalog catalog, Item item)
+    public Item GetItemById(Catalog catalog, int id)
     {
-        
+        if (catalog == null)        throw new ArgumentException("El catálogo no puede ser nulo.");
+        return catalog.GetItemById(id);
     }
     
+        public void AddItemOnCatalog(Catalog catalog, Item item)
+        {
+            if (catalog == null)
+                throw new ArgumentException("El catálogo no puede ser nulo.");
+
+            if (item == null)
+                throw new ArgumentException("El ítem no puede ser nulo.");
+
+            item.Catalog = catalog; // Asignamos el catálogo al ítem
+            catalog.AddItem(item);  // Agregamos el ítem al catálogo
+        }
+
+        // Otros métodos como CreateItem, GetItemById, etc.
+        //
 }
+

@@ -61,4 +61,10 @@ private void validateTitle(string value)
     {
         return _items;
     }
+
+    public Item GetItemById(int id)
+    {
+        return _items.FirstOrDefault(item => item.Id == id);
+    }
+    
 }
