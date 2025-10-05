@@ -1,5 +1,6 @@
 @page "/login"
 @layout EmptyLayout
+@using Domain
 @using Interface.Components.Layout
 @using Services
 @inject UserService Users     
@@ -51,8 +52,7 @@
 
     private  async Task LogInAction()
     {
-        var user = Users.GetUser(_email);
-        bool isValid = user is not null && user.Contrasenia == _password;
+        bool isValid = Users.userValid(_email,_password);
         if (isValid)
         {
             Nav.NavigateTo("/counter", true);
