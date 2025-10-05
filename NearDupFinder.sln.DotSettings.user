@@ -54,6 +54,7 @@
     &lt;TestId&gt;MSTest::1AD28BA2-223B-4BF9-AB98-A28C3E445432::net8.0::Services.Test.UserServiceTest.CreateUser_WhenInvalidData_ShouldThrow_AndNotAddToRepository&lt;/TestId&gt;&#xD;
     &lt;TestId&gt;MSTest::1AD28BA2-223B-4BF9-AB98-A28C3E445432::net8.0::Services.Test.UserServiceTest.CreateUser_WhenValidUser_ShouldAddToRepository&lt;/TestId&gt;&#xD;
     &lt;TestId&gt;MSTest::44134E0E-D3AA-4A5D-8627-4A0BC6D80F38::net8.0::Repository.Tests.CatalogRepositoryTest.Catalog_ShouldAddCorrectly&lt;/TestId&gt;&#xD;
+    &lt;TestId&gt;MSTest::1AD28BA2-223B-4BF9-AB98-A28C3E445432::net8.0::Services.Test.CatalogServiceTest.AddCatalog_ShouldAddCatalogSuccessfully&lt;/TestId&gt;&#xD;
   &lt;/TestAncestor&gt;&#xD;
 &lt;/SessionState&gt;</s:String>
 	

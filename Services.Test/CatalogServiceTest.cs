@@ -22,4 +22,24 @@ public class CatalogServiceTest
         Assert.AreEqual(title, createdCatalog.Title);
         Assert.AreEqual(description, createdCatalog.Description);
     }
+   
+    [TestMethod]
+    public void AddCatalog_ShouldAddCatalogSuccessfully()
+    {
+      
+        var catalogRepository = new CatalogRepository();
+        var catalogService = new CatalogService(catalogRepository);
+        string title = "Catalog nameCatalog";
+        string description = "This is a new catalog description.";
+
+     
+        catalogService.CreateCatalog(title, description);
+        var addedCatalog = catalogRepository.FindByTitle(title);
+
+       
+        Assert.IsNotNull(addedCatalog);
+        Assert.AreEqual(title, addedCatalog.Title);
+        Assert.AreEqual(description, addedCatalog.Description);
+    }
+    
 }
