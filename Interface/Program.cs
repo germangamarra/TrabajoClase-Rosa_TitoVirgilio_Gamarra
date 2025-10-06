@@ -13,6 +13,9 @@ builder.Services.AddRazorComponents()
 builder.Services.AddSingleton<UserRepository>();
 builder.Services.AddSingleton<UserService>();
 
+builder.Services.AddSingleton<CatalogRepository>();
+builder.Services.AddSingleton<CatalogService>();
+
 
 var app = builder.Build();
 
