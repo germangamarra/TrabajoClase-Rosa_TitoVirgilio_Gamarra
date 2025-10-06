@@ -49,7 +49,6 @@ h1:focus {
     content: "An error has occurred.";
 }
 
-/* === ABM PAGE === */
 .abm-wrap {
     max-width: 1000px;
     margin: 2rem auto;
@@ -63,7 +62,7 @@ h1:focus {
     letter-spacing: 0.5px;
 }
 
-/* === Empty State === */
+
 .empty-state {
     text-align: center;
     padding: 3rem;
@@ -72,7 +71,7 @@ h1:focus {
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
 }
 
-/* === Card & Table === */
+
 .abm-card {
     border-radius: 8px;
     overflow: hidden;
@@ -102,7 +101,7 @@ h1:focus {
     border-radius: 12px;
 }
 
-/* === Centered Modal === */
+
 .sheet-backdrop {
     position: fixed;
     top: 0;
@@ -160,7 +159,7 @@ h1:focus {
     }
 }
 
-/* === Buttons === */
+
 button {
     transition: all 0.2s ease;
 }

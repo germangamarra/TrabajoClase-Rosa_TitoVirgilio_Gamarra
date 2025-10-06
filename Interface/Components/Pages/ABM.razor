@@ -146,8 +146,8 @@
                 </div>
 
                 <div class="col-md-6">
-                    <label class="form-label">Email (no editable)</label>
-                    <input class="form-control" @bind="e_email" readonly />
+                    <label class="form-label">Email</label>
+                    <input class="form-control" @bind="e_email"  />
                 </div>
 
                 <div class="col-md-6">
@@ -236,7 +236,7 @@
     {
         try
         {
-            var newUser = new User(_name, _surname, _email, _date, _password, _role);
+            var newUser = new User(_name, _surname, _email.ToLower(), _date, _password, _role);
             Users.AddUser(newUser);
             _userList = Users.GetAllUsers();
             CloseAddModal();
@@ -294,16 +294,15 @@
             var updated = new User(
                 e_name,
                 e_surname,
-                e_email,       
+                e_email.ToLower(),       
                 e_date,
                 newPassword,
                 e_role
             );
 
             
-            Users.UpdateUser(updated);
-
-           
+            Users.UpdateUser(updated, _editingUser.Email);
+            
             _userList = Users.GetAllUsers();
             CloseEditModal();
             StateHasChanged();
