@@ -101,5 +101,17 @@ public class ClusterTest
         Assert.AreEqual("No se pueden fusionar clústeres de catálogos distintos.", ex.Message);
     }
 
-    
+    [TestMethod]
+    public void GetMergedItem_ShouldUseCanonicalAsBase()
+    {
+        var cluster = new Cluster(_catalog);
+        cluster.AddItemToCluster(_item1);
+        cluster.AddItemToCluster(_item3);
+
+        var merged = cluster.GetMergedItem();
+
+        Assert.AreEqual(_item3.Id, merged.Id);
+        Assert.AreEqual("Apple", merged.Brand);
+        Assert.AreEqual("14 Pro", merged.Model);
+    }
 }
