@@ -65,5 +65,16 @@ public class ClusterTest
         Assert.AreEqual(0, cluster.ClusterItems.Count);
     }
     
+    [TestMethod]
+    public void CanonicalItem_ShouldBeTheOneWithLongestDescription()
+    {
+        var cluster = new Cluster(_catalog);
+        cluster.AddItemToCluster(_item1);
+        cluster.AddItemToCluster(_item3);
+
+        Assert.AreEqual(_item3, cluster.CanonicalItem);
+    }
+
+    
     
 }
