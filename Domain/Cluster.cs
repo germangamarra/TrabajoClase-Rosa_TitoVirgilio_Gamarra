@@ -22,4 +22,15 @@ public class Cluster
         ClusterItems.Add(item);
     }
     
+    public void RemoveItemFromCluster(Item item)
+    {
+        if (item == null)
+            throw new ArgumentNullException(nameof(item), "El ítem no puede ser nulo.");
+
+        if (!ClusterItems.Contains(item))
+            throw new InvalidOperationException("El ítem no está en el clúster.");
+
+        ClusterItems.Remove(item);
+    }
+    
 }

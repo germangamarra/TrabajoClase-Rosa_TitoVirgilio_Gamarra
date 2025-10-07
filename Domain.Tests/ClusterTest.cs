@@ -60,7 +60,7 @@ public class ClusterTest
     {
         var cluster = new Cluster(_catalog);
         cluster.AddItemToCluster(_item1);
-        cluster.RemoveItem(_item1);
+        cluster.RemoveItemFromCluster(_item1);
 
         Assert.AreEqual(0, cluster.ClusterItems.Count);
     }
