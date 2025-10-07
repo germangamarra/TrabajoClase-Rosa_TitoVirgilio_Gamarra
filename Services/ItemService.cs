@@ -36,11 +36,10 @@ public class ItemService
             if (item == null)
                 throw new ArgumentException("El ítem no puede ser nulo.");
 
-            item.Catalog = catalog; // Asignamos el catálogo al ítem
-            catalog.AddItem(item);  // Agregamos el ítem al catálogo
+            item.Catalog = catalog; 
+            catalog.AddItem(item);  
         }
 
-        // Otros métodos como CreateItem, GetItemById, etc.
-        //
+
 }
 
