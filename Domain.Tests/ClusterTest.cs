@@ -54,4 +54,16 @@ public class ClusterTest
         var ex = Assert.ThrowsException<ArgumentNullException>(() => cluster.AddItemToCluster(null));
         Assert.AreEqual("El ítem no puede ser nulo. (Parameter 'item')", ex.Message);
     }
+    
+    [TestMethod]
+    public void RemoveItem_ShouldRemoveItemCorrectly()
+    {
+        var cluster = new Cluster(_catalog);
+        cluster.AddItemToCluster(_item1);
+        cluster.RemoveItem(_item1);
+
+        Assert.AreEqual(0, cluster.ClusterItems.Count);
+    }
+    
+    
 }
