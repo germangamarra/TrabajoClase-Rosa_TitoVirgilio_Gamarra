@@ -47,4 +47,11 @@ public class ClusterTest
         Assert.AreEqual("El ítem ya está en el clúster.", ex.Message);
     }
     
+    [TestMethod]
+    public void AddItem_ShouldThrowException_WhenItemIsNull()
+    {
+        var cluster = new Cluster(_catalog);
+        var ex = Assert.ThrowsException<ArgumentNullException>(() => cluster.AddItemToCluster(null));
+        Assert.AreEqual("El ítem no puede ser nulo. (Parameter 'item')", ex.Message);
+    }
 }
