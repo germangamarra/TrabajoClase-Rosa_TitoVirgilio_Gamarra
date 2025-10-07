@@ -33,4 +33,12 @@ public class Cluster
         ClusterItems.Remove(item);
     }
     
+    public Item? GetCanonicalItem()
+    {
+        return ClusterItems
+            .OrderByDescending(i => i.Description?.Length ?? 0)
+            .ThenByDescending(i => i.Title?.Length ?? 0)
+            .ThenBy(i => i.Id)
+            .FirstOrDefault();
+    }
 }

@@ -72,7 +72,7 @@ public class ClusterTest
         cluster.AddItemToCluster(_item1);
         cluster.AddItemToCluster(_item3);
 
-        Assert.AreEqual(_item3, cluster.CanonicalItem);
+        Assert.AreEqual(_item3, cluster.GetCanonicalItem());
     }
 
     
