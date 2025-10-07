@@ -37,5 +37,14 @@ public class ClusterTest
         Assert.AreEqual(_item1, cluster.ClusterItems.First());
     }
     
+    [TestMethod]
+    public void AddItem_ShouldNotAllowDuplicateItems()
+    {
+        var cluster = new Cluster(_catalog);
+        cluster.AddItemToCluster(_item1);
+
+        var ex = Assert.ThrowsException<InvalidOperationException>(() => cluster.AddItemToCluster(_item1));
+        Assert.AreEqual("El ítem ya está en el clúster.", ex.Message);
+    }
     
 }
