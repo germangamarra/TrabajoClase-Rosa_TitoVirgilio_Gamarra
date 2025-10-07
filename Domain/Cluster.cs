@@ -41,4 +41,15 @@ public class Cluster
             .ThenBy(i => i.Id)
             .FirstOrDefault();
     }
+    
+    public void MergeWith(Cluster other)
+    {
+        if (other.Catalog != Catalog)
+            throw new InvalidOperationException("No se pueden fusionar clústeres de catálogos distintos.");
+        foreach (var item in other.ClusterItems)
+        {
+            if (!ClusterItems.Contains(item))
+                ClusterItems.Add(item);
+        }
+    }
 }
