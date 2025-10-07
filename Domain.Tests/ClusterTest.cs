@@ -12,13 +12,14 @@ public class ClusterTest
     
     
     [TestMethod]
-    public void Cluster_DeberiaInicializarConCatalogoCorrecto()
+    public void Cluster_ShouldInitializeWithCorrectCatalog()
     {
         var cluster = new Cluster(_catalog);
         Assert.AreEqual(_catalog, cluster.Catalog);
-        Assert.AreEqual(0, cluster.ItemsCluster.Count);
+        Assert.AreEqual(0, cluster.ClusterItems.Count);
     }
     
+  
     
     
 }
