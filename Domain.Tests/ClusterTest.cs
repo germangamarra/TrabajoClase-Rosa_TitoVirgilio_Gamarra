@@ -89,6 +89,17 @@ public class ClusterTest
         Assert.AreEqual(2, clusterA.ClusterItems.Count);
         Assert.IsTrue(clusterA.ClusterItems.Contains(_item2));
     }
+    
+    [TestMethod]
+    public void MergeWith_ShouldNotMergeClustersFromDifferentCatalogs()
+    {
+        var otherCatalog = new Catalog("Home","");
+        var clusterA = new Cluster(_catalog);
+        var clusterB = new Cluster(otherCatalog);
+
+        var ex = Assert.ThrowsException<InvalidOperationException>(() => clusterA.MergeWith(clusterB));
+        Assert.AreEqual("No se pueden fusionar clústeres de catálogos distintos.", ex.Message);
+    }
 
     
 }
