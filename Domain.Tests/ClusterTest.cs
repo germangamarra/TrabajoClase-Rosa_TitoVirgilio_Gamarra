@@ -75,6 +75,20 @@ public class ClusterTest
         Assert.AreEqual(_item3, cluster.GetCanonicalItem());
     }
 
-    
+    [TestMethod]
+    public void MergeWith_ShouldCombineItemsFromBothClusters()
+    {
+        var clusterA = new Cluster(_catalog);
+        clusterA.AddItemToCluster(_item1);
+
+        var clusterB = new Cluster(_catalog);
+        clusterB.AddItemToCluster(_item2);
+
+        clusterA.MergeWith(clusterB);
+
+        Assert.AreEqual(2, clusterA.ClusterItems.Count);
+        Assert.IsTrue(clusterA.ClusterItems.Contains(_item2));
+    }
+
     
 }
