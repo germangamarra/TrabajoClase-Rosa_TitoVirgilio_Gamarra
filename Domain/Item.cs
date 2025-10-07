@@ -68,7 +68,7 @@ public class Item
     }
     
     
-public string _description;
+private string _description;
     public string Description
     {
         get => _description;

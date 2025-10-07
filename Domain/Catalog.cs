@@ -4,6 +4,7 @@ public class Catalog
 {
     private string _title;
     private string _description;
+    private List<Item> _items;
 
     public string Title
     {
@@ -15,6 +16,11 @@ public class Catalog
             _title = value;
         }
         
+    }
+
+    public List<Item> Items
+    {
+        get => _items;
     }
 private void validateTitle(string value)
     {
