@@ -9,7 +9,15 @@ public class ClusterTest
     private Item _item2;
     private Item _item3;
     
-    
+    [TestInitialize]
+    public void Setup()
+    {
+        _catalog = new Catalog("Electronics","dasasd");
+
+        _item1 = new Item { Id = 1, Title = "iPhone", Description = "Apple phone", Brand = "Apple", Model = "14", Category = "Phones", Catalog = _catalog };
+        _item2 = new Item { Id = 2, Title = "Samsung Galaxy", Description = "Samsung phone", Brand = "Samsung", Model = "S22", Category = "Phones", Catalog = _catalog };
+        _item3 = new Item { Id = 3, Title = "iPhone Pro", Description = "Advanced Apple phone", Brand = "Apple", Model = "14 Pro", Category = "Phones", Catalog = _catalog };
+    }
     
     [TestMethod]
     public void Cluster_ShouldInitializeWithCorrectCatalog()
@@ -23,7 +31,7 @@ public class ClusterTest
     public void AddItem_ShouldAddItemCorrectly()
     {
         var cluster = new Cluster(_catalog);
-        cluster.AddItem(_item1);
+        cluster.AddItemToCluster(_item1);
 
         Assert.AreEqual(1, cluster.ClusterItems.Count);
         Assert.AreEqual(_item1, cluster.ClusterItems.First());
