@@ -54,5 +54,11 @@ public class CatalogService{
         return _catalogRepository.FindByTitle(title) != null;
     }
 
+    public List<Item> GetAllItemsFromCatalog(Catalog catalogo)
+    {
+        List<Item> items = new List<Item>();
+        catalogo.Items.ForEach(item => items.Add(item));
+        return items;
+    }
     
 }
