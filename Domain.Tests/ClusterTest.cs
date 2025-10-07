@@ -18,8 +18,16 @@ public class ClusterTest
         Assert.AreEqual(_catalog, cluster.Catalog);
         Assert.AreEqual(0, cluster.ClusterItems.Count);
     }
-    
-  
+   
+    [TestMethod]
+    public void AddItem_ShouldAddItemCorrectly()
+    {
+        var cluster = new Cluster(_catalog);
+        cluster.AddItem(_item1);
+
+        Assert.AreEqual(1, cluster.ClusterItems.Count);
+        Assert.AreEqual(_item1, cluster.ClusterItems.First());
+    }
     
     
 }
