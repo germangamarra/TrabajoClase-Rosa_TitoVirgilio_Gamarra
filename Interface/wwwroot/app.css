@@ -182,3 +182,7 @@ button:hover {
 .modal-centered .btn-ghost:hover {
     color: #000;
 }
+.hover-card:hover {
+    transform: scale(1.02);
+    box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+}
