@@ -19,6 +19,8 @@ builder.Services.AddScoped<ItemService>();
 builder.Services.AddSingleton<CatalogRepository>();
 builder.Services.AddSingleton<CatalogService>();
 
+builder.Services.AddSingleton<ItemRepository>();
+builder.Services.AddSingleton<ItemService>();
 
 var app = builder.Build();
 
