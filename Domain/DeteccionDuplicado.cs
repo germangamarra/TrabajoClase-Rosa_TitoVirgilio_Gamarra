@@ -136,4 +136,42 @@ public class DeteccionDuplicado
                + 0.10 * EqModel;
     }
 
+    public string Umbrales(double score)
+    {
+        if (score >= T_alert && score < T_dup) return "Posible duplicado";
+        else if (score >= T_dup) return "Duplicado sugerido";
+        else return null;
+    }
+
+    public (Item, Item, string) DeteccionDuplicados(Item item1, Item item2)
+    {
+        // Paso 1: Normalización
+        var normTitle1 = NormaliceText(item1.Title);
+        var normDesc1 = NormaliceText(item1.Description);
+        var normTitle2 = NormaliceText(item2.Title);
+        var normDesc2 = NormaliceText(item2.Description);
+
+        // Paso 2: Tokenización
+        var tokensTitle1 = TokenizeText(normTitle1);
+        var tokensDesc1 = TokenizeText(normDesc1);
+        var tokensTitle2 = TokenizeText(normTitle2);
+        var tokensDesc2 = TokenizeText(normDesc2);
+
+        // Paso 3: Similitudes
+        double jaccardTitle = JaccardSimilarity(tokensTitle1, tokensTitle2);
+        double jaccardDesc = JaccardSimilarity(tokensDesc1, tokensDesc2);
+        int eqBrand = BrandSimilarity(item1.Brand, item2.Brand);
+        int eqModel = ModelSimilarity(item1.Model, item2.Model);
+
+        // Paso 4: Score combinado
+        double score = ScoreItems(jaccardTitle, jaccardDesc, eqBrand, eqModel);
+
+        // Paso 5: Umbral
+        string resultado = Umbrales(score);
+
+        // Retorno de ítems y resultado
+        return (item1, item2, resultado);
+    }
+    
+
 }

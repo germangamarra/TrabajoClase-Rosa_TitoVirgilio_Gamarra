@@ -1,0 +1,136 @@
+@page "/Item"
+@using Services
+@inject CatalogService Catalogs
+@inject NavigationManager Nav
+<h3 class="text-center my-4">Catálogos Disponibles</h3>
+
+@if (_catalogs is null || _catalogs.Count == 0)
+{
+    <div class="text-center text-muted">
+        <p>No hay catálogos disponibles.</p>
+    </div>
+}
+else
+{@if (!_showAddItemForm){
+    <div class="container py-3">
+        <div class="row g-3">
+            @foreach (var catalog in _catalogs)
+            {
+                <div class="col-md-4 col-sm-6">
+                    <div class="card shadow-sm border-0 h-100 hover-card" @onclick="@(() => GoToCatalog(catalog.Title))" style="cursor: pointer;">
+                        <div class="card-body">
+                            <h5 class="card-title text-primary">@catalog.Title</h5>
+                            <p class="card-text text-muted">@catalog.Description</p>
+                        </div>
+                        <div class="card-footer bg-transparent border-0 text-end">
+                            <button class="btn btn-outline-primary btn-sm" @onclick:stopPropagation="true" @onclick="@(() => GoToCatalog(catalog.Title))">
+                                Ver Catálogo
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+        <div class="d-flex justify-content-center align-items-center vh-100 bg-light">
+            <div class="card shadow-lg border-0" style="max-width: 420px; width: 100%;">
+                <div class="card-body p-4">
+                    <h3 class="text-center mb-4">Gestión de Ítems</h3>
+                    <button class="btn btn-primary w-100 mb-3" @onclick="showAddItemToCatalog">Agregar Ítem a Catálogo</button>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="container py-4">
+            <h3 class="text-center mb-4">Agregar nuevo ítem</h3>
+
+            @if (!string.IsNullOrEmpty(_error))
+            {
+                <div class="alert alert-danger">@_error</div>
+            }
+
+            <form @onsubmit="AddItemToCatalog">
+                <div class="mb-3">
+                    <label class="form-label">Título del Ítem</label>
+                    <input type="text" class="form-control" @bind="_name" required/>
+
+                    <label class="form-label">Descripción</label>
+                    <input type="text" class="form-control" @bind="_descrpition" required/>
+
+                    <label class="form-label">Modelo</label>
+                    <input type="text" class="form-control" @bind="_model"/>
+
+                    <label class="form-label">Marca</label>
+                    <input type="text" class="form-control" @bind="_brand"/>
+
+                    <label class="form-label">Categoría</label>
+                    <input type="text" class="form-control" @bind="_category"/>
+
+                    <label class="form-label">Catálogo</label>
+                    <select class="form-select" @bind="_selectedCatalog" required>
+                        @foreach (var catalog in _catalogs)
+                        {
+                            <option value="@catalog.Title">@catalog.Title</option>
+                        }
+                    </select>
+
+                    <button type="submit" class="btn btn-success w-100 mt-3">Agregar</button>
+                </div>
+            </form>
+        </div>
+    }
+}
+
+@code {
+    private List<Domain.Catalog> _catalogs = new();
+    private string _error = string.Empty;
+    private string _name = string.Empty;
+    private string _descrpition = string.Empty;
+    private string _model = string.Empty;
+    private string _brand = string.Empty;
+    private string _category = string.Empty;
+    private string _selectedCatalog = string.Empty;
+    private bool _showAddItemForm = false;
+
+    protected override void OnInitialized()
+    {
+        _catalogs = Catalogs.GetAllCatalogs();
+    }
+
+    private void GoToCatalog(string title)
+    {
+        Nav.NavigateTo($"/CatalogDetail/{Uri.EscapeDataString(title)}");
+    }
+
+    public void AddItemToCatalog()
+    {
+        try
+        {
+
+            Domain.Item newItem = new Domain.Item(_name, _descrpition, _model, _brand, _category);
+            ItemService.
+            
+            Catalogs.AddItemToCatalog(_selectedCatalog, newItem);
+
+            // Limpiar campos después de agregar
+            _name = string.Empty;
+            _descrpition = string.Empty;
+            _model = string.Empty;
+            _brand = string.Empty;
+            _category = string.Empty;
+            _selectedCatalog = string.Empty;
+            _error = string.Empty;
+            _showAddItemForm = false;
+        }
+        catch (Exception ex)
+        {
+        }
+    }
+
+    public void showAddItemToCatalog()
+    {
+        _showAddItemForm = true;
+    }
+}
