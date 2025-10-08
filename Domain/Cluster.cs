@@ -4,12 +4,15 @@ public class Cluster
 {
     public List<Item> ClusterItems { get; }
     public Catalog Catalog { get; set; }
+    public Item CanonicalItem => GetCanonicalItem(ClusterItems);
+
 
  
     public Cluster(Catalog catalog){
         ClusterItems = new List<Item>();
         Catalog = catalog;
     }
+    
     
     public void AddItemToCluster(Item item)
     {
@@ -33,7 +36,7 @@ public class Cluster
         ClusterItems.Remove(item);
     }
     
-    public Item? GetCanonicalItem()
+    public Item? GetCanonicalItem(List<Item> clusterItems)
     {
         return ClusterItems
             .OrderByDescending(i => i.Description?.Length ?? 0)
@@ -52,4 +55,36 @@ public class Cluster
                 ClusterItems.Add(item);
         }
     }
+    
+    public Item GetMergedItem()
+    {
+        var canonical = GetCanonicalItem(ClusterItems);
+        if (canonical == null) return null;
+
+        var merged = new Item
+        {
+            Id = canonical.Id,
+            Catalog = Catalog,
+            Title = GetMergedField(i => i.Title),
+            Brand = GetMergedField(i => i.Brand),
+            Model = GetMergedField(i => i.Model),
+            Description = GetMergedField(i => i.Description),
+            Category = GetMergedField(i => i.Category)
+        };
+        return merged;
+    }
+    
+    private string GetMergedField(Func<Item, string> selector)
+    {
+        var canonicalValue = selector(CanonicalItem);
+        if (!string.IsNullOrWhiteSpace(canonicalValue))
+            return canonicalValue;
+        return ClusterItems
+            .Select(selector)
+            .Where(v => !string.IsNullOrWhiteSpace(v))
+            .OrderByDescending(v => v.Length)
+            .FirstOrDefault();
+    }
+
+    
 }
