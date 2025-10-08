@@ -4,7 +4,7 @@ public class Catalog
 {
     private string _title;
     private string _description;
-    private List<Item> _items;
+    private List<Item> _items = new List<Item>();
 
     public string Title
     {
