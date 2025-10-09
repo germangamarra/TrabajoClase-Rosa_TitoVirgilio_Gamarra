@@ -34,6 +34,18 @@ public class ClusterServiceTest
     }
 
     
+    [TestMethod]
+    public void RemoveCluster_ShouldRemoveExistingCluster()
+    {
+        var service = new ClusterService();
+        var cluster = new Cluster(new Catalog("Catálogo", "MarcaZ"));
+        service.AddCluster(cluster);
+
+        service.RemoveCluster(cluster);
+
+        Assert.AreEqual(0, service.GetClusters().Count);
+    }
+
     
     
     

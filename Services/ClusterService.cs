@@ -31,11 +31,7 @@ public class ClusterService
     }
     
  
-    public void RemoveCluster(Cluster cluster)
-    {
-        _clusters.Remove(cluster);
-    }
-    
+  
     public void UpdateCluster(Cluster cluster, Item newItem)
     {
         if (!_clusters.Contains(cluster))
