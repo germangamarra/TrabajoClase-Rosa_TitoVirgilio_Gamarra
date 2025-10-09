@@ -21,12 +21,7 @@ public class ClusterService
         cluster.ClusterItems.Remove(member);
     }
     
-    public void AddCluster(Cluster cluster)
-    {
-        if (_clusters == null)
-            _clusters = new List<Cluster>();
-        _clusters.Add(cluster);
-    }
+
     
  
     public void RemoveCluster(Cluster cluster)
@@ -45,6 +40,19 @@ public class ClusterService
         cluster.AddItemToCluster(newItem);
     }
     
+    public Cluster CreateCluster(Catalog catalog)
+    {
+        if (catalog == null)
+            throw new ArgumentNullException(nameof(catalog), "El catálogo no puede ser nulo.");
+        var cluster = new Cluster(catalog);
+        AddCluster(cluster);
+        return cluster;
+    }
+        
+    public List<Cluster> GetClusters()
+    {
+        return _clusters;
+    }
 
     
 }

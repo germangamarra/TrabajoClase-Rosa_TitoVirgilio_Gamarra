@@ -21,6 +21,18 @@ public class ClusterServiceTest
         Assert.AreEqual(catalog, cluster.Catalog);
     }
     
+    [TestMethod]
+    public void AddCluster_ShouldAddClusterManually()
+    {
+        var service = new ClusterService();
+        var catalog = new Catalog("Prueba", "MarcaY");
+        var cluster = new Cluster(catalog);
+
+        service.AddCluster(cluster);
+
+        Assert.IsTrue(service.GetClusters().Contains(cluster));
+    }
+
     
     
     
