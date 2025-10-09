@@ -13,13 +13,7 @@ public class ClusterService
         _clusters = new List<Cluster>();
     }
     
-    
-    
-    public void MergeMember(Cluster cluster, Item member)
-    {
-        cluster.CanonicalItem.Title += " / " + member.Title;
-        cluster.ClusterItems.Remove(member);
-    }
+
     
     public void AddCluster(Cluster cluster)
     {

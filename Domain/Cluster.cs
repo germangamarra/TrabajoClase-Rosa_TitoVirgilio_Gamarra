@@ -4,10 +4,28 @@ public class Cluster
 {
     public List<Item> ClusterItems { get; }
     public Catalog Catalog { get; set; }
-    public Item CanonicalItem => GetCanonicalItem(ClusterItems);
+   
+   
+    public Item? GetCanonicalItem(List<Item> clusterItems)
+    {
+        return ClusterItems
+            .OrderByDescending(i => i.Description?.Length ?? 0)
+            .ThenByDescending(i => i.Title?.Length ?? 0)
+            .ThenBy(i => i.Id)
+            .FirstOrDefault();
+    }
 
+    
+    private Item _canonicalItem;
+    
+   
+    
+    public Item CanonicalItem
+    {
+        get => _canonicalItem ?? GetCanonicalItem(ClusterItems);
+        set => _canonicalItem = value;
+    }
 
- 
     public Cluster(Catalog catalog){
         ClusterItems = new List<Item>();
         Catalog = catalog;
@@ -36,15 +54,7 @@ public class Cluster
         ClusterItems.Remove(item);
     }
     
-    public Item? GetCanonicalItem(List<Item> clusterItems)
-    {
-        return ClusterItems
-            .OrderByDescending(i => i.Description?.Length ?? 0)
-            .ThenByDescending(i => i.Title?.Length ?? 0)
-            .ThenBy(i => i.Id)
-            .FirstOrDefault();
-    }
-    
+
     public void MergeWith(Cluster other)
     {
         if (other.Catalog != Catalog)

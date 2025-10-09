@@ -70,6 +70,41 @@ public class ClusterServiceTest
         // Assert
         Assert.IsTrue(cluster.ClusterItems.Contains(item));
     }
+    
+    [TestMethod]
+    public void MergeMember_ShouldMergeTitlesAndRemoveMember()
+    {
+        // Arrange
+        var service = new ClusterService();
+        var catalog = new Catalog("Catálogo", "MarcaB");
+        var cluster = new Cluster(catalog);
+        var canonicalit = new Item
+        {
+            Title = "Laptop",
+            Brand = "TechBrand",
+            Model = "TB1000",
+            Description = "Laptop de alta gama",
+            Category = "Computadoras"
+        };;         var item2 = new Item
+        {
+            Title = "pc",
+            Brand = "TechBrand",
+            Model = "10202",
+            Description = "pc increible",
+            Category = "laptops"
+        };;
+
+        cluster.CanonicalItem = canonicalit;
+        cluster.AddItemToCluster(item2);
+
+        // Act
+        service.MergeMember(cluster, item2);
+
+        // Assert
+        Assert.IsTrue(cluster.CanonicalItem.Title.Contains("Laptop"));
+        Assert.IsTrue(cluster.CanonicalItem.Title.Contains("pc"));
+        Assert.IsFalse(cluster.ClusterItems.Contains(item2));
+    }
 
     
     
