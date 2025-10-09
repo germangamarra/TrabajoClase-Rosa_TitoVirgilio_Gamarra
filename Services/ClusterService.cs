@@ -31,7 +31,12 @@ public class ClusterService
     }
     
  
-  
+    public void RemoveCluster(Cluster cluster)
+    {
+        if (!_clusters.Contains(cluster))
+            throw new ArgumentException("El clúster no existe en el servicio.");
+        _clusters.Remove(cluster);
+    }
     public void UpdateCluster(Cluster cluster, Item newItem)
     {
         if (!_clusters.Contains(cluster))
