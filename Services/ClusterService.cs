@@ -37,16 +37,7 @@ public class ClusterService
             throw new ArgumentException("El clúster no existe en el servicio.");
         _clusters.Remove(cluster);
     }
-    public void UpdateCluster(Cluster cluster, Item newItem)
-    {
-        if (!_clusters.Contains(cluster))
-            throw new ArgumentException("El clúster no existe en el servicio.");
-        if (newItem == null)
-            throw new ArgumentNullException(nameof(newItem), "El ítem no puede ser nulo.");
-        if (cluster.ClusterItems.Contains(newItem))
-            throw new InvalidOperationException("El ítem ya está en el clúster.");
-        cluster.AddItemToCluster(newItem);
-    }
+
     
     public Cluster CreateCluster(Catalog catalog)
     {

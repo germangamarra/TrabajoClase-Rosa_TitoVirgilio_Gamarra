@@ -45,6 +45,31 @@ public class ClusterServiceTest
 
         Assert.AreEqual(0, service.GetClusters().Count);
     }
+    
+    [TestMethod]
+    public void UpdateCluster_ShouldAddNewItemToCluster()
+    {
+        // Arrange
+        var service = new ClusterService();
+        var catalog = new Catalog("Catálogo", "MarcaA");
+        var cluster = new Cluster(catalog);
+        var item = new Item
+        {
+            Title = "Laptop",
+            Brand = "TechBrand",
+            Model = "TB1000",
+            Description = "Laptop de alta gama",
+            Category = "Computadoras"
+        };;
+
+        service.AddCluster(cluster);
+
+        // Act
+        service.UpdateCluster(cluster, item);
+
+        // Assert
+        Assert.IsTrue(cluster.ClusterItems.Contains(item));
+    }
 
     
     
