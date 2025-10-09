@@ -21,7 +21,14 @@ public class ClusterService
         cluster.ClusterItems.Remove(member);
     }
     
-   
+    public void AddCluster(Cluster cluster)
+    {
+        if (cluster == null)
+            throw new ArgumentNullException(nameof(cluster), "El clúster no puede ser nulo.");
+        if (_clusters.Contains(cluster))
+            throw new InvalidOperationException("El clúster ya existe en el servicio.");
+        _clusters.Add(cluster);
+    }
     
  
     public void RemoveCluster(Cluster cluster)
