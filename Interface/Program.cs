@@ -22,6 +22,8 @@ builder.Services.AddSingleton<CatalogService>();
 builder.Services.AddSingleton<ItemRepository>();
 builder.Services.AddSingleton<ItemService>();
 
+builder.Services.AddSingleton<ClusterService>();
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.

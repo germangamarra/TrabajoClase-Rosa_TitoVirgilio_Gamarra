@@ -1,0 +1,55 @@
+@page "/Clusterpage"
+@using Services
+@inject ClusterService ClusterService
+@inject NavigationManager Nav
+
+
+<h3>Clusters</h3>
+
+@if (Clusters == null || !Clusters.Any())
+{
+    <div class="alert alert-info p-3 rounded">
+        No hay clústeres disponibles.
+    </div>
+}
+else
+{
+    @foreach (var cluster in Clusters)
+    {
+        <div class="cluster-card border p-4 rounded shadow-md mb-4">
+            <!-- Canónico -->
+            <div class="canonical-item bg-blue-100 p-3 rounded mb-2 font-bold">
+                @cluster.CanonicalItem?.Title ?? "Sin canónico"
+            </div>
+
+            <!-- Miembros -->
+            <div class="members-list pl-2">
+                @foreach (var member in cluster.ClusterItems.Where(i => i != cluster.CanonicalItem))
+                {
+                    <div class="flex justify-between items-center py-1">
+                        <span>@member.Title</span>
+                        <button class="btn btn-sm btn-success"
+                                @onclick="() => MergeMember(cluster, member)">
+                            Fusionar
+                        </button>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+}
+
+@code {
+    private List<Domain.Cluster> Clusters;
+
+    protected override void OnInitialized()
+    {
+        Clusters = ClusterService.GetClusters();
+    }
+
+    private void MergeMember(Domain.Cluster cluster, Domain.Item member)
+    {
+        ClusterService.MergeMember(cluster, member);
+        Clusters = ClusterService.GetClusters(); // refresca la UI
+    }
+}
