@@ -21,7 +21,7 @@ public class ClusterService
         cluster.ClusterItems.Remove(member);
     }
     
-
+   
     
  
     public void RemoveCluster(Cluster cluster)
