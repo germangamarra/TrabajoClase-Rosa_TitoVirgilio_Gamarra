@@ -207,9 +207,18 @@
 
     public void OnDelete(string email)
     {
-        Users.DeleteUser(email);
-        _userList = Users.GetAllUsers();
-        StateHasChanged();
+        try
+        {
+            Users.DeleteUser(email);
+            _userList = Users.GetAllUsers();
+            StateHasChanged();
+        }
+        catch(ArgumentException ex)
+        {
+            errorMsg = ex.Message;
+        }
+
+     
     }
     
     private void OpenAddModal()

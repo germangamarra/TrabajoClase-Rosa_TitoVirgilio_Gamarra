@@ -38,6 +38,10 @@ public class UserRepository
 public void DeleteUser(string email)
     {
         var user = Find(email);
+        if(user.Role&& CountAdmins()<=1)
+        {
+            throw new ArgumentException("Cannot delete the last admin user.");
+        }
         if (user != null)
         {
             _users.Remove(user);
@@ -47,6 +51,11 @@ public void DeleteUser(string email)
     public void UpdateUser(User user, string oldEmail)
     {
         bool sameEmail = oldEmail == user.Email;
+        var existingUser = Find(oldEmail);
+        if(existingUser.Role && !user.Role && CountAdmins()<=1)
+        {
+            throw new ArgumentException("There should be at least one admin.");
+        }
         if (!sameEmail)
         {
             bool emailExists = _users.Any(u => u.Email == user.Email);
@@ -58,5 +67,10 @@ public void DeleteUser(string email)
         
         int indexOfUser = _users.FindIndex(u => u.Email == oldEmail);
         _users[indexOfUser] = user;
+    }
+    
+    public int CountAdmins()
+    {
+        return _users.Count(u => u.Role);
     }
 }
