@@ -46,8 +46,8 @@
                                 <td>@user.Apellido</td>
                                 <td>@user.Email</td>
                                 <td>
-                                    <span class="badge @(user.Role ? "bg-primary" : "bg-secondary")">
-                                        @(user.Role ? "Administrador" : "Revisor")
+                                    <span class="badge @(user.Role==Role.Admin ? "bg-primary" : "bg-secondary")">
+                                        @(user.Role==Role.Admin  ? "Administrador" : "Revisor")
                                     </span>
                                 </td>
                                 <td class="text-center">
@@ -189,6 +189,7 @@
     private string _email = string.Empty;
     private string _password = string.Empty;
     private bool _role;
+    private Role _selectedRole;
     private DateTime _date = DateTime.Today;
     private string errorMsg;
     private bool showEditModal = false;
@@ -196,7 +197,7 @@
     private string e_surname = string.Empty;
     private string e_email = string.Empty;     
     private string e_password = string.Empty;  
-    private bool e_role;
+    private Role e_role;
     private DateTime e_date = DateTime.Today;
     private string errorEditMsg;
     private User _editingUser; //
@@ -245,7 +246,16 @@
     {
         try
         {
-            var newUser = new User(_name, _surname, _email.ToLower(), _date, _password, _role);
+            if (_role)
+            {
+                _selectedRole = Role.Admin;
+            }
+            else
+            {
+                _selectedRole = Role.Editor;
+            }
+
+            var newUser = new User(_name, _surname, _email.ToLower(), _date, _password, _selectedRole);
             Users.AddUser(newUser);
             _userList = Users.GetAllUsers();
             CloseAddModal();
@@ -284,7 +294,6 @@
         _editingUser = null;
         
         e_name = e_surname = e_email = e_password = string.Empty;
-        e_role = false;
         e_date = DateTime.Today;
     }
 

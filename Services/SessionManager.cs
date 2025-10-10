@@ -15,7 +15,7 @@ public class SessionManager
         _user = null;
     }
     
-    public bool GetRole()
+    public Role GetRole()
     {
         return _user.Role;
     }
