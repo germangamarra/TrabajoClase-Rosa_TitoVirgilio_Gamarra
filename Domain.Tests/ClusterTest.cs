@@ -96,4 +96,20 @@ public class ClusterTest
         }
     }
     
+    [TestMethod]
+    public void MergeWith_ShouldNotDuplicateItemsAlreadyPresent()
+    {
+        var clusterA = new Cluster(_catalog);
+        var clusterB = new Cluster(_catalog);
+
+        clusterA.AddItemToCluster(_item1);
+        clusterB.AddItemToCluster(_item1); // mismo item en ambos clusters
+
+        var merged = Cluster.MergeWith(clusterA, clusterB);
+
+        Assert.AreEqual(1, merged.ClusterItems.Count); // no debe duplicar
+        CollectionAssert.Contains(merged.ClusterItems, _item1);
+    }
+
+    
 }
