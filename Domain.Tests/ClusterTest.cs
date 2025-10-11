@@ -75,43 +75,25 @@ public class ClusterTest
         Assert.AreEqual(_item3, cluster.GetCanonicalItem(cluster.ClusterItems));
     }
 
+
     [TestMethod]
     public void MergeWith_ShouldCombineItemsFromBothClusters()
     {
-        var clusterA = new Cluster(_catalog);
-        clusterA.AddItemToCluster(_item1);
+        {
+            var clusterA = new Cluster(_catalog);
+            var clusterB = new Cluster(_catalog);
 
-        var clusterB = new Cluster(_catalog);
-        clusterB.AddItemToCluster(_item2);
+            clusterA.AddItemToCluster(_item1);
+            clusterA.AddItemToCluster(_item2);
+            clusterB.AddItemToCluster(_item3);
 
-        clusterA.MergeWith(clusterB);
+            var merged = Cluster.MergeWith(clusterA, clusterB);
 
-        Assert.AreEqual(2, clusterA.ClusterItems.Count);
-        Assert.IsTrue(clusterA.ClusterItems.Contains(_item2));
+            Assert.AreEqual(3, merged.ClusterItems.Count);
+            CollectionAssert.Contains(merged.ClusterItems, _item1);
+            CollectionAssert.Contains(merged.ClusterItems, _item2);
+            CollectionAssert.Contains(merged.ClusterItems, _item3);
+        }
     }
     
-    [TestMethod]
-    public void MergeWith_ShouldNotMergeClustersFromDifferentCatalogs()
-    {
-        var otherCatalog = new Catalog("Home","");
-        var clusterA = new Cluster(_catalog);
-        var clusterB = new Cluster(otherCatalog);
-
-        var ex = Assert.ThrowsException<InvalidOperationException>(() => clusterA.MergeWith(clusterB));
-        Assert.AreEqual("No se pueden fusionar clústeres de catálogos distintos.", ex.Message);
-    }
-
-    [TestMethod]
-    public void GetMergedItem_ShouldUseCanonicalAsBase()
-    {
-        var cluster = new Cluster(_catalog);
-        cluster.AddItemToCluster(_item1);
-        cluster.AddItemToCluster(_item3);
-
-        var merged = cluster.GetMergedItem();
-
-        Assert.AreEqual(_item3.Id, merged.Id);
-        Assert.AreEqual("Apple", merged.Brand);
-        Assert.AreEqual("14 Pro", merged.Model);
-    }
 }

@@ -53,48 +53,33 @@ public class Cluster
 
         ClusterItems.Remove(item);
     }
-    
 
-    public void MergeWith(Cluster other)
+    public void Deletecluster(Cluster cluster)
     {
-        if (other.Catalog != Catalog)
-            throw new InvalidOperationException("No se pueden fusionar clústeres de catálogos distintos.");
-        foreach (var item in other.ClusterItems)
+        if (cluster == null)
+            throw new ArgumentNullException(nameof(cluster), "El clúster no puede ser nulo.");
+        
+        ClusterItems.Clear();
+        Catalog = null;
+        _canonicalItem = null;
+    }
+
+    public static Cluster MergeWith(Cluster clusterA, Cluster clusterB)
+    {
+        foreach (var item in clusterB.ClusterItems)
         {
-            if (!ClusterItems.Contains(item))
-                ClusterItems.Add(item);
+            if (!clusterA.ClusterItems.Contains(item))
+            {
+                clusterA.AddItemToCluster(item);
+            }
         }
-    }
-    
-    public Item GetMergedItem()
-    {
-        var canonical = GetCanonicalItem(ClusterItems);
-        if (canonical == null) return null;
+        
+        clusterA.CanonicalItem = clusterA.GetCanonicalItem(clusterA.ClusterItems);
 
-        var merged = new Item
-        {
-            Id = canonical.Id,
-            Catalog = Catalog,
-            Title = GetMergedField(i => i.Title),
-            Brand = GetMergedField(i => i.Brand),
-            Model = GetMergedField(i => i.Model),
-            Description = GetMergedField(i => i.Description),
-            Category = GetMergedField(i => i.Category)
-        };
-        return merged;
+        
+        return clusterA;
     }
     
-    private string GetMergedField(Func<Item, string> selector)
-    {
-        var canonicalValue = selector(CanonicalItem);
-        if (!string.IsNullOrWhiteSpace(canonicalValue))
-            return canonicalValue;
-        return ClusterItems
-            .Select(selector)
-            .Where(v => !string.IsNullOrWhiteSpace(v))
-            .OrderByDescending(v => v.Length)
-            .FirstOrDefault();
-    }
+    
 
-    
 }

@@ -106,7 +106,6 @@ public class ClusterServiceTest
         Assert.IsFalse(cluster.ClusterItems.Contains(item2));
     }
 
-    
-    
+   
     
 }

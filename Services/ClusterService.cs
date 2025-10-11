@@ -62,5 +62,28 @@ public class ClusterService
         return _clusters;
     }
 
+    public Cluster MergeClusters(Cluster clusterA, Cluster clusterB)
+    {
+        if (clusterA == null || clusterB == null)
+            throw new ArgumentNullException("Los clústeres no pueden ser nulos.");
+    
+        if (clusterA == clusterB)
+            throw new ArgumentException("No se pueden fusionar el mismo clúster.");
+
+        if (clusterA.Catalog != clusterB.Catalog)
+            throw new InvalidOperationException("No se pueden fusionar clústeres de diferentes catálogos.");
+
+        // Fusión de dominio
+        var mergedCluster = Cluster.MergeWith(clusterA, clusterB);
+
+        // Actualiza la lista interna de clusters
+        RemoveCluster(clusterB);
+    
+        // Si querés reemplazar clusterA por el resultado fusionado (por claridad)
+        _clusters.Remove(clusterA);
+        _clusters.Add(mergedCluster);
+
+        return mergedCluster;
+    }
     
 }
