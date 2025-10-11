@@ -35,6 +35,27 @@ public class ClusterServiceTest
 
         Assert.IsTrue(_catalog.Clusters.Contains(cluster));
     }
+    
+    [TestMethod]
+    public void AddItem_ShouldThrow_WhenItemBelongsToAnotherCatalog()
+    {
+        // Arrange
+        var catalogA = new Catalog("Electrónica", "MarcaX");
+        var catalogB = new Catalog("Ropa", "MarcaY");
+
+        var cluster = _service.CreateCluster(catalogA);
+
+        var itemFromOtherCatalog = new Item
+        {
+            Title = "Camiseta",
+            Category = "Ropa",
+            Catalog = catalogB
+        };
+
+        // Act & Assert
+        var ex = Assert.ThrowsException<InvalidOperationException>(() => cluster.AddItemToCluster(itemFromOtherCatalog));
+        Assert.AreEqual("El ítem pertenece a otro catálogo.", ex.Message);
+    }
 
     [TestMethod]
     public void RemoveCluster_ShouldRemoveExistingCluster()

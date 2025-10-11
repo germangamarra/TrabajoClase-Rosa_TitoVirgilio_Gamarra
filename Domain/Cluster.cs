@@ -39,6 +39,9 @@ public class Cluster
 
         if (ClusterItems.Contains(item))
             throw new InvalidOperationException("El ítem ya está en el clúster.");
+        
+        if (item.Catalog != Catalog)
+            throw new InvalidOperationException("El ítem pertenece a otro catálogo.");
 
         ClusterItems.Add(item);
     }
