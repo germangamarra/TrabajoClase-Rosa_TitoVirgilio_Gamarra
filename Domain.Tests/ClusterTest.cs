@@ -103,11 +103,11 @@ public class ClusterTest
         var clusterB = new Cluster(_catalog);
 
         clusterA.AddItemToCluster(_item1);
-        clusterB.AddItemToCluster(_item1); // mismo item en ambos clusters
+        clusterB.AddItemToCluster(_item1); 
 
         var merged = Cluster.MergeWith(clusterA, clusterB);
 
-        Assert.AreEqual(1, merged.ClusterItems.Count); // no debe duplicar
+        Assert.AreEqual(1, merged.ClusterItems.Count);
         CollectionAssert.Contains(merged.ClusterItems, _item1);
     }
 
