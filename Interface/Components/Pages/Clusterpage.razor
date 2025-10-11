@@ -1,0 +1,150 @@
+@page "/Clusterpage"
+@using Services
+@using Domain
+@inject CatalogService CatalogService
+@inject ClusterService ClusterService
+@inject NavigationManager Nav
+
+
+<h3>Gestión de Clusters</h3>
+
+@if (catalogs == null)
+{
+    <p>Cargando catálogos...</p>
+}
+else if (catalogs.Count == 0)
+{
+    <p>No hay catálogos disponibles.</p>
+}
+else
+{
+    <div class="mb-3">
+        <label for="catalogSelect">Selecciona un catálogo:</label>
+        <select id="catalogSelect" class="form-select" @onchange="OnCatalogChanged">
+            <option value="">-- Seleccionar --</option>
+            @foreach (var catalog in catalogs)
+            {
+                <option value="@catalog.Title">@catalog.Title</option>
+            }
+        </select>
+    </div>
+
+    @if (_selectedCatalog != null)
+    {
+        <h5>Clústeres del catálogo: <b>@_selectedCatalog.Title</b></h5>
+
+        @if (clusters == null || clusters.Count == 0)
+        {
+            <p>No hay clústeres en este catálogo.</p>
+        }
+        else
+        {
+            <div class="row">
+                @foreach (var cluster in clusters)
+                {
+                    <div class="col-md-4 mb-3">
+                        <div class="card p-3 @(selectedClusters.Contains(cluster) ? "border-primary" : "")"
+                             @onclick="() => ToggleClusterSelection(cluster)"
+                             style="cursor:pointer;">
+                            <h6>Canónico:</h6>
+                            <p><b>@cluster.CanonicalItem?.Title</b></p>
+                            <h6>Miembros:</h6>
+                            <ul>
+                                @foreach (var item in cluster.ClusterItems)
+                                {
+                                    <li>@item.Title</li>
+                                }
+                            </ul>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <div class="mt-3">
+                <button class="btn btn-success" @onclick="MergeSelectedClusters">Fusionar seleccionados</button>
+            </div>
+        }
+
+        @if (!string.IsNullOrEmpty(message))
+        {
+            <div class="alert alert-info mt-3">@message</div>
+        }
+    }
+}
+
+@code {
+    private List<Catalog> catalogs;
+    private Catalog _selectedCatalog;
+    private List<Cluster>? clusters;
+    private List<Cluster> selectedClusters = new();
+    private string? message;
+
+    protected override void OnInitialized()
+    {
+        catalogs = CatalogService.GetAllCatalogs();
+    }
+
+    private void OnCatalogChanged(ChangeEventArgs e)
+    {
+        string selectedTitle = e.Value?.ToString() ?? "";
+        _selectedCatalog = CatalogService.GetCatalogByTitle(selectedTitle);
+
+        if (_selectedCatalog != null)
+        {
+            clusters = ClusterService.GetClusters(_selectedCatalog);
+            selectedClusters.Clear();
+            message = null;
+        }
+    }
+
+    private void ToggleClusterSelection(Cluster cluster)
+    {
+        if (selectedClusters.Contains(cluster))
+        {
+            selectedClusters.Remove(cluster);
+        }
+        else
+        {
+            if (selectedClusters.Count >= 2)
+            {
+                message = "Solo puedes seleccionar dos clústeres para fusionar.";
+                return;
+            }
+            selectedClusters.Add(cluster);
+        }
+    }
+
+    private void MergeSelectedClusters()
+    {
+        message = null;
+
+        if (_selectedCatalog == null)
+        {
+            message = "Debe seleccionar un catálogo.";
+            return;
+        }
+
+        if (selectedClusters.Count < 2)
+        {
+            message = "Debe seleccionar al menos dos clústeres.";
+            return;
+        }
+
+        try
+        {
+            var clusterA = selectedClusters[0];
+            var clusterB = selectedClusters[1];
+
+            ClusterService.MergeClusters(clusterA, clusterB);
+
+            clusters = ClusterService.GetClusters(_selectedCatalog);
+            selectedClusters.Clear();
+
+            message = "Clústeres fusionados correctamente.";
+        }
+        catch (Exception ex)
+        {
+            message = $"Error: {ex.Message}";
+        }
+    }
+}

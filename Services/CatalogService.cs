@@ -16,7 +16,7 @@ public class CatalogService{
     {
         if (Exists(title))
         {
-            return false; // ya existe
+            return false; 
         }
 
         var catalog = new Catalog(title, description);

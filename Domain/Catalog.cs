@@ -5,6 +5,8 @@ public class Catalog
     private string _title;
     private string _description;
     private List<Item> _items = new List<Item>();
+    public List<Cluster> Clusters { get; set; } = new();
+
 
     public string Title
     {

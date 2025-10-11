@@ -24,6 +24,8 @@ builder.Services.AddSingleton<ItemService>();
 
 builder.Services.AddSingleton<SessionManager>();
 
+builder.Services.AddSingleton<ClusterService>();
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.

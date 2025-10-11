@@ -106,11 +106,12 @@ public class DeteccionDuplicado
         var normBrandA = NormaliceText(brandA);
         var normBrandB = NormaliceText(brandB);
 
-        if (normBrandA == normBrandB)
+        if (normBrandA == normBrandB || normBrandA.Contains(normBrandB) || normBrandB.Contains(normBrandA))
             return 1;
 
         return 0;
     }
+
 
     public int ModelSimilarity(string ModelA, string ModelB)
     {
