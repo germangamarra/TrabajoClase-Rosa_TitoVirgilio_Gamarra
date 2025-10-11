@@ -1,111 +1,110 @@
 namespace Services.Test;
 
 using Domain;
-
 [TestClass]
 public class ClusterServiceTest
 {
-    [TestMethod]
-    public  void CreateCluster_ShouldAddToRepository()
-    {
-        // Arrange
-        var service = new ClusterService();
-        var catalog = new Catalog("Electrónica", "MarcaX");
+    private ClusterService _service;
+    private Catalog _catalog;
 
+    [TestInitialize]
+    public void Setup()
+    {
+        _catalog = new Catalog("Electrónica", "MarcaX");
+        _service = new ClusterService();
+    }
+
+    [TestMethod]
+    public void CreateCluster_ShouldAddToCatalog()
+    {
         // Act
-        var cluster = service.CreateCluster(catalog);
+        var cluster = _service.CreateCluster(_catalog);
 
         // Assert
         Assert.IsNotNull(cluster);
-        Assert.AreEqual(1, service.GetClusters().Count);
-        Assert.AreEqual(catalog, cluster.Catalog);
+        Assert.AreEqual(1, _catalog.Clusters.Count);
+        Assert.AreEqual(_catalog, cluster.Catalog);
     }
-    
+
     [TestMethod]
     public void AddCluster_ShouldAddClusterManually()
     {
-        var service = new ClusterService();
-        var catalog = new Catalog("Prueba", "MarcaY");
-        var cluster = new Cluster(catalog);
+        var cluster = new Cluster(_catalog);
 
-        service.AddCluster(cluster);
+        _service.AddCluster(_catalog, cluster);
 
-        Assert.IsTrue(service.GetClusters().Contains(cluster));
+        Assert.IsTrue(_catalog.Clusters.Contains(cluster));
     }
 
-    
     [TestMethod]
     public void RemoveCluster_ShouldRemoveExistingCluster()
     {
-        var service = new ClusterService();
-        var cluster = new Cluster(new Catalog("Catálogo", "MarcaZ"));
-        service.AddCluster(cluster);
+        var cluster = new Cluster(_catalog);
+        _service.AddCluster(_catalog, cluster);
 
-        service.RemoveCluster(cluster);
+        _service.RemoveCluster(_catalog, cluster);
 
-        Assert.AreEqual(0, service.GetClusters().Count);
+        Assert.AreEqual(0, _catalog.Clusters.Count);
     }
-    
-    [TestMethod]
-    public void UpdateCluster_ShouldAddNewItemToCluster()
-    {
-        // Arrange
-        var service = new ClusterService();
-        var catalog = new Catalog("Catálogo", "MarcaA");
-        var cluster = new Cluster(catalog);
-        var item = new Item
-        {
-            Title = "Laptop",
-            Brand = "TechBrand",
-            Model = "TB1000",
-            Description = "Laptop de alta gama",
-            Category = "Computadoras"
-        };;
 
-        service.AddCluster(cluster);
-
-        // Act
-        service.UpdateCluster(cluster, item);
-
-        // Assert
-        Assert.IsTrue(cluster.ClusterItems.Contains(item));
-    }
-    
     [TestMethod]
     public void MergeMember_ShouldMergeTitlesAndRemoveMember()
     {
-        // Arrange
-        var service = new ClusterService();
-        var catalog = new Catalog("Catálogo", "MarcaB");
-        var cluster = new Cluster(catalog);
-        var canonicalit = new Item
+        var cluster = new Cluster(_catalog);
+
+        var canonicalItem = new Item
         {
             Title = "Laptop",
             Brand = "TechBrand",
             Model = "TB1000",
             Description = "Laptop de alta gama",
-            Category = "Computadoras"
-        };;         var item2 = new Item
+            Category = "Computadoras",
+            Catalog = _catalog
+        };
+
+        var memberItem = new Item
         {
             Title = "pc",
             Brand = "TechBrand",
             Model = "10202",
             Description = "pc increible",
-            Category = "laptops"
-        };;
+            Category = "laptops",
+            Catalog = _catalog
+        };
 
-        cluster.CanonicalItem = canonicalit;
-        cluster.AddItemToCluster(item2);
+        cluster.CanonicalItem = canonicalItem;
+        cluster.AddItemToCluster(memberItem);
+        _service.AddCluster(_catalog, cluster);
 
         // Act
-        service.MergeMember(cluster, item2);
+        _service.MergeMember(cluster, memberItem);
 
         // Assert
         Assert.IsTrue(cluster.CanonicalItem.Title.Contains("Laptop"));
         Assert.IsTrue(cluster.CanonicalItem.Title.Contains("pc"));
-        Assert.IsFalse(cluster.ClusterItems.Contains(item2));
+        Assert.IsFalse(cluster.ClusterItems.Contains(memberItem));
     }
 
-   
-    
+    [TestMethod]
+    public void MergeClusters_ShouldMergeTwoClustersInSameCatalog()
+    {
+        // Arrange
+        var clusterA = _service.CreateCluster(_catalog);
+        var clusterB = _service.CreateCluster(_catalog);
+
+        var itemA = new Item { Title = "A", Catalog = _catalog };
+        var itemB = new Item { Title = "B", Catalog = _catalog };
+
+        clusterA.AddItemToCluster(itemA);
+        clusterB.AddItemToCluster(itemB);
+
+        // Act
+        var merged = _service.MergeClusters(clusterA, clusterB);
+
+        // Assert
+        Assert.IsTrue(merged.ClusterItems.Contains(itemA));
+        Assert.IsTrue(merged.ClusterItems.Contains(itemB));
+        Assert.IsFalse(_catalog.Clusters.Contains(clusterB));
+        Assert.IsTrue(_catalog.Clusters.Contains(merged));
+    }
 }

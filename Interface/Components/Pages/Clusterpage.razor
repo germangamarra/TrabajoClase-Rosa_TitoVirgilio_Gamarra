@@ -16,40 +16,50 @@ else
 {
     @foreach (var cluster in Clusters)
     {
-        <div class="cluster-card border p-4 rounded shadow-md mb-4">
-            <!-- Canónico -->
-            <div class="canonical-item bg-blue-100 p-3 rounded mb-2 font-bold">
-                @cluster.CanonicalItem?.Title ?? "Sin canónico"
-            </div>
+        
+            <div class="card p-3 border rounded shadow">
+                <h4>@cluster.CanonicalItem.Title</h4>
+                <ul>
+                    @foreach (var member in cluster.Members)
+                    {
+                        <li>@member.Title</li>
+                    }
+                </ul>
 
-            <!-- Miembros -->
-            <div class="members-list pl-2">
-                @foreach (var member in cluster.ClusterItems.Where(i => i != cluster.CanonicalItem))
-                {
-                    <div class="flex justify-between items-center py-1">
-                        <span>@member.Title</span>
-                        <button class="btn btn-sm btn-success"
-                                @onclick="() => MergeMember(cluster, member)">
-                            Fusionar
-                        </button>
-                    </div>
-                }
+                <div class="mt-2">
+                    <input type="radio" 
+                           name="cluster1" 
+                           @bind="selectedCluster1" 
+                           @bind-value="cluster" /> Seleccionar A
+                    <input type="radio" 
+                           name="cluster2" 
+                           @bind="selectedCluster2" 
+                           @bind-value="cluster" /> Seleccionar B
+                </div>
             </div>
-        </div>
+        }
+        
+
+            <button class="btn btn-primary mt-3" @onclick="MergeSelected">Fusionar seleccionados</button>
     }
 }
 
 @code {
-    private List<Domain.Cluster> Clusters;
+    
+    private List<Cluster> clusters;
+    private Cluster? selectedCluster1;
+    private Cluster? selectedCluster2;
 
     protected override void OnInitialized()
     {
-        Clusters = ClusterService.GetClusters();
+        clusters = ClusterService.GetClusters();
     }
 
-    private void MergeMember(Domain.Cluster cluster, Domain.Item member)
+    private void MergeSelected()
     {
-        ClusterService.MergeMember(cluster, member);
-        Clusters = ClusterService.GetClusters(); // refresca la UI
+        if (selectedCluster1 != null && selectedCluster2 != null)
+        {
+            ClusterService.MergeClusters(selectedCluster1, selectedCluster2);
+        }
     }
-}
+    }
