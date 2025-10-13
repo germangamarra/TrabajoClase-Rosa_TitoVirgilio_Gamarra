@@ -14,7 +14,6 @@ public class ItemTests
         var catalogo = new Catalog("Título", "Descripción");
 
         //Act
-        
         item.Title = "titulo";
         item.Brand = "";
         item.Model = "";
@@ -23,6 +22,7 @@ public class ItemTests
         item.Catalog = catalogo;
         Assert.IsTrue(item.Id > 0);  
 
+        //Assert
         Assert.AreEqual("titulo", item.Title);
         Assert.AreEqual("", item.Brand);
         Assert.AreEqual("", item.Model);

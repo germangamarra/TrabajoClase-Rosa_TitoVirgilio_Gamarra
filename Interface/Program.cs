@@ -19,8 +19,8 @@ builder.Services.AddScoped<ItemService>();
 builder.Services.AddSingleton<CatalogRepository>();
 builder.Services.AddSingleton<CatalogService>();
 
-builder.Services.AddSingleton<ItemRepository>();
-builder.Services.AddSingleton<ItemService>();
+builder.Services.AddSingleton<DeteccionRepository>();
+builder.Services.AddSingleton<DetecDuplicateService>();
 
 var app = builder.Build();
 

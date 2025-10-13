@@ -83,7 +83,7 @@ public class DeteccionDuplicado
 
 
 
-    public double JaccardSimilarity(List<string> tokensA, List<string> tokensB)
+    public double JaccardSimilarity(List<string> tokensA , List<string> tokensB)
     {
         if (tokensA.Count == 0 && tokensB.Count == 0)
             return 0;

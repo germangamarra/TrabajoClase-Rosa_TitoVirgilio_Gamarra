@@ -4,6 +4,8 @@ namespace Services;
 
 public class ItemService
 {
+    
+    private readonly DetecDuplicateService _duplicateService;
     public void CreateItem(string title, string brand, string model, string description, string category, Catalog catalog)
     {
         var item = new Item
@@ -38,6 +40,9 @@ public class ItemService
 
             item.Catalog = catalog; 
             catalog.AddItem(item);  
+            
+            var catalogos = new List<Catalog> { catalog };
+            var resultados = _duplicateService.DetectarDuplicadosEnSistema(catalogos);
         }
 
 
