@@ -15,6 +15,11 @@ public class DeteccionRepository
     {
         return _detecciones;
     }
+    
+    public void EliminarDeteccion(DeteccionResultado resultado)
+    {
+        _detecciones.Remove(resultado);
+    }
 
     public void Limpiar()
     {

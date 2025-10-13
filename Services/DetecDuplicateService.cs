@@ -111,6 +111,11 @@ public class DetecDuplicateService
         }
         return sb.ToString().Normalize(NormalizationForm.FormC);
     }
+    
+    public void EliminarDeteccion(DeteccionResultado resultado)
+    {
+        _repo.EliminarDeteccion(resultado);
+    }
 
     public List<DeteccionResultado> ObtenerDetecciones()
     {
