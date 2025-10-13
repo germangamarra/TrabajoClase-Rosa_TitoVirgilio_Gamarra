@@ -1,8 +1,4 @@
-using System.Text;
-using System.Text.RegularExpressions;
-using System.Globalization;
-using System.Linq;
-using System.Collections.Generic;
+
 using Domain;
 using Repository;
 
@@ -10,7 +6,7 @@ namespace Services;
 
 public class DetecDuplicateService
 {
-    private readonly DeteccionDuplicado _detector = new();
+    private readonly DeteccionDuplicado _detector = new DeteccionDuplicado();
     private readonly DeteccionRepository _repo;
 
     public DetecDuplicateService(DeteccionRepository repo)
@@ -31,13 +27,13 @@ public class DetecDuplicateService
                 for (int j = i + 1; j < items.Count; j++)
                 {
                     // Supongamos que tu clase DeteccionDuplicado devuelve los scores individuales
-                    var (titulo, desc, marca, modelo, score) = CalcularScore(items[i], items[j]);
+                    var (itemA, itemB, clasificacion,titulo, desc, marca, modelo, score) = _detector.DeteccionDuplicados(items[i], items[j]);
 
                     var resultado = new DeteccionResultado
                     {
                         Catalogo = catalogo,
-                        Item1 = items[i],
-                        Item2 = items[j],
+                        Item1 = itemA,
+                        Item2 = itemB,
                         J_Titulo = titulo,
                         J_Desc = desc,
                         Marca_Eq = marca,
@@ -45,7 +41,7 @@ public class DetecDuplicateService
                         Score = score
                     };
 
-                    if (resultado.Clasificacion != "Sin relación")
+                    if (clasificacion != "Sin relación")
                     {
                         _repo.GuardarDeteccion(resultado);
                         resultados.Add(resultado);
@@ -57,61 +53,7 @@ public class DetecDuplicateService
         return resultados;
     }
 
-    private (double jTitulo, double jDesc, int marcaEq, int modeloEq, double score) CalcularScore(Item a, Item b)
-    {
-        // Tokenizamos título y descripción
-        var titleTokensA = Tokenize(a?.Title);
-        var titleTokensB = Tokenize(b?.Title);
-
-        var descTokensA = Tokenize(a?.Description);
-        var descTokensB = Tokenize(b?.Description);
-
-        // Llamamos al método real de tu Domain.DeteccionDuplicado
-        double jTitulo = _detector.JaccardSimilarity(titleTokensA, titleTokensB);
-        double jDesc = _detector.JaccardSimilarity(descTokensA, descTokensB);
-
-        // Igualdad de marca/modelo (case-insensitive, trim)
-        int marcaEq = string.Equals(a?.Brand?.Trim(), b?.Brand?.Trim(), StringComparison.OrdinalIgnoreCase) ? 1 : 0;
-        int modeloEq = string.Equals(a?.Model?.Trim(), b?.Model?.Trim(), StringComparison.OrdinalIgnoreCase) ? 1 : 0;
-
-        // Fórmula de score
-        double score = 0.45 * jTitulo + 0.35 * jDesc + 0.10 * marcaEq + 0.10 * modeloEq;
-
-        
-
-        return (jTitulo, jDesc, marcaEq, modeloEq, score);
-    }
-    
-    private List<string> Tokenize(string? text)
-    {
-        if (string.IsNullOrWhiteSpace(text)) return new List<string>();
-
-        // Normalizar a minúsculas y quitar acentos
-        text = text.ToLowerInvariant();
-        text = RemoveDiacritics(text);
-
-        // Separar por cualquier cosa que no sea letra/dígito (mejor que Split(' '))
-        var tokens = Regex.Split(text, @"\W+")
-            .Where(t => !string.IsNullOrWhiteSpace(t))
-            .Select(t => t.Trim())
-            .ToList();
-
-        return tokens;
-    }
-
-    private string RemoveDiacritics(string text)
-    {
-        var normalized = text.Normalize(NormalizationForm.FormD);
-        var sb = new StringBuilder();
-        foreach (var c in normalized)
-        {
-            var cat = CharUnicodeInfo.GetUnicodeCategory(c);
-            if (cat != UnicodeCategory.NonSpacingMark)
-                sb.Append(c);
-        }
-        return sb.ToString().Normalize(NormalizationForm.FormC);
-    }
-    
+   
     public void EliminarDeteccion(DeteccionResultado resultado)
     {
         _repo.EliminarDeteccion(resultado);
@@ -121,4 +63,27 @@ public class DetecDuplicateService
     {
         return _repo.ObtenerTodas();
     }
+    
+    public void AgregarItemADuplicadoCluster(Item itemA, Item itemB, Catalog catalogo)
+    {
+        // Busca el clúster donde el ítem A es canónico
+        var clusterA = catalogo.Clusters.FirstOrDefault(c => c.ClusterItems.Contains(itemA));
+        if (clusterA != null)
+        {
+            clusterA.AddItemToCluster(itemB, clusterA);
+            
+        }
+        else
+        {
+            var nuevoCluster = new Cluster(catalogo);
+            nuevoCluster.AddItemToCluster(itemA, nuevoCluster);
+            nuevoCluster.AddItemToCluster(itemB, nuevoCluster);
+            catalogo.Clusters.Add(nuevoCluster);
+        }
+    }
+    
+    
+
+    
+    
 }

@@ -31,7 +31,7 @@ public class ClusterTest
     public void AddItem_ShouldAddItemCorrectly()
     {
         var cluster = new Cluster(_catalog);
-        cluster.AddItemToCluster(_item1);
+        cluster.AddItemToCluster(_item1, cluster);
 
         Assert.AreEqual(1, cluster.ClusterItems.Count);
         Assert.AreEqual(_item1, cluster.ClusterItems.First());
@@ -41,9 +41,9 @@ public class ClusterTest
     public void AddItem_ShouldNotAllowDuplicateItems()
     {
         var cluster = new Cluster(_catalog);
-        cluster.AddItemToCluster(_item1);
+        cluster.AddItemToCluster(_item1, cluster);
 
-        var ex = Assert.ThrowsException<InvalidOperationException>(() => cluster.AddItemToCluster(_item1));
+        var ex = Assert.ThrowsException<InvalidOperationException>(() => cluster.AddItemToCluster(_item1,  cluster ));
         Assert.AreEqual("El ítem ya está en el clúster.", ex.Message);
     }
     
@@ -51,7 +51,7 @@ public class ClusterTest
     public void AddItem_ShouldThrowException_WhenItemIsNull()
     {
         var cluster = new Cluster(_catalog);
-        var ex = Assert.ThrowsException<ArgumentNullException>(() => cluster.AddItemToCluster(null));
+        var ex = Assert.ThrowsException<ArgumentNullException>(() => cluster.AddItemToCluster(null, cluster));
         Assert.AreEqual("El ítem no puede ser nulo. (Parameter 'item')", ex.Message);
     }
     
@@ -59,7 +59,7 @@ public class ClusterTest
     public void RemoveItem_ShouldRemoveItemCorrectly()
     {
         var cluster = new Cluster(_catalog);
-        cluster.AddItemToCluster(_item1);
+        cluster.AddItemToCluster(_item1, cluster);
         cluster.RemoveItemFromCluster(_item1);
 
         Assert.AreEqual(0, cluster.ClusterItems.Count);
@@ -69,10 +69,10 @@ public class ClusterTest
     public void CanonicalItem_ShouldBeTheOneWithLongestDescription()
     {
         var cluster = new Cluster(_catalog);
-        cluster.AddItemToCluster(_item1);
-        cluster.AddItemToCluster(_item3);
+        cluster.AddItemToCluster(_item1, cluster);
+        cluster.AddItemToCluster(_item3, cluster);
 
-        Assert.AreEqual(_item3, cluster.GetCanonicalItem(cluster.ClusterItems));
+        Assert.AreEqual(_item3, cluster.GetCanonicalItem());
     }
 
 
@@ -83,9 +83,9 @@ public class ClusterTest
             var clusterA = new Cluster(_catalog);
             var clusterB = new Cluster(_catalog);
 
-            clusterA.AddItemToCluster(_item1);
-            clusterA.AddItemToCluster(_item2);
-            clusterB.AddItemToCluster(_item3);
+            clusterA.AddItemToCluster(_item1, clusterA);
+            clusterA.AddItemToCluster(_item2, clusterA);
+            clusterB.AddItemToCluster(_item3, clusterB);
 
             var merged = Cluster.MergeWith(clusterA, clusterB);
 
@@ -102,8 +102,8 @@ public class ClusterTest
         var clusterA = new Cluster(_catalog);
         var clusterB = new Cluster(_catalog);
 
-        clusterA.AddItemToCluster(_item1);
-        clusterB.AddItemToCluster(_item1); 
+        clusterA.AddItemToCluster(_item1, clusterA);
+        clusterB.AddItemToCluster(_item1,clusterB); 
 
         var merged = Cluster.MergeWith(clusterA, clusterB);
 

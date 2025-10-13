@@ -6,7 +6,17 @@ public class Cluster
     public Catalog Catalog { get; set; }
    
    
-    public Item? GetCanonicalItem(List<Item> clusterItems)
+    public Item? GetCanonicalItem()
+    {
+        return _canonicalItem ?? CalcularCanonicalItem();
+    }
+
+    public void SetCanonicalItem(Item item)
+    {
+        _canonicalItem = item;
+    }
+
+    private Item? CalcularCanonicalItem()
     {
         return ClusterItems
             .OrderByDescending(i => i.Description?.Length ?? 0)
@@ -22,17 +32,18 @@ public class Cluster
     
     public Item CanonicalItem
     {
-        get => _canonicalItem ?? GetCanonicalItem(ClusterItems);
+        get => _canonicalItem ?? GetCanonicalItem();
         set => _canonicalItem = value;
     }
 
-    public Cluster(Catalog catalog){
+    public Cluster(Catalog catalog)
+    {
         ClusterItems = new List<Item>();
         Catalog = catalog;
+        _canonicalItem = null;
     }
     
-    
-    public void AddItemToCluster(Item item)
+    public void AddItemToCluster(Item? item, Cluster cluster)
     {
         if (item == null)
             throw new ArgumentNullException(nameof(item), "El ítem no puede ser nulo.");
@@ -42,8 +53,9 @@ public class Cluster
         
         if (item.Catalog != Catalog)
             throw new InvalidOperationException("El ítem pertenece a otro catálogo.");
-
-        ClusterItems.Add(item);
+        
+        cluster.ClusterItems.Add(item);
+        cluster.CanonicalItem = cluster.GetCanonicalItem();
     }
     
     public void RemoveItemFromCluster(Item item)
@@ -73,12 +85,10 @@ public class Cluster
         {
             if (!clusterA.ClusterItems.Contains(item))
             {
-                clusterA.AddItemToCluster(item);
+                clusterA.AddItemToCluster(item,  clusterA);
             }
         }
-        
-        clusterA.CanonicalItem = clusterA.GetCanonicalItem(clusterA.ClusterItems);
-
+     
         
         return clusterA;
     }

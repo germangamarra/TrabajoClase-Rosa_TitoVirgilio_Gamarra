@@ -53,7 +53,7 @@ public class ClusterServiceTest
         };
 
         // Act & Assert
-        var ex = Assert.ThrowsException<InvalidOperationException>(() => cluster.AddItemToCluster(itemFromOtherCatalog));
+        var ex = Assert.ThrowsException<InvalidOperationException>(() => cluster.AddItemToCluster(itemFromOtherCatalog, cluster));
         Assert.AreEqual("El ítem pertenece a otro catálogo.", ex.Message);
     }
 
@@ -94,7 +94,7 @@ public class ClusterServiceTest
         };
 
         cluster.CanonicalItem = canonicalItem;
-        cluster.AddItemToCluster(memberItem);
+        cluster.AddItemToCluster(memberItem , cluster);
         _service.AddCluster(_catalog, cluster);
 
         // Act
@@ -116,8 +116,8 @@ public class ClusterServiceTest
         var itemA = new Item { Title = "A", Catalog = _catalog };
         var itemB = new Item { Title = "B", Catalog = _catalog };
 
-        clusterA.AddItemToCluster(itemA);
-        clusterB.AddItemToCluster(itemB);
+        clusterA.AddItemToCluster(itemA, clusterA);
+        clusterB.AddItemToCluster(itemB, clusterB);
 
         // Act
         var merged = _service.MergeClusters(clusterA, clusterB);

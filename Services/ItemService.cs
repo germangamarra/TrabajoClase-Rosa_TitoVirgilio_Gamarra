@@ -14,9 +14,11 @@ public class ItemService
             Brand = brand,
             Model = model,
             Description = description,
-            Category = category
+            Category = category,
+            Catalog = catalog
         };
-        catalog.AddItem(item);
+        item.Catalog = catalog;
+        catalog.AddItem(item);  
     }
 
     public List<Item> GetAllItems(Catalog catalog)
@@ -41,8 +43,8 @@ public class ItemService
             item.Catalog = catalog; 
             catalog.AddItem(item);  
             
-            var catalogos = new List<Catalog> { catalog };
-            var resultados = _duplicateService.DetectarDuplicadosEnSistema(catalogos);
+         
+           
         }
 
 

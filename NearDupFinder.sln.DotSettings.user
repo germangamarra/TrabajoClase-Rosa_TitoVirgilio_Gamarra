@@ -31,6 +31,19 @@
     &lt;TestId&gt;MSTest::1AD28BA2-223B-4BF9-AB98-A28C3E445432::net8.0::Services.Test.ClusterServiceTest.CreateCluster_ShouldAddToRepository&lt;/TestId&gt;&#xD;
   &lt;/TestAncestor&gt;&#xD;
 &lt;/SessionState&gt;</s:String>
+	<s:String x:Key="/Default/Environment/UnitTesting/UnitTestSessionStore/Sessions/=6097fa15_002D5ccc_002D40f8_002Dacd0_002Dd914906ba704/@EntryIndexedValue">&lt;SessionState ContinuousTestingMode="0" IsActive="True" Name="jaccardSimilarity_ShouldCalculateCorrectly" xmlns="urn:schemas-jetbrains-com:jetbrains-ut-session"&gt;
+  &lt;TestAncestor&gt;
+    &lt;TestId&gt;MSTest::6314449E-DEE8-4278-AACD-D5D82EBB521C::net8.0::Domain.Tests.DeteccionDuplicadosTests.jaccardSimilarity_ShouldCalculateCorrectly&lt;/TestId&gt;
+    &lt;TestId&gt;MSTest::6314449E-DEE8-4278-AACD-D5D82EBB521C::net8.0::Domain.Tests.DeteccionDuplicadosTests.jaccardSimilarity_IdenticalLists_ShouldReturnOne&lt;/TestId&gt;
+    &lt;TestId&gt;MSTest::6314449E-DEE8-4278-AACD-D5D82EBB521C::net8.0::Domain.Tests.DeteccionDuplicadosTests.jaccardSimilarity_NoCommonTokens_ShouldReturnZero&lt;/TestId&gt;
+    &lt;TestId&gt;MSTest::6314449E-DEE8-4278-AACD-D5D82EBB521C::net8.0::Domain.Tests.DeteccionDuplicadosTests.jaccardSimilarity_EmptyLists_ShouldReturnZero&lt;/TestId&gt;
+    &lt;TestId&gt;MSTest::6314449E-DEE8-4278-AACD-D5D82EBB521C::net8.0::Domain.Tests.DeteccionDuplicadosTests.brand_similarity_ShouldCalculateCorrectly&lt;/TestId&gt;
+    &lt;TestId&gt;MSTest::6314449E-DEE8-4278-AACD-D5D82EBB521C::net8.0::Domain.Tests.DeteccionDuplicadosTests.brand_similarity_DifferentBrands_ShouldReturnZero&lt;/TestId&gt;
+    &lt;TestId&gt;MSTest::6314449E-DEE8-4278-AACD-D5D82EBB521C::net8.0::Domain.Tests.DeteccionDuplicadosTests.ScoreItems_ShouldCalculateCorrectly&lt;/TestId&gt;
+    &lt;TestId&gt;MSTest::6314449E-DEE8-4278-AACD-D5D82EBB521C::net8.0::Domain.Tests.DeteccionDuplicadosTests.SameItem_ShouldReturnHighScore&lt;/TestId&gt;
+    &lt;TestId&gt;MSTest::1AD28BA2-223B-4BF9-AB98-A28C3E445432::net8.0::Domain.Tests.DeteccionDuplicadoTests.DetectarDuplicadosEnSistema_DevuelveResultadosEsperados&lt;/TestId&gt;
+  &lt;/TestAncestor&gt;
+&lt;/SessionState&gt;</s:String>
 	<s:String x:Key="/Default/Environment/UnitTesting/UnitTestSessionStore/Sessions/=c21d1fef_002Db5f9_002D481d_002D9bef_002D5ca0288d7554/@EntryIndexedValue">&lt;SessionState ContinuousTestingMode="0" Name="CreateItem_WhenValidParameters_ShouldCreateItem" xmlns="urn:schemas-jetbrains-com:jetbrains-ut-session"&gt;&#xD;
   &lt;Solution /&gt;&#xD;
 	<s:String x:Key="/Default/Environment/UnitTesting/UnitTestSessionStore/Sessions/=c21d1fef_002Db5f9_002D481d_002D9bef_002D5ca0288d7554/@EntryIndexedValue">&lt;SessionState ContinuousTestingMode="0" IsActive="True" Name="CreateItem_WhenValidParameters_ShouldCreateItem" xmlns="urn:schemas-jetbrains-com:jetbrains-ut-session"&gt;&#xD;
@@ -85,5 +98,4 @@
 	
 	
 	
-	</wpf:ResourceDictionary>
-	
+	</s:String></wpf:ResourceDictionary>
