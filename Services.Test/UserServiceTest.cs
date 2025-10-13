@@ -107,8 +107,8 @@ public class UserServiceTest
 
         
         service.CreateUser(name, surname, email, date, password, Role.Admin);
-        
-        var user = service.GetUser(email);
+
+        var user = new User(name, surname, email, date, password, Role.Admin);
         user.Nombre = "Pepe";
         service.UpdateUser(user,email);
         Assert.AreEqual(service.GetUser(email).Nombre, "Pepe");

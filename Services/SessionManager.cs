@@ -1,11 +1,13 @@
 using Domain;
+using Services.DTOs;
+
 namespace Services;
 
 public class SessionManager
 {
-    private User _user = null;
+    private UserDTO _user = null;
     
-    public void Login(User user)
+    public void Login(UserDTO user)
     {
         _user = user;
     }
@@ -15,8 +17,14 @@ public class SessionManager
         _user = null;
     }
     
-    public Role GetRole()
+    public bool GetRole()
     {
+        bool error = _user==null;
+        if (error)
+        {
+            return false;
+        }
+
         return _user.Role;
     }
 }

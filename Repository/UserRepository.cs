@@ -66,6 +66,12 @@ public void DeleteUser(string email)
         }
         
         int indexOfUser = _users.FindIndex(u => u.Email == oldEmail);
+        bool PasswordWasNotChanged = "ContraseñaNoCambio123!__" == user.Contrasenia;
+        if (PasswordWasNotChanged)
+        {
+            user.Contrasenia = existingUser.Contrasenia;
+        }
+
         _users[indexOfUser] = user;
     }
     

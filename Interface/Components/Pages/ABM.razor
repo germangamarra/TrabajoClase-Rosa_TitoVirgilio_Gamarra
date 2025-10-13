@@ -1,8 +1,10 @@
 @page "/ABM"
 @using Services
 @using Domain
+@using Services.DTOs
 @inject UserService Users     
 @inject NavigationManager Nav
+@inject SessionManager Session
 
 <div class="abm-wrap">
     <h3 class="page-title">ABM de Usuarios</h3>
@@ -46,8 +48,8 @@
                                 <td>@user.Apellido</td>
                                 <td>@user.Email</td>
                                 <td>
-                                    <span class="badge @(user.Role==Role.Admin ? "bg-primary" : "bg-secondary")">
-                                        @(user.Role==Role.Admin  ? "Administrador" : "Revisor")
+                                    <span class="badge @(user.Role ? "bg-primary" : "bg-secondary")">
+                                        @(user.Role  ? "Administrador" : "Revisor")
                                     </span>
                                 </td>
                                 <td class="text-center">
@@ -162,7 +164,7 @@
 
                 <div class="col-md-6 d-flex align-items-end">
                     <div class="form-check">
-                        <input id="chkAdminEdit" class="form-check-input" type="checkbox" @bind="e_role_Bool" />
+                        <input id="chkAdminEdit" class="form-check-input" type="checkbox" @bind="e_role" />
                         <label for="chkAdminEdit" class="form-check-label">Administrador</label>
                     </div>
                 </div>
@@ -182,7 +184,7 @@
 }
 
 @code {
-    private List<User> _userList;
+    private List<UserDTO> _userList;
     private bool showAddModal = false;
     private string _name = string.Empty;
     private string _surname = string.Empty;
@@ -197,17 +199,18 @@
     private string e_surname = string.Empty;
     private string e_email = string.Empty;     
     private string e_password = string.Empty;  
-    private Role e_role;
-    private bool e_role_Bool
-    {
-        get => e_role == Role.Admin;
-        set => e_role = value ? Role.Admin : Role.Editor;
-    }
+    private bool e_role;
     private DateTime e_date = DateTime.Today;
     private string errorEditMsg;
-    private User _editingUser; //
+    private UserDTO _editingUser; 
     protected override void OnInitialized()
     {
+        if (!Session.GetRole())
+        {
+            Nav.NavigateTo("/home", true);
+            return;
+        }
+
         _userList = Users.GetAllUsers();
     }
 
@@ -223,8 +226,6 @@
         {
             errorMsg = ex.Message;
         }
-
-     
     }
     
     private void OpenAddModal()
@@ -285,7 +286,7 @@
         e_name = _editingUser.Nombre;
         e_surname = _editingUser.Apellido;
         e_email = _editingUser.Email;
-        e_role_Bool = _editingUser.Role == Role.Admin;
+        e_role = _editingUser.Role;
         e_date = _editingUser.FechaNacimiento;
 
         showEditModal = true;
@@ -311,7 +312,7 @@
                 return;
             }
             
-            var newPassword = string.IsNullOrWhiteSpace(e_password) ? _editingUser.Contrasenia : e_password;
+            var newPassword = string.IsNullOrWhiteSpace(e_password) ?  "ContraseñaNoCambio123!__" : e_password;
             
             var updated = new User(
                 e_name,
@@ -319,12 +320,11 @@
                 e_email.ToLower(),       
                 e_date,
                 newPassword,
-                e_role
+                e_role? Role.Admin : Role.Editor
             );
 
             
             Users.UpdateUser(updated, _editingUser.Email);
-            
             _userList = Users.GetAllUsers();
             CloseEditModal();
             StateHasChanged();
