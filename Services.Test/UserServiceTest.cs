@@ -16,9 +16,8 @@ public class UserServiceTest
         string email = "juanperez@mail.com";
         var date = new DateTime(2000, 12, 31);
         string password = "Ort2025!";
-        bool role = false;
 
-        service.CreateUser(name, surname, email, date, password, role);
+        service.CreateUser(name, surname, email, date, password, Role.Admin);
 
         var users = service.GetAllUsers();
         //Siempre creo un usuario admin por defecto en el repositorio;
@@ -34,7 +33,7 @@ public class UserServiceTest
 
 
         Assert.ThrowsException<ArgumentException>(() =>
-            service.CreateUser("", "Perez", "juan@mail.com", DateTime.Now, "pass", false));
+            service.CreateUser("", "Perez", "juan@mail.com", DateTime.Now, "pass", Role.Admin));
 
         Assert.AreEqual(1, repository.GetUsers().Count);
     }
@@ -49,9 +48,8 @@ public class UserServiceTest
         string email = "juanperez@mail.com";
         var date = new DateTime(2000, 12, 31);
         string password = "Ort2025!";
-        bool role = false;
 
-        service.CreateUser(name, surname, email, date, password, role);
+        service.CreateUser(name, surname, email, date, password, Role.Admin);
 
         Assert.AreEqual((service.GetUser(email)).Email, email);
     }
@@ -66,9 +64,8 @@ public class UserServiceTest
         string email = "email@email.com";
         var date = new DateTime(2000, 12, 31);
         string password = "Ort2025!";
-        bool role = false;
 
-        service.CreateUser(name, surname, email, date, password, role);
+        service.CreateUser(name, surname, email, date, password, Role.Admin);
 
         Assert.AreEqual(service.UserValid(email, password), true);
     }
@@ -83,9 +80,8 @@ public class UserServiceTest
         string email = "email@email.com";
         var date = new DateTime(2000, 12, 31);
         string password = "Ort2025!";
-        bool role = false;
 
-        service.CreateUser(name, surname, email, date, password, role);
+        service.CreateUser(name, surname, email, date, password, Role.Admin);
 
         Assert.AreEqual(service.UserValid(email, "Pepe2025"), false);
     }
@@ -108,9 +104,9 @@ public class UserServiceTest
         string email = "email@email.com";
         var date = new DateTime(2000, 12, 31);
         string password = "Ort2025!";
-        bool role = false;
+
         
-        service.CreateUser(name, surname, email, date, password, role);
+        service.CreateUser(name, surname, email, date, password, Role.Admin);
         
         var user = service.GetUser(email);
         user.Nombre = "Pepe";

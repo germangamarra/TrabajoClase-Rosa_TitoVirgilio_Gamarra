@@ -19,7 +19,7 @@ public class UserRepositoryTest
             "juan@",
             new DateTime(2000, 1, 1),
             "Password1!",
-            true
+            Role.Admin
         );
 
         repository.Add(user);
@@ -38,7 +38,7 @@ public class UserRepositoryTest
             "juan@correo.com",
             new DateTime(2000, 1, 1),
             "Password1!",
-            true
+            Role.Admin
         );
 
         repository.Add(user);
@@ -61,7 +61,7 @@ public class UserRepositoryTest
             "juan@correo.com",
             new DateTime(2000, 1, 1),
             "Password1!",
-            true
+            Role.Admin
         );
         repository.Add(user);
         repository.DeleteUser("juan@correo.com");
@@ -80,7 +80,7 @@ public class UserRepositoryTest
             "juan@juan.com",
             new DateTime(2000, 1, 1),
             "Password1!",
-            true
+            Role.Admin
         );
         var user2 = new User(
             "Pedro",
@@ -88,7 +88,7 @@ public class UserRepositoryTest
             "juan@juan.com",
             new DateTime(1995, 5, 5),
             "Password2@",
-            false
+            Role.Editor
         );
         repository.Add(user1);
        

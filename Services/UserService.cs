@@ -16,7 +16,7 @@ public class UserService
     {
         return _users.GetUsers();
     }
-    public User CreateUser(string firstName, string lastName, string email, DateTime birthDate, string password, bool Role)
+    public User CreateUser(string firstName, string lastName, string email, DateTime birthDate, string password, Role Role)
     {
         var user = new User(firstName, lastName, email, birthDate, password, Role);
         AddUser(user);

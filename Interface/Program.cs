@@ -22,6 +22,10 @@ builder.Services.AddSingleton<CatalogService>();
 builder.Services.AddSingleton<DeteccionRepository>();
 builder.Services.AddSingleton<DetecDuplicateService>();
 
+builder.Services.AddSingleton<SessionManager>();
+
+builder.Services.AddSingleton<ClusterService>();
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.

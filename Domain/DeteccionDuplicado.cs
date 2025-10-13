@@ -112,6 +112,7 @@ public class DeteccionDuplicado
         return 0;
     }
 
+
     public int ModelSimilarity(string ModelA, string ModelB)
     {
         if (string.IsNullOrWhiteSpace(ModelA) || string.IsNullOrWhiteSpace(ModelB))

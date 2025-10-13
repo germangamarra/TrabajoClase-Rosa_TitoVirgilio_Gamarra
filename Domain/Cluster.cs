@@ -4,10 +4,28 @@ public class Cluster
 {
     public List<Item> ClusterItems { get; }
     public Catalog Catalog { get; set; }
-    public Item CanonicalItem => GetCanonicalItem(ClusterItems);
+   
+   
+    public Item? GetCanonicalItem(List<Item> clusterItems)
+    {
+        return ClusterItems
+            .OrderByDescending(i => i.Description?.Length ?? 0)
+            .ThenByDescending(i => i.Title?.Length ?? 0)
+            .ThenBy(i => i.Id)
+            .FirstOrDefault();
+    }
 
+    
+    private Item _canonicalItem;
+    
+   
+    
+    public Item CanonicalItem
+    {
+        get => _canonicalItem ?? GetCanonicalItem(ClusterItems);
+        set => _canonicalItem = value;
+    }
 
- 
     public Cluster(Catalog catalog){
         ClusterItems = new List<Item>();
         Catalog = catalog;
@@ -21,6 +39,9 @@ public class Cluster
 
         if (ClusterItems.Contains(item))
             throw new InvalidOperationException("El ítem ya está en el clúster.");
+        
+        if (item.Catalog != Catalog)
+            throw new InvalidOperationException("El ítem pertenece a otro catálogo.");
 
         ClusterItems.Add(item);
     }
@@ -35,56 +56,33 @@ public class Cluster
 
         ClusterItems.Remove(item);
     }
-    
-    public Item? GetCanonicalItem(List<Item> clusterItems)
+
+    public void Deletecluster(Cluster cluster)
     {
-        return ClusterItems
-            .OrderByDescending(i => i.Description?.Length ?? 0)
-            .ThenByDescending(i => i.Title?.Length ?? 0)
-            .ThenBy(i => i.Id)
-            .FirstOrDefault();
+        if (cluster == null)
+            throw new ArgumentNullException(nameof(cluster), "El clúster no puede ser nulo.");
+        
+        ClusterItems.Clear();
+        Catalog = null;
+        _canonicalItem = null;
     }
-    
-    public void MergeWith(Cluster other)
+
+    public static Cluster MergeWith(Cluster clusterA, Cluster clusterB)
     {
-        if (other.Catalog != Catalog)
-            throw new InvalidOperationException("No se pueden fusionar clústeres de catálogos distintos.");
-        foreach (var item in other.ClusterItems)
+        foreach (var item in clusterB.ClusterItems)
         {
-            if (!ClusterItems.Contains(item))
-                ClusterItems.Add(item);
+            if (!clusterA.ClusterItems.Contains(item))
+            {
+                clusterA.AddItemToCluster(item);
+            }
         }
-    }
-    
-    public Item GetMergedItem()
-    {
-        var canonical = GetCanonicalItem(ClusterItems);
-        if (canonical == null) return null;
+        
+        clusterA.CanonicalItem = clusterA.GetCanonicalItem(clusterA.ClusterItems);
 
-        var merged = new Item
-        {
-            Id = canonical.Id,
-            Catalog = Catalog,
-            Title = GetMergedField(i => i.Title),
-            Brand = GetMergedField(i => i.Brand),
-            Model = GetMergedField(i => i.Model),
-            Description = GetMergedField(i => i.Description),
-            Category = GetMergedField(i => i.Category)
-        };
-        return merged;
+        
+        return clusterA;
     }
     
-    private string GetMergedField(Func<Item, string> selector)
-    {
-        var canonicalValue = selector(CanonicalItem);
-        if (!string.IsNullOrWhiteSpace(canonicalValue))
-            return canonicalValue;
-        return ClusterItems
-            .Select(selector)
-            .Where(v => !string.IsNullOrWhiteSpace(v))
-            .OrderByDescending(v => v.Length)
-            .FirstOrDefault();
-    }
+    
 
-    
 }

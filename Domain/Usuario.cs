@@ -2,15 +2,20 @@ using System.Net.Mail;
 using System.Text.RegularExpressions;
 
 namespace Domain;
-
+public enum Role
+{
+    Admin,
+    Editor
+}
 public class User
 {
+    
     private string _nombre;
     private string _apellido;
     private string _email;
     private DateTime _fecha;
     private string _contrasenia;
-    private bool _role;
+    private Role _role;
 
     public string Nombre
     {
@@ -98,17 +103,14 @@ public class User
 
         return hasUpper && hasLower && hasDigit && hasSpecial;
     }
-    public bool Role
+   
+    public Role Role
     {
         get => _role;
-        set
-        {
-            _role = value;
-        }
+        set => _role = value;
     }
 
-        public User(string nombre, string apellido, string email, DateTime fechaNacimiento, string contrasenia, bool  role)
-        {
+        public User(string nombre, string apellido, string email, DateTime fechaNacimiento, string contrasenia, Role role) {
             Nombre = nombre;
             Apellido = apellido;
             Email = email;

@@ -2,7 +2,8 @@
 @layout EmptyLayout
 @using Interface.Components.Layout
 @using Services
-@inject UserService Users     
+@inject UserService Users
+@inject SessionManager Session;
 @inject NavigationManager Nav
 
 
@@ -54,6 +55,7 @@
         bool isValid = Users.UserValid(_email,_password);
         if (isValid)
         {
+            Session.Login(Users.GetUser(_email));
             Nav.NavigateTo("/home", true);
         }
         else
