@@ -46,8 +46,8 @@ public class ItemServiceTest
         var foundItem = service.GetItemById(catalog, item.Id);
         
         Assert.IsNotNull(foundItem);
-        Assert.AreEqual(item.Id, foundItem.Id);            
-        Assert.AreEqual("Auriculares", foundItem.Title);
+        Assert.AreEqual(item.Title, foundItem.Title);            
+        Assert.AreEqual("SoundPro", foundItem.Brand);
 
 
     }

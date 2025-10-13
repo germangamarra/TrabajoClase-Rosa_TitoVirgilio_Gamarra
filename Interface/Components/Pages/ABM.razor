@@ -1,6 +1,5 @@
 @page "/ABM"
 @using Services
-@using Domain
 @using Services.DTOs
 @inject UserService Users     
 @inject NavigationManager Nav
@@ -191,7 +190,6 @@
     private string _email = string.Empty;
     private string _password = string.Empty;
     private bool _role;
-    private Role _selectedRole;
     private DateTime _date = DateTime.Today;
     private string errorMsg;
     private bool showEditModal = false;
@@ -251,17 +249,13 @@
     {
         try
         {
-            if (_role)
-            {
-                _selectedRole = Role.Admin;
-            }
-            else
-            {
-                _selectedRole = Role.Editor;
-            }
-
-            var newUser = new User(_name, _surname, _email.ToLower(), _date, _password, _selectedRole);
-            Users.AddUser(newUser);
+            Users.AddUser(
+                _name,
+                _surname,
+                _email.ToLower(),
+                _date,
+                _password,
+                _role);
             _userList = Users.GetAllUsers();
             CloseAddModal();
             StateHasChanged();
@@ -314,17 +308,7 @@
             
             var newPassword = string.IsNullOrWhiteSpace(e_password) ?  "ContraseñaNoCambio123!__" : e_password;
             
-            var updated = new User(
-                e_name,
-                e_surname,
-                e_email.ToLower(),       
-                e_date,
-                newPassword,
-                e_role? Role.Admin : Role.Editor
-            );
-
-            
-            Users.UpdateUser(updated, _editingUser.Email);
+            Users.UpdateUser( e_name, e_surname, e_email.ToLower(), e_date, newPassword, e_role, _editingUser.Email);
             _userList = Users.GetAllUsers();
             CloseEditModal();
             StateHasChanged();

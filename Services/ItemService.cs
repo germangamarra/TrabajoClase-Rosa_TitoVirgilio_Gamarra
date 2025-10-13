@@ -1,4 +1,5 @@
 using Domain;
+using Services.DTOs;
 
 namespace Services;
 
@@ -19,15 +20,39 @@ public class ItemService
         catalog.AddItem(item);
     }
 
-    public List<Item> GetAllItems(Catalog catalog)
+    public List<ItemDTO> GetAllItems(Catalog catalog)
     {
-        return catalog.GetItems();
+        List<Item> list =catalog.GetItems();
+        List<ItemDTO> ret = new List<ItemDTO>();
+        foreach (var item in list)
+        {
+            ItemDTO itemDTO = new ItemDTO
+            {
+                Title = item.Title,
+                Brand = item.Brand,
+                Model = item.Model,
+                Description = item.Description,
+                Category = item.Category
+            };
+            ret.Add(itemDTO);
+        }
+
+        return ret;
     }
 
-    public Item GetItemById(Catalog catalog, int id)
+    public ItemDTO GetItemById(Catalog catalog, int id)
     {
         if (catalog == null)        throw new ArgumentException("El catálogo no puede ser nulo.");
-        return catalog.GetItemById(id);
+        Item i = catalog.GetItemById(id);
+        ItemDTO itemDTO = new ItemDTO
+        {
+            Title = i.Title,
+            Brand = i.Brand,
+            Model = i.Model,
+            Description = i.Description,
+            Category = i.Category
+        };
+        return itemDTO;
     }
     
         public void AddItemOnCatalog(Catalog catalog, Item item)
@@ -39,12 +64,9 @@ public class ItemService
                 throw new ArgumentException("El ítem no puede ser nulo.");
 
             item.Catalog = catalog; 
-            catalog.AddItem(item);  
-            
-            var catalogos = new List<Catalog> { catalog };
-            var resultados = _duplicateService.DetectarDuplicadosEnSistema(catalogos);
+            catalog.AddItem(item); 
+            return;
         }
-
-
+    
 }
 

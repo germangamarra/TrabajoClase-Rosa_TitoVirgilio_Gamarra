@@ -17,7 +17,7 @@ public class UserServiceTest
         var date = new DateTime(2000, 12, 31);
         string password = "Ort2025!";
 
-        service.CreateUser(name, surname, email, date, password, Role.Admin);
+        service.CreateUser(name, surname, email, date, password, true);
 
         var users = service.GetAllUsers();
         //Siempre creo un usuario admin por defecto en el repositorio;
@@ -33,7 +33,7 @@ public class UserServiceTest
 
 
         Assert.ThrowsException<ArgumentException>(() =>
-            service.CreateUser("", "Perez", "juan@mail.com", DateTime.Now, "pass", Role.Admin));
+            service.CreateUser("", "Perez", "juan@mail.com", DateTime.Now, "pass", true));
 
         Assert.AreEqual(1, repository.GetUsers().Count);
     }
@@ -49,7 +49,7 @@ public class UserServiceTest
         var date = new DateTime(2000, 12, 31);
         string password = "Ort2025!";
 
-        service.CreateUser(name, surname, email, date, password, Role.Admin);
+        service.CreateUser(name, surname, email, date, password, true);
 
         Assert.AreEqual((service.GetUser(email)).Email, email);
     }
@@ -65,7 +65,7 @@ public class UserServiceTest
         var date = new DateTime(2000, 12, 31);
         string password = "Ort2025!";
 
-        service.CreateUser(name, surname, email, date, password, Role.Admin);
+        service.CreateUser(name, surname, email, date, password, true);
 
         Assert.AreEqual(service.UserValid(email, password), true);
     }
@@ -81,7 +81,7 @@ public class UserServiceTest
         var date = new DateTime(2000, 12, 31);
         string password = "Ort2025!";
 
-        service.CreateUser(name, surname, email, date, password, Role.Admin);
+        service.CreateUser(name, surname, email, date, password, true);
 
         Assert.AreEqual(service.UserValid(email, "Pepe2025"), false);
     }
@@ -106,11 +106,9 @@ public class UserServiceTest
         string password = "Ort2025!";
 
         
-        service.CreateUser(name, surname, email, date, password, Role.Admin);
-
-        var user = new User(name, surname, email, date, password, Role.Admin);
-        user.Nombre = "Pepe";
-        service.UpdateUser(user,email);
+        service.CreateUser(name, surname, email, date, password, true);
+        
+        service.UpdateUser("Pepe", surname, email, date,password,true, email);
         Assert.AreEqual(service.GetUser(email).Nombre, "Pepe");
     }
 }

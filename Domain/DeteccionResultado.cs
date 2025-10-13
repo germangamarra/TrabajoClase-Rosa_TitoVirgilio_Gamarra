@@ -5,8 +5,6 @@ public class DeteccionResultado
     public Catalog Catalogo { get; set; }
     public Item Item1 { get; set; }
     public Item Item2 { get; set; }
-    
-    // Detalle de comparación
     public double J_Titulo { get; set; }
     public double J_Desc { get; set; }
     public int Marca_Eq { get; set; }
