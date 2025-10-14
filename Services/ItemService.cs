@@ -65,7 +65,6 @@ public class ItemService
 
             item.Catalog = catalog; 
             catalog.AddItem(item); 
-            return;
         }
     
 }

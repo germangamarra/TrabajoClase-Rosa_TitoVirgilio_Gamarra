@@ -1,5 +1,6 @@
 using Domain;
 using Repository;
+using Services.DTOs;
 
 namespace Services;
 
@@ -54,11 +55,24 @@ public class CatalogService{
         return _catalogRepository.FindByTitle(title) != null;
     }
 
-    public List<Item> GetAllItemsFromCatalog(Catalog catalogo)
+    public List<ItemDTO> GetAllItemsFromCatalog(Catalog catalogo)
     {
         List<Item> items = new List<Item>();
-        catalogo.Items.ForEach(item => items.Add(item));
-        return items;
+        List<ItemDTO> itemsDTO = new List<ItemDTO>();
+        foreach (var item in itemsDTO)
+        {
+            ItemDTO itemDTO = new ItemDTO
+            {
+                Title = item.Title,
+                Brand = item.Brand,
+                Model = item.Model,
+                Description = item.Description,
+                Category = item.Category
+            };
+            itemsDTO.Add(itemDTO);
+            
+        }
+        return itemsDTO;
     }
     
 }

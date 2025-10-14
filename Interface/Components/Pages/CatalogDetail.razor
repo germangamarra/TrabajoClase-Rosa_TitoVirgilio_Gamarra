@@ -1,6 +1,7 @@
 @page "/CatalogDetail/{title}"
 @using Services
 @using Domain
+@using Services.DTOs
 @inject CatalogService Catalogs
 @inject NavigationManager Nav
 
@@ -55,7 +56,7 @@ else
     [Parameter] public string title { get; set; }
     private string decodedTitle = string.Empty;
     private Domain.Catalog _catalog;
-    private List<Domain.Item> _items;
+    private List<ItemDTO> _items;
 
 
     protected override void OnInitialized()
