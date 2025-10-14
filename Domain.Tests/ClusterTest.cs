@@ -125,5 +125,19 @@ public class ClusterTest
         Assert.AreNotEqual(initialCanonical, cluster.CanonicalItem);
     }
 
+    [TestMethod]
+    public void CanonicalItem_ShouldUseLongestTitleWhenDescriptionsEqual()
+    {
+        var cluster = new Cluster(_catalog);
+
+        var itemA = new Item { Id = 10, Title = "A", Description = "same length", Catalog = _catalog };
+        var itemB = new Item { Id = 11, Title = "LongerTitleHere", Description = "same length", Catalog = _catalog };
+    
+        cluster.AddItemToCluster(itemA, cluster);
+        cluster.AddItemToCluster(itemB, cluster);
+
+        Assert.AreEqual(itemB, cluster.CanonicalItem);
+    }
+
     
 }
