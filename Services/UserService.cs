@@ -33,7 +33,7 @@ public class UserService
     {
         var u = new User(firstName, lastName, email, birthDate, password, Role);
         AddUser(u);
-        UserDTO dto = new UserDTO();
+        UserDTO dto = new UserDTO(); 
         dto.Nombre = u.Nombre;
         dto.Apellido = u.Apellido;
         dto.Email = u.Email;

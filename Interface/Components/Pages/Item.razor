@@ -127,7 +127,7 @@ else
         {
             var _addTo = Catalogs.GetCatalogByTitle(_selectedCatalog);
             
-            ItemService.CreateItem(_name, _brand, _model, _description, _category, _addTo);
+            ItemService.CreateItem(_name.ToUpper(), _brand.ToUpper(), _model.ToUpper(), _description.ToUpper(), _category.ToUpper(), _addTo);
 
             _name = _description = _model = _brand = _category = _selectedCatalog = string.Empty;
             _error = string.Empty;
