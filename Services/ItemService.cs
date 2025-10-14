@@ -15,7 +15,8 @@ public class ItemService
             Model = model,
             Description = description,
             Category = category,
-            Catalog = catalog
+            Catalog = catalog,
+            EnCluster = false
         };
         item.Catalog = catalog;
         catalog.AddItem(item);  
