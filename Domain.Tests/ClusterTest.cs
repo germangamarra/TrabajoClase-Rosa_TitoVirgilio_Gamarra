@@ -138,6 +138,19 @@ public class ClusterTest
 
         Assert.AreEqual(itemB, cluster.CanonicalItem);
     }
+    [TestMethod]
+    public void CanonicalItem_ShouldUseLowestIdWhenAllElseEqual()
+    {
+        var cluster = new Cluster(_catalog);
+
+        var itemA = new Item { Id = 5, Title = "Same", Description = "Same", Catalog = _catalog };
+        var itemB = new Item { Id = 7, Title = "Same", Description = "Same", Catalog = _catalog };
+
+        cluster.AddItemToCluster(itemA, cluster);
+        cluster.AddItemToCluster(itemB, cluster);
+
+        Assert.AreEqual(itemA, cluster.CanonicalItem);
+    }
 
     
 }
