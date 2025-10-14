@@ -26,7 +26,7 @@ public class DetecDuplicateService
             {
                 for (int j = i + 1; j < items.Count; j++)
                 {
-                   if(!items[i].EnCluster && !items[j].EnCluster) {
+                   if(!items[i].NonCanon && !items[j].NonCanon) {
                        
                     var (itemA, itemB, clasificacion,titulo, desc, marca, modelo, score) = _detector.DeteccionDuplicados(items[i], items[j]);
 
@@ -66,33 +66,43 @@ public class DetecDuplicateService
         return _repo.ObtenerTodas();
     }
     
+    public bool SearchIdInDetections(int id)
+    {
+        return _repo.SearchIdInDetections(id);
+    }
+    
     public void AgregarItemADuplicadoCluster(Item itemA, Item itemB, Catalog catalogo)
     {
         var clusterA = catalogo.Clusters.FirstOrDefault(c => c.ClusterItems.Contains(itemA));
+        
         if (clusterA != null)
         {
             clusterA.AddItemToCluster(itemB, clusterA);
-            if (clusterA.GetCanonicalItem() == itemA)
+            itemA.InCluster = true;
+            itemB.InCluster = true;
+            if (clusterA.CanonicalItem == itemA)
             {
-                itemB.EnCluster = true;
+                itemB.NonCanon = true;
             }
             else
             {
-                itemA.EnCluster = true;
+                itemA.NonCanon = true;
             }
         }
         else
         {
             var nuevoCluster = new Cluster(catalogo);
+            itemA.InCluster = true;
+            itemB.InCluster = true;
             nuevoCluster.AddItemToCluster(itemA, nuevoCluster);
             nuevoCluster.AddItemToCluster(itemB, nuevoCluster);
-            if (nuevoCluster.GetCanonicalItem() == itemA)
+            if (nuevoCluster.CanonicalItem == itemA)
             {
-                itemB.EnCluster = true;
+                itemB.NonCanon = true;
             }
             else
             {
-                itemA.EnCluster = true;
+                itemA.NonCanon = true;
             }
 
             catalogo.Clusters.Add(nuevoCluster);

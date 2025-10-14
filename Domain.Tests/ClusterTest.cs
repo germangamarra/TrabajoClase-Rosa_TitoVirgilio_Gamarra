@@ -72,7 +72,7 @@ public class ClusterTest
         cluster.AddItemToCluster(_item1, cluster);
         cluster.AddItemToCluster(_item3, cluster);
 
-        Assert.AreEqual(_item3, cluster.GetCanonicalItem());
+        Assert.AreEqual(_item3, cluster.CanonicalItem);
     }
 
 
@@ -109,6 +109,47 @@ public class ClusterTest
 
         Assert.AreEqual(1, merged.ClusterItems.Count);
         CollectionAssert.Contains(merged.ClusterItems, _item1);
+    }
+
+    
+    [TestMethod]
+    public void CanonicalItem_ShouldUpdateWhenAddingLongerDescriptionItem()
+    {
+        var cluster = new Cluster(_catalog);
+        cluster.AddItemToCluster(_item1, cluster); // descripción corta
+        var initialCanonical = cluster.CanonicalItem;
+    
+        cluster.AddItemToCluster(_item3, cluster); // descripción más larga
+    
+        Assert.AreEqual(_item3, cluster.CanonicalItem);
+        Assert.AreNotEqual(initialCanonical, cluster.CanonicalItem);
+    }
+
+    [TestMethod]
+    public void CanonicalItem_ShouldUseLongestTitleWhenDescriptionsEqual()
+    {
+        var cluster = new Cluster(_catalog);
+
+        var itemA = new Item { Id = 10, Title = "A", Description = "same length", Catalog = _catalog };
+        var itemB = new Item { Id = 11, Title = "LongerTitleHere", Description = "same length", Catalog = _catalog };
+    
+        cluster.AddItemToCluster(itemA, cluster);
+        cluster.AddItemToCluster(itemB, cluster);
+
+        Assert.AreEqual(itemB, cluster.CanonicalItem);
+    }
+    [TestMethod]
+    public void CanonicalItem_ShouldUseLowestIdWhenAllElseEqual()
+    {
+        var cluster = new Cluster(_catalog);
+
+        var itemA = new Item { Id = 5, Title = "Same", Description = "Same", Catalog = _catalog };
+        var itemB = new Item { Id = 7, Title = "Same", Description = "Same", Catalog = _catalog };
+
+        cluster.AddItemToCluster(itemA, cluster);
+        cluster.AddItemToCluster(itemB, cluster);
+
+        Assert.AreEqual(itemA, cluster.CanonicalItem);
     }
 
     

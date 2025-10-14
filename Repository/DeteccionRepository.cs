@@ -15,7 +15,11 @@ public class DeteccionRepository
     {
         return _detecciones;
     }
-    
+
+    public bool SearchIdInDetections(int Id)
+    {
+        return _detecciones.Any(d => d.Item1.Id == Id || d.Item2.Id == Id);
+    }
     public void EliminarDeteccion(DeteccionResultado resultado)
     {
         _detecciones.Remove(resultado);
