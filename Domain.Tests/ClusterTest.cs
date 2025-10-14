@@ -31,7 +31,7 @@ public class ClusterTest
     public void AddItem_ShouldAddItemCorrectly()
     {
         var cluster = new Cluster(_catalog);
-        cluster.AddItemToCluster(_item1);
+        cluster.AddItemToCluster(_item1, cluster);
 
         Assert.AreEqual(1, cluster.ClusterItems.Count);
         Assert.AreEqual(_item1, cluster.ClusterItems.First());
@@ -41,9 +41,9 @@ public class ClusterTest
     public void AddItem_ShouldNotAllowDuplicateItems()
     {
         var cluster = new Cluster(_catalog);
-        cluster.AddItemToCluster(_item1);
+        cluster.AddItemToCluster(_item1, cluster);
 
-        var ex = Assert.ThrowsException<InvalidOperationException>(() => cluster.AddItemToCluster(_item1));
+        var ex = Assert.ThrowsException<InvalidOperationException>(() => cluster.AddItemToCluster(_item1,  cluster ));
         Assert.AreEqual("El ítem ya está en el clúster.", ex.Message);
     }
     
@@ -51,7 +51,7 @@ public class ClusterTest
     public void AddItem_ShouldThrowException_WhenItemIsNull()
     {
         var cluster = new Cluster(_catalog);
-        var ex = Assert.ThrowsException<ArgumentNullException>(() => cluster.AddItemToCluster(null));
+        var ex = Assert.ThrowsException<ArgumentNullException>(() => cluster.AddItemToCluster(null, cluster));
         Assert.AreEqual("El ítem no puede ser nulo. (Parameter 'item')", ex.Message);
     }
     
@@ -59,7 +59,7 @@ public class ClusterTest
     public void RemoveItem_ShouldRemoveItemCorrectly()
     {
         var cluster = new Cluster(_catalog);
-        cluster.AddItemToCluster(_item1);
+        cluster.AddItemToCluster(_item1, cluster);
         cluster.RemoveItemFromCluster(_item1);
 
         Assert.AreEqual(0, cluster.ClusterItems.Count);
@@ -69,10 +69,10 @@ public class ClusterTest
     public void CanonicalItem_ShouldBeTheOneWithLongestDescription()
     {
         var cluster = new Cluster(_catalog);
-        cluster.AddItemToCluster(_item1);
-        cluster.AddItemToCluster(_item3);
+        cluster.AddItemToCluster(_item1, cluster);
+        cluster.AddItemToCluster(_item3, cluster);
 
-        Assert.AreEqual(_item3, cluster.GetCanonicalItem(cluster.ClusterItems));
+        Assert.AreEqual(_item3, cluster.CanonicalItem);
     }
 
 
@@ -83,9 +83,9 @@ public class ClusterTest
             var clusterA = new Cluster(_catalog);
             var clusterB = new Cluster(_catalog);
 
-            clusterA.AddItemToCluster(_item1);
-            clusterA.AddItemToCluster(_item2);
-            clusterB.AddItemToCluster(_item3);
+            clusterA.AddItemToCluster(_item1, clusterA);
+            clusterA.AddItemToCluster(_item2, clusterA);
+            clusterB.AddItemToCluster(_item3, clusterB);
 
             var merged = Cluster.MergeWith(clusterA, clusterB);
 
@@ -102,13 +102,54 @@ public class ClusterTest
         var clusterA = new Cluster(_catalog);
         var clusterB = new Cluster(_catalog);
 
-        clusterA.AddItemToCluster(_item1);
-        clusterB.AddItemToCluster(_item1); 
+        clusterA.AddItemToCluster(_item1, clusterA);
+        clusterB.AddItemToCluster(_item1,clusterB); 
 
         var merged = Cluster.MergeWith(clusterA, clusterB);
 
         Assert.AreEqual(1, merged.ClusterItems.Count);
         CollectionAssert.Contains(merged.ClusterItems, _item1);
+    }
+
+    
+    [TestMethod]
+    public void CanonicalItem_ShouldUpdateWhenAddingLongerDescriptionItem()
+    {
+        var cluster = new Cluster(_catalog);
+        cluster.AddItemToCluster(_item1, cluster); // descripción corta
+        var initialCanonical = cluster.CanonicalItem;
+    
+        cluster.AddItemToCluster(_item3, cluster); // descripción más larga
+    
+        Assert.AreEqual(_item3, cluster.CanonicalItem);
+        Assert.AreNotEqual(initialCanonical, cluster.CanonicalItem);
+    }
+
+    [TestMethod]
+    public void CanonicalItem_ShouldUseLongestTitleWhenDescriptionsEqual()
+    {
+        var cluster = new Cluster(_catalog);
+
+        var itemA = new Item { Id = 10, Title = "A", Description = "same length", Catalog = _catalog };
+        var itemB = new Item { Id = 11, Title = "LongerTitleHere", Description = "same length", Catalog = _catalog };
+    
+        cluster.AddItemToCluster(itemA, cluster);
+        cluster.AddItemToCluster(itemB, cluster);
+
+        Assert.AreEqual(itemB, cluster.CanonicalItem);
+    }
+    [TestMethod]
+    public void CanonicalItem_ShouldUseLowestIdWhenAllElseEqual()
+    {
+        var cluster = new Cluster(_catalog);
+
+        var itemA = new Item { Id = 5, Title = "Same", Description = "Same", Catalog = _catalog };
+        var itemB = new Item { Id = 7, Title = "Same", Description = "Same", Catalog = _catalog };
+
+        cluster.AddItemToCluster(itemA, cluster);
+        cluster.AddItemToCluster(itemB, cluster);
+
+        Assert.AreEqual(itemA, cluster.CanonicalItem);
     }
 
     

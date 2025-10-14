@@ -1,5 +1,4 @@
 using Domain;
-using Services.DTOs;
 
 namespace Services;
 
@@ -15,9 +14,13 @@ public class ItemService
             Brand = brand,
             Model = model,
             Description = description,
-            Category = category
+            Category = category,
+            Catalog = catalog,
+            NonCanon = false,
+            InCluster = false
         };
-        catalog.AddItem(item);
+        item.Catalog = catalog;
+        catalog.AddItem(item);  
     }
 
     public List<ItemDTO> GetAllItems(Catalog catalog)
@@ -66,6 +69,7 @@ public class ItemService
             item.Catalog = catalog; 
             catalog.AddItem(item); 
         }
-    
+
+
 }
 

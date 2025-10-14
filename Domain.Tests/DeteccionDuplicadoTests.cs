@@ -226,4 +226,20 @@ public class DeteccionDuplicadosTests
         Assert.AreEqual(expectedScore, actualScore, 0.0001, "El score calculado no coincide con el esperado");
     }
     
+    [TestMethod]
+    public void SameItem_ShouldReturnHighScore()
+    {
+        var itemA = new Item { Title = "iPhone 13 Pro Max", Description = "Latest Apple smartphone", Brand = "Apple", Model = "iPhone 13 Pro Max" };
+        var itemB = new Item { Title = "iPhone 13 Pro Max", Description = "Latest Apple smartphone", Brand = "Apple", Model = "iPhone 13 Pro Max" };
+
+        var detector = new DeteccionDuplicado();
+        var (resultA, resultB, classification, titleSim, descSim, brandSim, modelSim, score) = detector.DeteccionDuplicados(itemA, itemB);
+
+        Assert.AreEqual("Duplicado sugerido", classification);
+        Assert.AreEqual(1.0, titleSim);
+        Assert.AreEqual(1.0, descSim);
+        Assert.AreEqual(1, brandSim);
+        Assert.AreEqual(1, modelSim);
+        Assert.AreEqual(1.0, score);
+    }
 }

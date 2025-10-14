@@ -17,6 +17,7 @@ public class User
     private string _contrasenia;
     private Role _role;
 
+
     public string Nombre
     {
         get => _nombre;
@@ -109,6 +110,7 @@ public class User
         get => _role;
         set => _role = value;
     }
+    
 
         public User(string nombre, string apellido, string email, DateTime fechaNacimiento, string contrasenia, Role role) {
             Nombre = nombre;

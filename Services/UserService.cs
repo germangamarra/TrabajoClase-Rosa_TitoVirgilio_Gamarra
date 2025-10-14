@@ -31,13 +31,14 @@ public class UserService
     }
     public UserDTO CreateUser(string firstName, string lastName, string email, DateTime birthDate, string password, bool Role)
     {
-        AddUser(firstName, lastName,  email,  birthDate, password, Role);
-        UserDTO dto = new UserDTO();
-        dto.Nombre = firstName;
-        dto.Apellido =lastName;
-        dto.Email = email;
-        dto.FechaNacimiento = birthDate;
-        dto.Role = Role;
+        var u = new User(firstName, lastName, email, birthDate, password, Role);
+        AddUser(u);
+        UserDTO dto = new UserDTO(); 
+        dto.Nombre = u.Nombre;
+        dto.Apellido = u.Apellido;
+        dto.Email = u.Email;
+        dto.FechaNacimiento = u.FechaNacimiento;
+        dto.Role = u.Role == Role.Admin;
         return dto;
     }
     public void AddUser( string _name, string _surname, string _email, DateTime _birthDate, string _password, bool _Role)

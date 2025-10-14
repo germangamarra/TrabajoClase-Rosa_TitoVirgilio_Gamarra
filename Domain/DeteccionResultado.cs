@@ -15,11 +15,10 @@ public class DeteccionResultado
     {
         get
         {
-            if (Score >= 0.75)
-                return "Duplicado sugerido";
-            if (Score >= 0.60)
-                return "Posible duplicado";
+            if (Score >= 0.75) return "Duplicado sugerido";
+            if (Score >= 0.60) return "Posible duplicado";
             return "Sin relación";
         }
+        set => throw new NotImplementedException();
     }
 }
