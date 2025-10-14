@@ -144,7 +144,7 @@ public class DeteccionDuplicado
         else return null;
     }
 
-    public (Item, Item, string) DeteccionDuplicados(Item item1, Item item2)
+    public (Item, Item, string , double , double, int, int, double ) DeteccionDuplicados(Item item1, Item item2)
     {
         // Paso 1: Normalización
         var normTitle1 = NormaliceText(item1.Title);
@@ -171,7 +171,7 @@ public class DeteccionDuplicado
         string resultado = Umbrales(score);
 
         // Retorno de ítems y resultado
-        return (item1, item2, resultado);
+        return (item1, item2, resultado, jaccardTitle, jaccardDesc, eqBrand, eqModel, score);
     }
     
 

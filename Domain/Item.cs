@@ -112,6 +112,9 @@ private void ValidateCategory(string value)
             ValidateCatalog(value);
             _catalog = value;  }
     }
+
+    private bool _enCluster;
+    public bool EnCluster { get => _enCluster; set => _enCluster = value; }
     
     private void ValidateCatalog(Catalog value)
     {
