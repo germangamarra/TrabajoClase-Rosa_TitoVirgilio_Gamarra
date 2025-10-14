@@ -2,6 +2,7 @@
 @using Services
 @using Domain
 @inject CatalogService Catalogs
+@inject DetecDuplicateService DetService
 @inject NavigationManager Nav
 
 <h3 class="mb-3">Catálogo: @decodedTitle</h3>
@@ -12,6 +13,20 @@
 }
 else
 {
+    <div class="row mb-3">
+        <div class="col">
+            <input class="form-control" placeholder="Buscar..." @bind="searchText" />
+        </div>
+        <div class="col">
+            <select class="form-select" @bind="selectedCategory">
+                <option value="">Todas las categorías</option>
+                @foreach (var cat in categories)
+                {
+                    <option value="@cat">@cat</option>
+                }
+            </select>
+        </div>
+    </div>
     <div class="table-responsive">
         <table class="table table-striped table-sm">
             <thead>
@@ -20,25 +35,28 @@ else
                 <th>Modelo</th>
                 <th>Marca</th>
                 <th>Categoría</th>
+                <th>Descripción</th>
+                <th>estado de duplicación</th>
             </tr>
             </thead>
             <tbody>
-            @if (_catalog is null || _items.Count == 0)
+            @if (_catalog is null || !FilteredItems.Any())
             {
                 <tr>
-                    <td colspan="4" class="text-muted">Este catálogo no tiene ítems aún.</td>
+                    <td colspan="6" class="text-muted">Este catálogo no tiene ítems aún.</td>
                 </tr>
             }
             else
             {
-                @foreach (var it in _items)
+                @foreach (var it in FilteredItems)
                 {
                     <tr>
                         <td>@it.Title</td>
-                        <td>@it.Description</td>
                         <td>@it.Model</td>
                         <td>@it.Brand</td>
                         <td>@it.Category</td>
+                        <td>@it.Description</td>
+                        <td>@DupStatus(it)</td>
                     </tr>
                 }
             }
@@ -55,21 +73,45 @@ else
     [Parameter] public string title { get; set; }
     private string decodedTitle = string.Empty;
     private Domain.Catalog _catalog;
-    private List<Domain.Item> _items;
-
+    private List<Domain.Item> _items = new();
+    private string searchText = "";
+    private string selectedCategory = "";
+    private List<string> categories = new();
 
     protected override void OnInitialized()
     {
         decodedTitle = Uri.UnescapeDataString(title ?? string.Empty);
         _catalog = Catalogs.GetCatalogByTitle(decodedTitle);
         _items = Catalogs.GetAllItemsFromCatalog(_catalog);
+        categories = _items.Select(i => i.Category).Distinct().ToList();
     }
 
     protected override void OnParametersSet()
     {
         decodedTitle = Uri.UnescapeDataString(title ?? string.Empty);
-        _catalog = Catalogs.GetCatalogByTitle(decodedTitle); 
+        _catalog = Catalogs.GetCatalogByTitle(decodedTitle);
     }
 
-    void Close() => Nav.NavigateTo("/Item"); 
+    private string DupStatus(Domain.Item item)
+    {
+        if (item.InCluster)
+            return "En cluster";
+        if (DetService.SearchIdInDetections(item.Id))
+            return "Con candidatos";
+        return "Sin candidatos";
+
+    }
+
+    private IEnumerable<Domain.Item> FilteredItems =>
+        _items.Where(it =>
+            (string.IsNullOrWhiteSpace(searchText) ||
+             it.Title.Contains(searchText, StringComparison.OrdinalIgnoreCase) ||
+             it.Model.Contains(searchText, StringComparison.OrdinalIgnoreCase) ||
+             it.Brand.Contains(searchText, StringComparison.OrdinalIgnoreCase) ||
+             it.Description.Contains(searchText, StringComparison.OrdinalIgnoreCase)
+            ) &&
+            (string.IsNullOrWhiteSpace(selectedCategory) || it.Category == selectedCategory)
+        );
+
+    void Close() => Nav.NavigateTo("/Item");
 }

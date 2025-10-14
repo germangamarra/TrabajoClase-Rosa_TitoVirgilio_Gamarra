@@ -6,6 +6,8 @@ namespace Services;
 public class CatalogService{
     
     private CatalogRepository _catalogRepository;
+    private int _internalSequence = 1;
+
     
     public CatalogService(CatalogRepository catalogRepository)
     {
@@ -61,4 +63,18 @@ public class CatalogService{
         return items;
     }
     
+ 
+    public int GetNextItemId(List<int>? takenIds = null)
+    {
+        int next = _internalSequence;
+
+        if (takenIds != null && takenIds.Any())
+        {
+            int maxId = Math.Max(takenIds.Max(), _internalSequence);
+            next = maxId + 1;
+        }
+
+        _internalSequence = next + 1; // incrementa para el próximo ítem
+        return next;
+    }
 }

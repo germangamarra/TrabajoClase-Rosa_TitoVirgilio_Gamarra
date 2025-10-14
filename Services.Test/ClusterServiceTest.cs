@@ -69,12 +69,28 @@ public class ClusterServiceTest
     }
 
     [TestMethod]
+    public void CanonicalItem_ShouldBeItemWithLongestDescription()
+    {
+        var cluster = new Cluster(_catalog);
+
+        var item1 = new Item { Id = 1, Title = "Corto", Description = "desc corta", Catalog = _catalog };
+        var item2 = new Item { Id = 2, Title = "Largo", Description = "descripción mucho más larga", Catalog = _catalog };
+
+        cluster.AddItemToCluster(item1, cluster);
+        cluster.AddItemToCluster(item2, cluster);
+
+        Assert.AreEqual(item2, cluster.CanonicalItem);
+    }
+
+    
+    [TestMethod]
     public void MergeMember_ShouldMergeTitlesAndRemoveMember()
     {
         var cluster = new Cluster(_catalog);
 
         var canonicalItem = new Item
         {
+            Id = 1,
             Title = "Laptop",
             Brand = "TechBrand",
             Model = "TB1000",
@@ -85,6 +101,7 @@ public class ClusterServiceTest
 
         var memberItem = new Item
         {
+            Id = 2,
             Title = "pc",
             Brand = "TechBrand",
             Model = "10202",
@@ -93,8 +110,9 @@ public class ClusterServiceTest
             Catalog = _catalog
         };
 
-        cluster.CanonicalItem = canonicalItem;
-        cluster.AddItemToCluster(memberItem , cluster);
+        // Agregamos ambos ítems al clúster
+        cluster.AddItemToCluster(canonicalItem, cluster);
+        cluster.AddItemToCluster(memberItem, cluster);
         _service.AddCluster(_catalog, cluster);
 
         // Act
@@ -105,6 +123,7 @@ public class ClusterServiceTest
         Assert.IsTrue(cluster.CanonicalItem.Title.Contains("pc"));
         Assert.IsFalse(cluster.ClusterItems.Contains(memberItem));
     }
+
 
     [TestMethod]
     public void MergeClusters_ShouldMergeTwoClustersInSameCatalog()

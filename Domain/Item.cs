@@ -9,6 +9,7 @@ public class Item
     private const int MaxModelLength = 60;
     private const int MaxDescriptionLength = 400;
     private const int MaxCategoryLength = 40;
+
     
     public int Id { get; set; }
 
@@ -113,9 +114,17 @@ private void ValidateCategory(string value)
             _catalog = value;  }
     }
 
-    private bool _enCluster;
-    public bool EnCluster { get => _enCluster; set => _enCluster = value; }
+    private bool _nonCanon;
+    public bool NonCanon { get => _nonCanon; set => _nonCanon = value; }
     
+    private bool _inCluster;
+
+    public bool InCluster
+    {
+        get => _inCluster;
+        set => _inCluster = value;
+    }
+
     private void ValidateCatalog(Catalog value)
     {
         if (value == null)

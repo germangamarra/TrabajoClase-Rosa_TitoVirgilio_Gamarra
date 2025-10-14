@@ -16,7 +16,8 @@ public class ItemService
             Description = description,
             Category = category,
             Catalog = catalog,
-            EnCluster = false
+            NonCanon = false,
+            InCluster = false
         };
         item.Catalog = catalog;
         catalog.AddItem(item);  

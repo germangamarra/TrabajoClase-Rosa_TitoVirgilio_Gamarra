@@ -72,7 +72,7 @@ public class ClusterTest
         cluster.AddItemToCluster(_item1, cluster);
         cluster.AddItemToCluster(_item3, cluster);
 
-        Assert.AreEqual(_item3, cluster.GetCanonicalItem());
+        Assert.AreEqual(_item3, cluster.CanonicalItem);
     }
 
 
@@ -109,6 +109,20 @@ public class ClusterTest
 
         Assert.AreEqual(1, merged.ClusterItems.Count);
         CollectionAssert.Contains(merged.ClusterItems, _item1);
+    }
+
+    
+    [TestMethod]
+    public void CanonicalItem_ShouldUpdateWhenAddingLongerDescriptionItem()
+    {
+        var cluster = new Cluster(_catalog);
+        cluster.AddItemToCluster(_item1, cluster); // descripción corta
+        var initialCanonical = cluster.CanonicalItem;
+    
+        cluster.AddItemToCluster(_item3, cluster); // descripción más larga
+    
+        Assert.AreEqual(_item3, cluster.CanonicalItem);
+        Assert.AreNotEqual(initialCanonical, cluster.CanonicalItem);
     }
 
     
