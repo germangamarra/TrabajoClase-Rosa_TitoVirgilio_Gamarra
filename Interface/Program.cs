@@ -28,6 +28,7 @@ builder.Services.AddSingleton<ClusterService>();
 
 builder.Services.AddSingleton<CsvService>();
 
+builder.Services.AddSingleton<AuditService>();
 
 var app = builder.Build();
 

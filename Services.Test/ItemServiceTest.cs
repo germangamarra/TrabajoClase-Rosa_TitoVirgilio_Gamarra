@@ -12,9 +12,16 @@ public class ItemServiceTest
     [TestMethod]
     public void CreateItem_ShouldAddToRepository()
     {
-        var catalog = new Catalog("Catálogo Principal", "MarcaX");
-        var service = new ItemService();
         
+        
+        var catalog = new Catalog("Catálogo Principal", "MarcaX");
+        var repo = new DeteccionRepository();
+        var duplicateService = new DetecDuplicateService(repo);
+        var auditService = new AuditService();
+        var session = new SessionManager();
+
+        
+        var service = new ItemService(duplicateService, auditService, session);
         string title = "Smartwatch";
         string brand = "FitTech";
         string model = "FT100";
@@ -31,8 +38,18 @@ public class ItemServiceTest
     [TestMethod]
     public void GetItemById_ShouldReturnCorrectItem()
     {
+        // Arrange
         var catalog = new Catalog("Catálogo Principal", "MarcaX");
-        var service = new ItemService();
+    
+        // 🔹 Crear dependencias requeridas
+        var repo = new DeteccionRepository();
+        var duplicateService = new DetecDuplicateService(repo);
+        var auditService = new AuditService();
+        var session = new SessionManager();
+
+        // 🔹 Crear instancia del servicio principal
+        var service = new ItemService(duplicateService, auditService, session);
+    
         var item = new Item
         {
             Title = "Auriculares",
@@ -41,18 +58,16 @@ public class ItemServiceTest
             Description = "Auriculares con cancelacion",
             Category = "Audio"
         };
-        
-        service.AddItemOnCatalog(catalog, item);
+
+        // Act
+        service.AddItemOnCatalog(catalog, item, "test-user");
         var foundItem = service.GetItemById(catalog, item.Id);
-        
-        Assert.IsNotNull(foundItem);
-        Assert.AreEqual(item.Id, foundItem.Id);            
-        Assert.AreEqual("Auriculares", foundItem.Title);
-
-
-    }
     
-
+        // Assert
+        Assert.IsNotNull(foundItem, "El ítem no debería ser nulo");
+        Assert.AreEqual(item.Id, foundItem.Id, "El ID del ítem encontrado no coincide");
+        Assert.AreEqual("Auriculares", foundItem.Title, "El título del ítem no coincide");
+    }
     
 }
 

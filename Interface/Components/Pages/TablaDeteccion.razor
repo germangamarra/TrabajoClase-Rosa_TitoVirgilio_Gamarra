@@ -2,6 +2,8 @@
 @using Domain
 @using Services
 @inject CatalogService Catalogs
+@inject AuditService AuditService
+@inject SessionManager Session
 @inject ClusterService ClusterService
 @inject DetecDuplicateService DuplicateService
 
@@ -87,6 +89,12 @@ else
         try
         {
             DuplicateService.AgregarItemADuplicadoCluster(resultado.Item1, resultado.Item2, resultado.Catalogo);
+
+            
+            string usuario = Session.GetCurrentUserName();
+            string detalle = $"Confirmado duplicado entre '{resultado.Item1.Title}' y '{resultado.Item2.Title}' en catálogo '{resultado.Catalogo.Title}'";
+            AuditService.Registrar(usuario, "Confirmación de duplicado", detalle);
+
             _resultados.Remove(resultado);
             DuplicateService.EliminarDeteccion(resultado);
         }
@@ -95,10 +103,23 @@ else
             Console.WriteLine($"Error al confirmar duplicado: {ex.Message}");
         }
     }
-    
+
     private void MarcarComoNoDuplicado(DeteccionResultado resultado)
     {
-        _resultados.Remove(resultado);
-        DuplicateService.EliminarDeteccion(resultado);
+        try
+        {
+            _resultados.Remove(resultado);
+            DuplicateService.EliminarDeteccion(resultado);
+
+          
+            string usuario = Session.GetCurrentUserName();
+            string detalle = $"Descartado como duplicado: '{resultado.Item1.Title}' y '{resultado.Item2.Title}' en catálogo '{resultado.Catalogo.Title}'";
+            AuditService.Registrar(usuario, "Descarte de duplicado", detalle);
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error al descartar duplicado: {ex.Message}");
+        }
     }
+
 }
