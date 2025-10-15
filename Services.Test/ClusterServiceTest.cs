@@ -1,17 +1,29 @@
-namespace Services.Test;
-
 using Domain;
+using Services;
+using Services.DTOs;
+
 [TestClass]
 public class ClusterServiceTest
 {
     private ClusterService _service;
     private Catalog _catalog;
+    private AuditService _auditService;
+    private SessionManager _sessionManager;
 
     [TestInitialize]
     public void Setup()
     {
         _catalog = new Catalog("Electrónica", "MarcaX");
-        _service = new ClusterService();
+
+        // Crear dependencias
+        _auditService = new AuditService();
+        _sessionManager = new SessionManager();
+
+        // Opcional: loguear un usuario ficticio
+        _sessionManager.Login(new UserDTO { Nombre = "Test", Apellido = "User", Email = "test@mail.com", Role = true });
+
+        // Instanciar servicio con las dependencias
+        _service = new ClusterService(_auditService, _sessionManager);
     }
 
     [TestMethod]
