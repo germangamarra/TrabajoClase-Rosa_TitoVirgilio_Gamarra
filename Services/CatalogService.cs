@@ -7,8 +7,9 @@ namespace Services;
 
 public class CatalogService
 {
-    
+    private DeteccionRepository _repoDuplicados = new DeteccionRepository();
     private CatalogRepository _catalogRepository;
+    private ItemRepository _itemRepository;
     private int _internalSequence = 1;
     
     public CatalogService(CatalogRepository catalogRepository)
@@ -243,14 +244,25 @@ public class CatalogService
         }
     }
 
-    public void DeleteItem(ItemDTO itemDto)
+    private void DeleteItem(ItemDTO itemDto)
     {
-        Catalog catalog = _catalogRepository.FindByTitle(itemDto.Catalog.Title);
-        Item i = catalog.Items.Find(it => it.Id == itemDto.id);
-        if (catalog != null)
+        try
         {
-            catalog.Items.Remove(i);
+            
+            var catalog = GetCatalogByTitle(itemDto.Catalog.Title);
+            var item = catalog.Items.FirstOrDefault(i => i.id == itemDto.id);
+
+            if (item != null)
+            {
+              
+                catalog.Items.Remove(item);
+            }
+        }
+        catch (Exception ex)
+        {
+            throw new Exception($"Error al eliminar el ítem: {ex.Message}");
         }
     }
+    
 
 }

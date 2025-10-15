@@ -62,7 +62,7 @@ public class ItemService
         item.Catalog = catalog;
         catalog.AddItem(item);
 
-        // 🔹 Registrar log
+    
         _auditService.Registrar(
             usuario,
             "Asociar Ítem",

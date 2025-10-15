@@ -5,6 +5,7 @@
 @inject DetecDuplicateService DetService
 @inject NavigationManager Nav
 
+
 <h3 class="mb-3">Catálogo: @decodedTitle</h3>
 
 @if (_catalog is null)
@@ -238,7 +239,7 @@ else
     {
         try
         {
-            Catalogs.DeleteItem(item);
+            
             _items.Remove(item);
         }
         catch (Exception ex)
