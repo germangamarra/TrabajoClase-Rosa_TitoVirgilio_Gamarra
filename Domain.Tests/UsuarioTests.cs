@@ -28,230 +28,52 @@ public class UsuarioTests
         Assert.AreEqual(Role, usuario.Role);
     }
 
-    [TestMethod]
-    public void CreateUser_WhenEmptyName_ShouldThrowArgumentException()
-    {
-        string Name = "";
-        string Surname = "Pérez";
-        string email = "juanperez@mail.com";
-        var Date = new DateTime(2000, 12, 31);
-        string Password = "Ort2025!";
-        Role Role = Role.Admin;
 
-        var ex = Assert.ThrowsException<ArgumentException>(() =>
-        {
-            var user = new User(Name, Surname, email, Date, Password, Role);
-        });
-
-        Assert.AreEqual("Name can not be empty", ex.Message);
-    }
 
     [TestMethod]
-    public void CreateUser_WhenEmptySurname_ShouldThrowArgumentException()
-    {
-        string Name = "Juan";
-        string Surname = "";
-        string email = "juanperez@mail.com";
-        var Date = new DateTime();
-        string Password = "Ort2025!";
-        Role Role = Role.Admin;
-
-        var ex = Assert.ThrowsException<ArgumentException>(() =>
-        {
-            var user = new User(Name, Surname, email, Date, Password, Role);
-        });
-
-        Assert.AreEqual("Surname can not be empty", ex.Message);
-    }
-
-    [TestMethod]
-    public void CreateUser_WhenEmptyMail_ShouldThrowArgumentException()
-    {
-        string Name = "Juan";
-        string Surname = "Perez";
-        string email = "";
-        var Date = new DateTime(2000, 12, 31);
-        string Password = "1234";
-        Role Role = Role.Editor;
-
-        var ex = Assert.ThrowsException<ArgumentException>(() =>
-        {
-            var user = new User(Name, Surname, email, Date, Password, Role);
-        });
-
-        Assert.AreEqual("Email must look like: name@mail.com", ex.Message);
-    }
-
-    [TestMethod]
-    public void CreateUser_WhenEmptyDate_ShouldThrowArgumentException()
-    {
-        string Name = "Juan";
-        string Surname = "Perez";
-        string email = "juanperez@mail.com";
-        var Date = DateTime.MinValue;
-        string Password = "Ort2025!";
-        Role Role = Role.Editor;
-
-        var ex = Assert.ThrowsException<ArgumentException>(() =>
-        {
-            var user = new User(Name, Surname, email, Date, Password, Role);
-        });
-
-        Assert.AreEqual("Date can not be empty", ex.Message);
-    }
-
-    [TestMethod]
-    public void CreateUser_DateIsInTheFuture_ShouldThrowArgumentException()
-    {
-        string Name = "Juan";
-        string Surname = "Perez";
-        string email = "juanperez@mail.com";
-        var Date = DateTime.Now.AddMonths(2);
-        string Password = "Ort2025!";
-        Role Role = Role.Editor;
-
-        var ex = Assert.ThrowsException<ArgumentException>(() =>
-        {
-            var user = new User(Name, Surname, email, Date, Password, Role);
-        });
-
-        Assert.AreEqual("Date can not be in the future", ex.Message);
-    }
-
-    [TestMethod]
-    public void CreateUser_WhenEmptyPassWord_ShouldThrowArgumentException()
-    {
-        string name = "Juan";
-        string surname = "Perez";
-        string email = "juanperez@mail.com";
-        var date = new DateTime(2000, 12, 31);
-        string password = "";
-        Role role = Role.Admin;
-
-        var ex = Assert.ThrowsException<ArgumentException>(() =>
-        {
-            var user = new User(name, surname, email, date, password, role);
-        });
-
-        Assert.AreEqual("Password should have one uppercase letter, one lowercase letter, one number, one special character, and be at least 8 characters long", ex.Message);
-    }
-
-    [TestMethod]
-    public void CreateUser_WithInvalidEmail_ShouldThrowArgumentException()
-    {
-        string Name = "Juan";
-        string Surname = "Perez";
-        var Date = new DateTime(2000, 12, 31);
-        string Password = "1234";
-        string Email = "sin-arroba.com";
-        Role Role = Role.Editor;
-
-        var ex = Assert.ThrowsException<ArgumentException>(() =>
-        {
-            var user = new User(Name, Surname, Email, Date, Password, Role);
-        });
-
-        Assert.AreEqual("Email must look like: name@mail.com", ex.Message);
-    }
-
-    [TestMethod]
-    public void CreateUser_WithInvalidEmail_ShouldThrowArgumentException1()
-    {
-        string Name = "Juan";
-        string Surname = "Perez";
-        var Date = new DateTime(2000, 12, 31);
-        string Password = "1234";
-        string Email = "user@";
-        Role Role = Role.Editor;
-
-        var ex = Assert.ThrowsException<ArgumentException>(() =>
-        {
-            var user = new User(Name, Surname, Email, Date, Password, Role);
-        });
-
-        Assert.AreEqual("Email must look like: name@mail.com", ex.Message);
-    }
-
-    [TestMethod]
-    public void CreateUser_WithInvalidEmail_ShouldThrowArgumentException2()
-    {
-        string name = "Juan";
-        string surname = "Perez";
-        var date = new DateTime(2000, 12, 31);
-        string Password = "1234";
-        string Email = "@domain.com";
-        Role Role = Role.Editor;
-
-        var ex = Assert.ThrowsException<ArgumentException>(() =>
-        {
-            var user = new User(name, surname, Email, date, Password, Role);
-        });
-
-        Assert.AreEqual("Email must look like: name@mail.com", ex.Message);
-    }
-
-    [TestMethod]
-    public void CreateUser_WithInvalidEmail_ShouldThrowArgumentException3()
-    {
-        string Name = "Juan";
-        string Surname = "Perez";
-        var Date = new DateTime(2000, 12, 31);
-        string Password = "1234";
-        string Email = "user@.com";
-        Role Role = Role.Admin;
-
-        var ex = Assert.ThrowsException<ArgumentException>(() =>
-        {
-            var user = new User(Name, Surname, Email, Date, Password, Role);
-        });
-
-        Assert.AreEqual("Email must look like: name@mail.com", ex.Message);
-    }
-
-    [TestMethod]
-    public void CreateUser_WithInvalidEmail_ShouldThrowArgumentException4()
-    {
-        string Name = "Juan";
-        string Surname = "Perez";
-        var Date = new DateTime(2000, 12, 31);
-        string Password = "1234";
-        string Email = "user domain@com";
-        Role Role = Role.Editor;
-
-        var ex = Assert.ThrowsException<ArgumentException>(() =>
-        {
-            var user = new User(Name, Surname, Email, Date, Password, Role);
-        });
-
-        Assert.AreEqual("Email must look like: name@mail.com", ex.Message);
-    }
-
-    [TestMethod]
-    public void CreateUser_WhenPasswordInvalid_ShouldThrowArgumentException()
-    {
-        string Name = "Juan";
-        string Surname = "Perez";
-        string Email = "juanperez@mail.com";
-        DateTime Date = new DateTime(2000, 1, 1);
-        string Password = "1234";
-        Role Role = Role.Admin;
-
-        var ex = Assert.ThrowsException<ArgumentException>(() =>
-        {
-            var user = new User(Name, Surname, Email, Date, Password, Role);
-        });
-
-        Assert.AreEqual("Password should have one uppercase letter, one lowercase letter, one number, one special character, and be at least 8 characters long", ex.Message);
-    }
-    
-[TestMethod]
     public void Equals_MismoEmail_True()
     {
         var u1 = new User("A", "B", "test@mail.com", DateTime.Now.AddYears(-20), "Abc123!@", Role.Admin);
         var u2 = new User("C", "D", "test@mail.com", DateTime.Now.AddYears(-30), "Xyz456!@", Role.Editor);
         Assert.IsTrue(u1.Equals(u2));
     }
-    
+
+   [TestMethod]
+public void CreateUser_InvalidInputs_ShouldThrowArgumentException()
+{
+    var casos = new[]
+    {
+        new { Name = "", Surname = "Pérez", Email = "juanperez@mail.com", Date = new DateTime(2000, 12, 31), Password = "Ort2025!", Role = Role.Admin, Mensaje = "Name can not be empty" },
+        new { Name = "Juan", Surname = "", Email = "juanperez@mail.com", Date = new DateTime(), Password = "Ort2025!", Role = Role.Admin, Mensaje = "Surname can not be empty" },
+        new { Name = "Juan", Surname = "Perez", Email = "", Date = new DateTime(2000, 12, 31), Password = "1234", Role = Role.Editor, Mensaje = "Email must look like: name@mail.com" },
+        new { Name = "Juan", Surname = "Perez", Email = "juanperez@mail.com", Date = DateTime.MinValue, Password = "Ort2025!", Role = Role.Editor, Mensaje = "Date can not be empty" },
+        new { Name = "Juan", Surname = "Perez", Email = "juanperez@mail.com", Date = DateTime.Now.AddMonths(2), Password = "Ort2025!", Role = Role.Editor, Mensaje = "Date can not be in the future" },
+        new { Name = "Juan", Surname = "Perez", Email = "juanperez@mail.com", Date = new DateTime(2000, 12, 31), Password = "", Role = Role.Admin, Mensaje = "Password should have one uppercase letter, one lowercase letter, one number, one special character, and be at least 8 characters long" },
+        // Caso válido
+        new { Name = "Juan", Surname = "Perez", Email = "juanperez@mail.com", Date = new DateTime(2000, 12, 31), Password = "Ort2025!", Role = Role.Editor, Mensaje = (string)null }
+    };
+
+    foreach (var caso in casos)
+    {
+        if (caso.Mensaje == null)
+        {
+            // Caso válido: no debe lanzar excepción
+            var user = new User(caso.Name, caso.Surname, caso.Email, caso.Date, caso.Password, caso.Role);
+            Assert.IsNotNull(user);
+        }
+        else
+        {
+            // Caso inválido: debe lanzar excepción
+            var ex = Assert.ThrowsException<ArgumentException>(() =>
+            {
+                var user = new User(caso.Name, caso.Surname, caso.Email, caso.Date, caso.Password, caso.Role);
+            });
+            Assert.AreEqual(caso.Mensaje, ex.Message);
+        }
+    }
+}
+
+
     [TestMethod]
     public void Equals_DistintoEmail_False()
     {
@@ -290,4 +112,33 @@ public class UsuarioTests
         Assert.AreNotEqual(u1.GetHashCode(), u2.GetHashCode());
     }
     
+    
+    [TestMethod]
+    public void IsValidPassword_TestCases()
+    {
+        Assert.IsFalse(User.IsValidPassword(null)); // nulo
+        Assert.IsFalse(User.IsValidPassword("")); // vacío
+        Assert.IsFalse(User.IsValidPassword("      ")); // espacios
+        Assert.IsFalse(User.IsValidPassword("abc123!@")); // sin mayúscula
+        Assert.IsFalse(User.IsValidPassword("ABC123!@")); // sin minúscula
+        Assert.IsFalse(User.IsValidPassword("Abcdef!@")); // sin número
+        Assert.IsFalse(User.IsValidPassword("Abc12345")); // sin especial
+        Assert.IsFalse(User.IsValidPassword("Ab1!")); // menos de 8 caracteres
+        Assert.IsTrue(User.IsValidPassword("Abc123!@")); // válido
+    }
+
+    [TestMethod]
+    public void IsValidEmail_TestCases()
+    {
+        Assert.IsFalse(User.IsValidEmail(null)); // nulo
+        Assert.IsFalse(User.IsValidEmail("")); // vacío
+        Assert.IsFalse(User.IsValidEmail("   ")); // espacios
+        Assert.IsFalse(User.IsValidEmail("noemail")); // sin @
+        Assert.IsFalse(User.IsValidEmail("test@")); // sin dominio
+        Assert.IsFalse(User.IsValidEmail("@mail.com")); // sin nombre
+        Assert.IsFalse(User.IsValidEmail("test@mail")); // sin extensión
+        Assert.IsFalse(User.IsValidEmail("test@mail..com")); // doble punto
+        Assert.IsTrue(User.IsValidEmail("test@mail.com")); // válido
+        Assert.IsTrue(User.IsValidEmail("test.user@mail.com")); // válido con punto en nombre
+    }
 }

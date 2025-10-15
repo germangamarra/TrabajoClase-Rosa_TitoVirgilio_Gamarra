@@ -52,7 +52,7 @@ public class User
         }
     }
 
-    private static bool IsValidEmail(string mail)
+    public static bool IsValidEmail(string mail)
     {
         if (string.IsNullOrWhiteSpace(mail))
             return false;
@@ -132,5 +132,6 @@ public class User
         {
             return Email.GetHashCode();
         }
+        
         
 }
