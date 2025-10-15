@@ -7,7 +7,7 @@ using Services.DTOs;
 
 namespace Services.Test
 {
-    [TestClass] 
+    [TestClass]
     public class DetecDuplicateServiceTest
     {
         private CatalogRepository _catalogRepo;
@@ -159,12 +159,11 @@ namespace Services.Test
 
             // Act
             _service.EliminarDeteccion(resultadoDTO);
-            var filtrados = resultados.Where(r => !_deteccionRepo.ObtenerTodas().Any(d =>
-                d.Item1.Id == resultadoDTO.Item1.id && d.Item2.Id == resultadoDTO.Item2.id));
+            var resultadosFiltrados = _service.DetectarDuplicadosEnSistema();
 
             // Assert
-            Assert.IsTrue(
-                filtrados.Any(r => r.Item1.id == resultadoDTO.Item1.id || r.Item2.id == resultadoDTO.Item2.id));
+            Assert.IsFalse(resultadosFiltrados.Any(r =>
+                r.Item1.id == resultadoDTO.Item1.id || r.Item2.id == resultadoDTO.Item2.id));
         }
     }
 }
