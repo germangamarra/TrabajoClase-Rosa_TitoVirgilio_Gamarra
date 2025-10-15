@@ -77,4 +77,28 @@ public class CatalogService{
         _internalSequence = next + 1; // incrementa para el próximo ítem
         return next;
     }
+    
+    public void UpdateItem(Item item)
+    {
+        var existing = _catalogRepository.GetCatalog().SelectMany(c => c.Items)
+                .FirstOrDefault(i => i.Id == item.Id);
+        if (existing != null)
+        {
+            existing.Title = item.Title;
+            existing.Model = item.Model;
+            existing.Brand = item.Brand;
+            existing.Category = item.Category;
+            existing.Description = item.Description;
+        }
+    }
+
+    public void DeleteItem(Item item)
+    {
+        var catalog = _catalogRepository.GetCatalog().FirstOrDefault(c => c.Items.Contains(item));
+        if (catalog != null)
+        {
+            catalog.Items.Remove(item);
+        }
+    }
+
 }
