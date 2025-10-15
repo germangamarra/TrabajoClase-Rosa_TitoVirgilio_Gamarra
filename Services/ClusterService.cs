@@ -7,9 +7,12 @@ namespace Services;
 
 public class ClusterService
 {
-
+    
+    
+    private readonly AuditService _auditService;
+    private readonly SessionManager _sessionManager;
     private readonly CatalogRepository _catalogRepo;
-    private readonly ItemRepository _itemRepo;
+   
     public ClusterService(CatalogRepository catalogRepo)
     {
         _catalogRepo = catalogRepo ?? throw new ArgumentNullException(nameof(catalogRepo));
@@ -131,5 +134,48 @@ public class ClusterService
         };
     }
 
+    public void RemoveItemFromCluster(ItemDTO i)
+    {
+        
+        Catalog catalog = _catalogRepo.GetCatalog().FirstOrDefault(c => c.Items.Any(it => it.Id == i.id));
+        Item itemToRemove = catalog.GetItemById(i.id);
+        if (itemToRemove == null)
+            throw new ArgumentNullException(nameof(itemToRemove));
+
+        if (catalog == null)
+        {
+            _auditService.Registrar(
+                _sessionManager.GetCurrentUserName(),
+                "RemoveItemFromCluster - sin catálogo",
+                $"Intento de remover ítem {itemToRemove.Id} que no pertenece a ningún catálogo"
+            );
+            return;
+        }
+
+        var cluster = catalog.Clusters.FirstOrDefault(c => c.ClusterItems.Contains(itemToRemove));
+        if (cluster == null) return;
+
+        cluster.RemoveItemFromCluster(itemToRemove);
+
+        string currentUser = _sessionManager.GetCurrentUserName();
+
+        if (cluster.ClusterItems.Count <= 1)
+        {
+            catalog.Clusters.Remove(cluster);
+            _auditService.Registrar(
+                currentUser,
+                "Cluster eliminado",
+                $"Cluster eliminado automáticamente del catálogo '{catalog.Title}' al quedar con {cluster.ClusterItems.Count} ítem(s). Canonical: '{cluster.CanonicalItem?.Title ?? "N/A"}'"
+            );
+        }
+        else
+        {
+            _auditService.Registrar(
+                currentUser,
+                "Ítem eliminado de cluster",
+                $"Ítem '{itemToRemove.Title}' (Id:{itemToRemove.Id}) eliminado del cluster en catálogo '{catalog.Title}'. Quedan {cluster.ClusterItems.Count} ítems."
+            );
+        }
+    }
 
 }
