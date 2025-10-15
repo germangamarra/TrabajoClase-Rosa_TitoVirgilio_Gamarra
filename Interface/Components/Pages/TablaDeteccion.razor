@@ -97,7 +97,6 @@ else
             AuditService.Registrar(usuario, "Confirmación de duplicado", detalle);
 
             _resultados.Remove(resultado);
-            DuplicateService.EliminarDeteccion(resultado);
             _resultados.Clear();
             _resultados = DuplicateService.DetectarDuplicadosEnSistema();
             

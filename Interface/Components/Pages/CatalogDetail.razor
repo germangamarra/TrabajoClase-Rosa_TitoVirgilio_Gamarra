@@ -235,12 +235,14 @@ else
         }
     }
 
-    private void DeleteItem(ItemDTO item)
+    public void DeleteItem(ItemDTO item)
     {
         try
         {
-            
             _items.Remove(item);
+            Catalogs.DeleteItem(item);
+            StateHasChanged();
+            
         }
         catch (Exception ex)
         {

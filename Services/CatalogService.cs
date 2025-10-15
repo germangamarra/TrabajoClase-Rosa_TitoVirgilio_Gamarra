@@ -114,13 +114,12 @@ public class CatalogService
 
     public List<ClusterDTO> GetCatalogClustersByTitle(string selectedTitle)
 {
-    // Buscar el catálogo por título
+   
     Catalog catalog = _catalogRepository.FindByTitle(selectedTitle);
 
     if (catalog == null)
-        return new List<ClusterDTO>(); // Si no existe, devolver lista vacía
-
-    // Crear lista para los DTOs
+        return new List<ClusterDTO>(); 
+    
     List<ClusterDTO> clusterDtos = new List<ClusterDTO>();
 
     foreach (var cluster in catalog.Clusters)
@@ -244,17 +243,17 @@ public class CatalogService
         }
     }
 
-    private void DeleteItem(ItemDTO itemDto)
+    public void DeleteItem(ItemDTO itemDto)
     {
         try
         {
             
-            var catalog = GetCatalogByTitle(itemDto.Catalog.Title);
-            var item = catalog.Items.FirstOrDefault(i => i.id == itemDto.id);
+            var catalog = GetCatalogByTitleEntity(itemDto.Catalog.Title);
+            var item = catalog.Items.FirstOrDefault(i => i.Id == itemDto.id);
 
             if (item != null)
             {
-              
+
                 catalog.Items.Remove(item);
             }
         }

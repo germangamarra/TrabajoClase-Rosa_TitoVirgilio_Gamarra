@@ -21,10 +21,7 @@ public class ItemService
         _session = session;
         _catalogRepository = catalogRepository;
     }
-    public void CreateItem(string title, string brand, string model, string description, string category, Catalog catalog)
-    {
-       
-    }
+ 
     
     public List<ItemDTO> GetAllItems(CatalogDTO catalog)
     {
