@@ -1,56 +1,54 @@
 using Domain;
-
+using Repository;
+using Repository;
+using Services.DTOs;
 namespace Services;
 
 public class ItemService
 {
     
-    
-    
-    
+    private readonly CatalogRepository _catalogRepository;
     private readonly DetecDuplicateService _duplicateService;
     private readonly AuditService _auditService;
     private readonly SessionManager _session;
     
     
     
-    public ItemService(DetecDuplicateService duplicateService, AuditService auditService, SessionManager session)
+    public ItemService(DetecDuplicateService duplicateService, AuditService auditService, SessionManager session, CatalogRepository catalogRepository)
     {
         _duplicateService = duplicateService;
         _auditService = auditService;
         _session = session;
+        _catalogRepository = catalogRepository;
     }
     public void CreateItem(string title, string brand, string model, string description, string category, Catalog catalog)
     {
-        var usuario = _session.GetCurrentUserName();
+       
+    }
+    
+    public List<ItemDTO> GetAllItems(CatalogDTO catalog)
+    {
+        return catalog.Items;
+    }
 
-        var item = new Item
+    public ItemDTO GetItemById(CatalogDTO c, int id)
+    {
+        if (c == null) throw new ArgumentException("El catálogo no puede ser nulo.");
+        Catalog catalog = _catalogRepository.FindByTitle(c.Title);
+        Item i = catalog.Items.Find(item => item.Id == id);
+        ItemDTO itemDto = new ItemDTO
         {
-            Title = title,
-            Brand = brand,
-            Model = model,
-            Description = description,
-            Category = category,
-            Catalog = catalog,
-            NonCanon = false,
-            InCluster = false
+            Title = i.Title,
+            Brand = i.Brand,
+            Model = i.Model,
+            Description = i.Description,
+            Category = i.Category,
+            Catalog = c,
+            NonCanon = i.NonCanon,
+            InCluster = i.InCluster,
+            id = i.Id
         };
-
-        catalog.AddItem(item);
-
-        _auditService.Registrar(usuario, "Alta de Ítem", $"Se creó el ítem '{item.Title}' en catálogo '{catalog.Title}'");
-    }
-
-
-    public List<Item> GetAllItems(Catalog catalog)
-    {
-        return catalog.GetItems();
-    }
-
-    public Item GetItemById(Catalog catalog, int id)
-    {
-        if (catalog == null)        throw new ArgumentException("El catálogo no puede ser nulo.");
-        return catalog.GetItemById(id);
+        return itemDto;
     }
     
     public void AddItemOnCatalog(Catalog catalog, Item item, string usuario)
@@ -58,8 +56,8 @@ public class ItemService
         if (catalog == null)
             throw new ArgumentException("El catálogo no puede ser nulo.");
 
-        if (item == null)
-            throw new ArgumentException("El ítem no puede ser nulo.");
+            if (item == null)
+                throw new ArgumentException("El ítem no puede ser nulo.");
 
         item.Catalog = catalog;
         catalog.AddItem(item);

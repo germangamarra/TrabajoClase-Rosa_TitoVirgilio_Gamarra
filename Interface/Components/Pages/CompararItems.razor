@@ -1,16 +1,19 @@
 @page "/CompararItems/{catalogTitle}/{item1Id:int}/{item2Id:int}"
-@using Domain
 @using Services
+@using Services.DTOs
 @inject CatalogService Catalogs
 @inject ItemService ItemService
+@inject NavigationManager Nav
+
+
 
 @code {
     [Parameter] public string catalogTitle { get; set; }
     [Parameter] public int item1Id { get; set; }
     [Parameter] public int item2Id { get; set; }
 
-    private Domain.Item item1;
-    private Domain.Item item2;
+    private ItemDTO item1;
+    private ItemDTO item2;
 
     protected override void OnInitialized()
     {
@@ -23,6 +26,8 @@
     }
 
     private bool SonIguales(string valor1, string valor2) => valor1 == valor2;
+    
+    void Close() => Nav.NavigateTo("/Deteccion");
 }
 
 
@@ -74,6 +79,9 @@
         </tr>
         </tbody>
     </table>
+    <div class="text-end mt-3">
+        <button class="btn btn-outline-secondary" @onclick="Close">Cerrar</button>
+    </div>
 }
 else
 {

@@ -1,6 +1,7 @@
 
 using Domain;
 using Repository;
+using Services.DTOs;
 
 namespace Services;
 
@@ -8,20 +9,20 @@ public class DetecDuplicateService
 {
     private readonly DeteccionDuplicado _detector = new DeteccionDuplicado();
     private readonly DeteccionRepository _repo;
-    
     private readonly HashSet<int> _descartados = new();
+    private readonly CatalogRepository _catalogRepo;
 
-
-    public DetecDuplicateService(DeteccionRepository repo)
+    public DetecDuplicateService(DeteccionRepository repo, CatalogRepository catalogRepo)
     {
         _repo = repo;
+        _catalogRepo = catalogRepo;
     }
 
-    public List<DeteccionResultado> DetectarDuplicadosEnSistema(List<Catalog> catalogos)
+    public List<DeteccionResultadoDTO> DetectarDuplicadosEnSistema()
     {
-        _repo.Limpiar();
-        var resultados = new List<DeteccionResultado>();
-
+        List<Catalog> catalogos = _catalogRepo.GetCatalog();
+        var resultadosRet = new List<DeteccionResultadoDTO>();
+        
         foreach (var catalogo in catalogos)
         {
             var items = catalogo.Items;
@@ -29,10 +30,11 @@ public class DetecDuplicateService
             {
                 for (int j = i + 1; j < items.Count; j++)
                 {
-                   if(!items[i].NonCanon && !items[j].NonCanon) {
+                   if(!items[i].NonCanon && !items[j].NonCanon)
+                   {
                        
                     var (itemA, itemB, clasificacion,titulo, desc, marca, modelo, score) = _detector.DeteccionDuplicados(items[i], items[j]);
-
+                  
                     var resultado = new DeteccionResultado
                     {
                         Catalogo = catalogo,
@@ -44,29 +46,64 @@ public class DetecDuplicateService
                         Modelo_Eq = modelo,
                         Score = score
                     };
+                    
+                    var resultadoDTO = new DeteccionResultadoDTO
+                    {
+                        Catalogo = new CatalogDTO
+                        {
+                            Title = catalogo.Title,
+                            Description = catalogo.Description
+                        },
+                        Item1 = new ItemDTO
+                        {
+                            id = itemA.Id,
+                            Title = itemA.Title,
+                            Brand = itemA.Brand,
+                            Model = itemA.Model,
+                            Description = itemA.Description,
+                            Category = itemA.Category,
+                            NonCanon = itemA.NonCanon,
+                            InCluster = itemA.InCluster
+                        },
+                        Item2 = new ItemDTO
+                        {
+                            id = itemB.Id,
+                            Title = itemB.Title,
+                            Brand = itemB.Brand,
+                            Model = itemB.Model,
+                            Description = itemB.Description,
+                            Category = itemB.Category,
+                            NonCanon = itemB.NonCanon,
+                            InCluster = itemB.InCluster
+                        },
+                        J_Titulo = titulo,
+                        J_Desc = desc,
+                        Marca_Eq = marca,
+                        Modelo_Eq = modelo,
+                        Score = score
+                    };
 
                     if (score >= 0.6)
                     {
-                        _repo.GuardarDeteccion(resultado);
-                        resultados.Add(resultado);
+                        _repo.GuardarDeteccion(resultado); 
+                        resultadosRet.Add(resultadoDTO);
                     }
                    }
                 }
             }
         }
 
-        return resultados
-            .Where(r => !_descartados.Contains(r.Item1.Id) && !_descartados.Contains(r.Item2.Id))
+        return resultadosRet.Where(r => !_descartados.Contains(r.Item1.id) && !_descartados.Contains(r.Item2.id))
             .Distinct()
-            .ToList();    
+            .ToList();
     }
 
    
-    public void EliminarDeteccion(DeteccionResultado resultado)
+    public void EliminarDeteccion(DeteccionResultadoDTO resultado)
     {
-        // Guarda los IDs de los ítems descartados
-        _descartados.Add(resultado.Item1.Id);
-        _descartados.Add(resultado.Item2.Id);
+       
+        _descartados.Add(resultado.Item1.id);
+        _descartados.Add(resultado.Item2.id);
     }
 
    
@@ -76,41 +113,49 @@ public class DetecDuplicateService
         return _repo.SearchIdInDetections(id);
     }
     
-    public void AgregarItemADuplicadoCluster(Item itemA, Item itemB, Catalog catalogo)
+    public void AgregarItemADuplicadoCluster(ItemDTO itemA, ItemDTO itemB, CatalogDTO catalogo)
     {
-        var clusterA = catalogo.Clusters.FirstOrDefault(c => c.ClusterItems.Contains(itemA));
+        Catalog c = _catalogRepo.FindByTitle(catalogo.Title);
+        Item itemAEntity = c.Items.FirstOrDefault(i => i.Id == itemA.id);
+        Item itemBEntity = c.Items.FirstOrDefault(i => i.Id == itemB.id);
+        
+        if (itemAEntity == null || itemBEntity == null)
+        {
+            throw new ArgumentException("Uno o ambos ítems no existen en el catálogo.");
+        }
+        var clusterA = c.Clusters.FirstOrDefault(c => c.ClusterItems.Contains(itemAEntity));
         
         if (clusterA != null)
         {
-            clusterA.AddItemToCluster(itemB, clusterA);
-            itemA.InCluster = true;
-            itemB.InCluster = true;
-            if (clusterA.CanonicalItem == itemA)
+            clusterA.AddItemToCluster(itemBEntity, clusterA);
+            itemAEntity.InCluster = true;
+            itemBEntity.InCluster = true;
+            if (clusterA.CanonicalItem == itemAEntity)
             {
-                itemB.NonCanon = true;
+                itemBEntity.NonCanon = true;
             }
             else
             {
-                itemA.NonCanon = true;
+                itemAEntity.NonCanon = true;
             }
         }
         else
         {
-            var nuevoCluster = new Cluster(catalogo);
-            itemA.InCluster = true;
-            itemB.InCluster = true;
-            nuevoCluster.AddItemToCluster(itemA, nuevoCluster);
-            nuevoCluster.AddItemToCluster(itemB, nuevoCluster);
-            if (nuevoCluster.CanonicalItem == itemA)
+            var nuevoCluster = new Cluster(c);
+            itemAEntity.InCluster = true;
+            itemBEntity.InCluster = true;
+            nuevoCluster.AddItemToCluster(itemAEntity, nuevoCluster);
+            nuevoCluster.AddItemToCluster(itemBEntity, nuevoCluster);
+            if (nuevoCluster.CanonicalItem == itemAEntity)
             {
-                itemB.NonCanon = true;
+                itemBEntity.NonCanon = true;
             }
             else
             {
-                itemA.NonCanon = true;
+                itemAEntity.NonCanon = true;
             }
 
-            catalogo.Clusters.Add(nuevoCluster);
+            c.Clusters.Add(nuevoCluster);
         }
     }
     

@@ -30,7 +30,24 @@ public class CatalogRepository
         _catalogs.Remove(catalog);
     }
 
- 
+    public Cluster FindClusterByCanonicalItemId(int id)
+    {
+        foreach (var catalog in _catalogs)
+        {
+            foreach (var cluster in catalog.Clusters)
+            {
+                if (cluster.CanonicalItem != null && cluster.CanonicalItem.Id == id)
+                    return cluster;
+
+               
+                if (cluster.ClusterItems.Any(i => i.Id == id))
+                    return cluster;
+            }
+        }
+        return null;
+    }
+
+
 }
 
 

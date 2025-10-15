@@ -1,5 +1,5 @@
 @page "/Catalog"
-@using Interface.Components.Layout
+@using Services.DTOs
 @using Services
 @inject CatalogService Catalogs
 @inject NavigationManager Nav
@@ -101,12 +101,12 @@
 @code {
     public string _title = string.Empty;
     private string _description = string.Empty;
-    private List<Domain.Catalog> _catalogs = new();
+    private List<CatalogDTO> _catalogs = new();
 
     private string _error = string.Empty;
 
     
-    private Domain.Catalog? _editingCatalog;
+    private CatalogDTO? _editingCatalog;
     private string _editingTitle = string.Empty;
     private string _editingDescription = string.Empty;
 
@@ -136,7 +136,7 @@
         RefreshList();
     }
 
-    private void StartEdit(Domain.Catalog catalog)
+    private void StartEdit(CatalogDTO catalog)
     {
         _editingCatalog = catalog;
         _editingTitle = catalog.Title;
@@ -150,9 +150,9 @@
         _error = string.Empty;
     }
 
-    private void SaveEdit(Domain.Catalog catalog)
+    private void SaveEdit(CatalogDTO catalog)
     {
-        // Validación de duplicado solo si se cambió el título
+        
         if (_editingTitle != catalog.Title && Catalogs.Exists(_editingTitle))
         {
             _error = "Ya existe un catálogo con ese título.";
