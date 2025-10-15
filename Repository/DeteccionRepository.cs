@@ -8,7 +8,12 @@ public class DeteccionRepository
 
     public void GuardarDeteccion(DeteccionResultado resultado)
     {
-        _detecciones.Add(resultado);
+        bool yaExiste = _detecciones.Any(d =>
+            (d.Item1.Id == resultado.Item1.Id && d.Item2.Id == resultado.Item2.Id) ||
+            (d.Item1.Id == resultado.Item2.Id && d.Item2.Id == resultado.Item1.Id));
+
+        if (!yaExiste)
+            _detecciones.Add(resultado);
     }
 
     public List<DeteccionResultado> ObtenerTodas()

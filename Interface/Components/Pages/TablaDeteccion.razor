@@ -1,6 +1,6 @@
 @page "/Deteccion"
-@using Domain
 @using Services
+@using Services.DTOs
 @inject CatalogService Catalogs
 @inject ClusterService ClusterService
 @inject DetecDuplicateService DuplicateService
@@ -45,7 +45,7 @@ else
                         <td class="fw-bold">@r.Score.ToString("0.00")</td>
                         <td>
                             <span class="badge @(r.Score >= 0.6 ? "bg-warning text-dark" : "bg-secondary")">
-                                @r.Clasificacion
+                                @r.Clasification
                             </span>
                         </td>
                         <td>
@@ -54,7 +54,7 @@ else
                             <button class="btn btn-danger btn-sm me-1" @onclick="() => MarcarComoNoDuplicado(r)">No es duplicado</button>
 
                             <button class="btn btn-outline-primary btn-sm"
-                                    @onclick="() => NavegarAComparar(r.Catalogo.Title, r.Item1.Id, r.Item2.Id)">
+                                    @onclick="() => NavegarAComparar(r.Catalogo.Title, r.Item1.id, r.Item2.id)">
                                 Comparar
                             </button>
 
@@ -67,7 +67,7 @@ else
 }
 
 @code {
-    private List<DeteccionResultado> _resultados = new();
+    private List<DeteccionResultadoDTO> _resultados = new();
     
     [Inject] NavigationManager Navigation { get; set; }
 
@@ -79,16 +79,15 @@ else
     protected override void OnInitialized()
     {
         var catalogos = Catalogs.GetAllCatalogs();
-        _resultados = DuplicateService.DetectarDuplicadosEnSistema(catalogos);
+        _resultados = DuplicateService.DetectarDuplicadosEnSistema();
     }
     
-    private void ConfirmarDuplicado(DeteccionResultado resultado)
+    private void ConfirmarDuplicado(DeteccionResultadoDTO resultado)
     {
         try
         {
             DuplicateService.AgregarItemADuplicadoCluster(resultado.Item1, resultado.Item2, resultado.Catalogo);
             _resultados.Remove(resultado);
-            DuplicateService.EliminarDeteccion(resultado);
         }
         catch (Exception ex)
         {
@@ -96,7 +95,7 @@ else
         }
     }
     
-    private void MarcarComoNoDuplicado(DeteccionResultado resultado)
+    private void MarcarComoNoDuplicado(DeteccionResultadoDTO resultado)
     {
         _resultados.Remove(resultado);
         DuplicateService.EliminarDeteccion(resultado);
