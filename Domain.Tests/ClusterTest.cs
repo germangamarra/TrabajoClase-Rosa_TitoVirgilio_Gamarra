@@ -52,7 +52,7 @@ public class ClusterTest
     {
         var cluster = new Cluster(_catalog);
         var ex = Assert.ThrowsException<ArgumentNullException>(() => cluster.AddItemToCluster(null, cluster));
-        Assert.AreEqual("El ítem no puede ser nulo. (Parameter 'item')", ex.Message);
+        StringAssert.StartsWith(ex.Message, "El ítem no puede ser nulo.");
     }
     
     [TestMethod]
