@@ -220,20 +220,24 @@ else
             item.Category = _editingCategory;
             item.Description = _editingDescription;
 
-            // Guardar los cambios en el servicio
+            var oldEditingItem = _editingItem;
+            _editingItem = null;
+
             Catalogs.UpdateItem(item);
 
-            // Refrescar categorías por si cambió
+            // Refrescar lista e interfaz
+            _items = Catalogs.GetAllItemsFromCatalog(_catalog);
             categories = _items.Select(i => i.Category).Distinct().ToList();
 
-            _editingItem = null;
             _error = string.Empty;
+            StateHasChanged();
         }
         catch (Exception ex)
         {
             _error = $"Error al guardar el ítem: {ex.Message}";
         }
     }
+
 
     public void DeleteItem(ItemDTO item)
     {
