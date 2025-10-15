@@ -175,15 +175,18 @@ public class CatalogService
         Catalog c = _catalogRepository.FindByTitle(catalogo.Title);
         List<Item> items = c.Items;
         List<ItemDTO> itemsDTO = new List<ItemDTO>();
-        foreach (var item in items)
+        foreach (var i in items)
         {
             ItemDTO itemDTO = new ItemDTO
             {
-                Title = item.Title,
-                Brand = item.Brand,
-                Model = item.Model,
-                Description = item.Description,
-                Category = item.Category
+                id = i.Id,
+                Title = i.Title,
+                Brand = i.Brand,
+                Model = i.Model,
+                Description = i.Description,
+                Category = i.Category,
+                NonCanon = i.NonCanon,
+                InCluster = i.InCluster,
             };
             itemsDTO.Add(itemDTO);
             

@@ -132,8 +132,8 @@ public class DetecDuplicateService
         if (clusterA != null)
         {
             clusterA.AddItemToCluster(itemBEntity, clusterA);
-            itemA.InCluster = true;
-            itemB.InCluster = true;
+            itemAEntity.InCluster = true;
+            itemBEntity.InCluster = true;
             if (clusterA.CanonicalItem == itemAEntity)
             {
                 itemBEntity.NonCanon = true;
@@ -146,8 +146,8 @@ public class DetecDuplicateService
         else
         {
             var nuevoCluster = new Cluster(c);
-            itemA.InCluster = true;
-            itemB.InCluster = true;
+            itemAEntity.InCluster = true;
+            itemBEntity.InCluster = true;
             nuevoCluster.AddItemToCluster(itemAEntity, nuevoCluster);
             nuevoCluster.AddItemToCluster(itemBEntity, nuevoCluster);
             if (nuevoCluster.CanonicalItem == itemAEntity)
