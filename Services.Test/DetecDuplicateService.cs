@@ -165,5 +165,56 @@ namespace Services.Test
             Assert.IsFalse(resultadosFiltrados.Any(r =>
                 r.Item1.id == resultadoDTO.Item1.id || r.Item2.id == resultadoDTO.Item2.id));
         }
+
+
+        [TestMethod]
+        public void EliminarDeteccion_DeteccionInexistente_NoAfectaEstado()
+        {
+            // Arrange
+            var itemA = new Item
+            {
+                Id = 100, Title = "Mouse", Brand = "Logitech", Model = "M185", Description = "Mouse óptico",
+                Category = "Periféricos", Catalog = _catalogEntity
+            };
+            var itemB = new Item
+            {
+                Id = 101, Title = "Teclado", Brand = "Logitech", Model = "K120", Description = "Teclado USB",
+                Category = "Periféricos", Catalog = _catalogEntity
+            };
+            _catalogEntity.AddItem(itemA);
+            _catalogEntity.AddItem(itemB);
+
+            var resultados = _service.DetectarDuplicadosEnSistema();
+
+            // Act
+            var deteccionInexistenteDTO = new DeteccionResultadoDTO
+            {
+                Item1 = new ItemDTO { id = 999 },
+                Item2 = new ItemDTO { id = 998 }
+            };
+            _service.EliminarDeteccion(deteccionInexistenteDTO);
+
+            // Assert
+            var resultadosDespues = _service.DetectarDuplicadosEnSistema();
+            Assert.AreEqual(resultados.Count, resultadosDespues.Count);
+        }
+
+[TestMethod]
+        public void DetectarDuplicadosEnSistema_ItemsNoDuplicados_NoDetectaDuplicados()
+        {
+            // Arrange
+            var itemA = new Item { Id = 200, Title = "Impresora", Brand = "HP", Model = "DeskJet", Description = "Impresora color", Category = "Impresoras", Catalog = _catalogEntity };
+            var itemB = new Item { Id = 201, Title = "Router", Brand = "TP-Link", Model = "WR841", Description = "Router WiFi", Category = "Redes", Catalog = _catalogEntity };
+            _catalogEntity.AddItem(itemA);
+            _catalogEntity.AddItem(itemB);
+        
+            // Act
+            var resultados = _service.DetectarDuplicadosEnSistema();
+        
+            // Assert
+            Assert.AreEqual(0, resultados.Count);
+        }
+        
+        
     }
 }
