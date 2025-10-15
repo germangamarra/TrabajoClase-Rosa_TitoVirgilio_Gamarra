@@ -3,6 +3,8 @@
 @using Domain
 @inject CatalogService CatalogService
 @inject ClusterService ClusterService
+@inject AuditService AuditService
+@inject SessionManager Session
 @inject NavigationManager Nav
 
 
@@ -137,6 +139,17 @@ else
 
             ClusterService.MergeClusters(clusterA, clusterB);
 
+            
+            string usuarioActual = Session.GetCurrentUserName();
+            string detalle = 
+                $"Fusión de clústeres en catálogo '{_selectedCatalog.Title}'. " +
+                $"Canónico: '{clusterA.CanonicalItem?.Title}'. " +
+                $"Clúster fusionado: '{clusterB.CanonicalItem?.Title}'. " +
+                $"Regla aplicada: 'Fusión manual desde interfaz'. " +
+                $"Campos afectados: Items del clúster B se movieron al clúster A.";
+
+            AuditService.Registrar(usuarioActual, "Fusión de clústeres", detalle);
+
             clusters = ClusterService.GetClusters(_selectedCatalog);
             selectedClusters.Clear();
 
@@ -147,4 +160,5 @@ else
             message = $"Error: {ex.Message}";
         }
     }
+
 }

@@ -2,7 +2,8 @@
 @using Services
 @using Domain
 @using Services.DTOs
-@inject UserService Users     
+@inject UserService Users 
+@inject AuditService AuditService
 @inject NavigationManager Nav
 @inject SessionManager Session
 
@@ -251,18 +252,16 @@
     {
         try
         {
-            if (_role)
-            {
-                _selectedRole = Role.Admin;
-            }
-            else
-            {
-                _selectedRole = Role.Editor;
-            }
+            _selectedRole = _role ? Role.Admin : Role.Editor;
 
             var newUser = new User(_name, _surname, _email.ToLower(), _date, _password, _selectedRole);
             Users.AddUser(newUser);
             _userList = Users.GetAllUsers();
+
+            string usuarioActual = Session.GetCurrentUserName();
+            string detalle = $"Alta de usuario '{newUser.Nombre} {newUser.Apellido}' con email '{newUser.Email}' y rol '{newUser.Role}'";
+            AuditService.Registrar(usuarioActual, "Alta de usuario", detalle);
+
             CloseAddModal();
             StateHasChanged();
         }
@@ -271,6 +270,7 @@
             errorMsg = ex.Message;
         }
     }
+
     
     public void OnUpdate(string email)
     {
@@ -311,21 +311,26 @@
                 errorEditMsg = "No hay usuario seleccionado para actualizar.";
                 return;
             }
-            
-            var newPassword = string.IsNullOrWhiteSpace(e_password) ?  "ContraseñaNoCambio123!__" : e_password;
-            
+
+            var newPassword = string.IsNullOrWhiteSpace(e_password) ? "ContraseñaNoCambio123!__" : e_password;
+
             var updated = new User(
                 e_name,
                 e_surname,
-                e_email.ToLower(),       
+                e_email.ToLower(),
                 e_date,
                 newPassword,
-                e_role? Role.Admin : Role.Editor
+                e_role ? Role.Admin : Role.Editor
             );
 
-            
             Users.UpdateUser(updated, _editingUser.Email);
             _userList = Users.GetAllUsers();
+
+         
+            string usuarioActual = Session.GetCurrentUserName();
+            string detalle = $"Edición de usuario '{updated.Nombre} {updated.Apellido}' (email original '{_editingUser.Email}') nuevo email '{updated.Email}' y rol '{updated.Role}'";
+            AuditService.Registrar(usuarioActual, "Edición de usuario", detalle);
+
             CloseEditModal();
             StateHasChanged();
         }
@@ -334,4 +339,5 @@
             errorEditMsg = ex.Message;
         }
     }
+
 }
