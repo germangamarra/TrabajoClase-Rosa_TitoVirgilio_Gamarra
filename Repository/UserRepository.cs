@@ -50,12 +50,18 @@ public void DeleteUser(string email)
 
     public void UpdateUser(User user, string oldEmail)
     {
-        bool sameEmail = oldEmail == user.Email;
         var existingUser = Find(oldEmail);
-        if(existingUser.Role==Role.Admin && user.Role==Role.Editor && CountAdmins()<=1)
+        if (existingUser == null)
+            throw new ArgumentException("User not found.");
+
+        bool sameEmail = oldEmail == user.Email;
+
+        // Validar si es el último admin y se está cambiando a editor
+        if (existingUser.Role == Role.Admin && user.Role == Role.Editor && CountAdmins() == 1)
         {
             throw new ArgumentException("There should be at least one admin.");
         }
+
         if (!sameEmail)
         {
             bool emailExists = _users.Any(u => u.Email == user.Email);
@@ -64,7 +70,7 @@ public void DeleteUser(string email)
                 throw new ArgumentException("Email already exists");
             }
         }
-        
+
         int indexOfUser = _users.FindIndex(u => u.Email == oldEmail);
         bool PasswordWasNotChanged = "ContraseñaNoCambio123!__" == user.Contrasenia;
         if (PasswordWasNotChanged)
@@ -74,6 +80,7 @@ public void DeleteUser(string email)
 
         _users[indexOfUser] = user;
     }
+
     
     public int CountAdmins()
     {
