@@ -160,8 +160,7 @@
         }
 
         _error = string.Empty;
-
-        // Reemplaza el catálogo viejo con el editado
+        
         Catalogs.DeleteCatalog(catalog.Title);
         Catalogs.CreateCatalog(_editingTitle, _editingDescription);
 

@@ -20,9 +20,9 @@ public class DetecDuplicateService
 
     public List<DeteccionResultadoDTO> DetectarDuplicadosEnSistema()
     {
+        _repo.Limpiar();
         List<Catalog> catalogos = _catalogRepo.GetCatalog();
         var resultadosRet = new List<DeteccionResultadoDTO>();
-        
         foreach (var catalogo in catalogos)
         {
             var items = catalogo.Items;
@@ -30,9 +30,11 @@ public class DetecDuplicateService
             {
                 for (int j = i + 1; j < items.Count; j++)
                 {
-                   if(!items[i].NonCanon && !items[j].NonCanon)
+                    bool canBeComparedA = (items[i].InCluster && !items[i].NonCanon)||!items[i].InCluster;
+                    bool canBeComparedB = (items[j].InCluster && !items[j].NonCanon)||!items[j].InCluster;
+                    
+                   if(canBeComparedA && canBeComparedB)
                    {
-                       
                     var (itemA, itemB, clasificacion,titulo, desc, marca, modelo, score) = _detector.DeteccionDuplicados(items[i], items[j]);
                   
                     var resultado = new DeteccionResultado
@@ -133,9 +135,11 @@ public class DetecDuplicateService
             if (clusterA.CanonicalItem == itemAEntity)
             {
                 itemBEntity.NonCanon = true;
+                itemAEntity.NonCanon = false;
             }
             else
             {
+                itemBEntity.NonCanon = false;
                 itemAEntity.NonCanon = true;
             }
         }
@@ -149,9 +153,11 @@ public class DetecDuplicateService
             if (nuevoCluster.CanonicalItem == itemAEntity)
             {
                 itemBEntity.NonCanon = true;
+                itemAEntity.NonCanon = false;
             }
             else
             {
+                itemBEntity.NonCanon = false;
                 itemAEntity.NonCanon = true;
             }
 

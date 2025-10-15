@@ -5,6 +5,7 @@
 @inject DetecDuplicateService DetService
 @inject NavigationManager Nav
 
+
 <h3 class="mb-3">Catálogo: @decodedTitle</h3>
 
 @if (_catalog is null)
@@ -219,14 +220,17 @@ else
             item.Category = _editingCategory;
             item.Description = _editingDescription;
 
-            // Guardar los cambios en el servicio
+            var oldEditingItem = _editingItem;
+            _editingItem = null;
+
             Catalogs.UpdateItem(item);
 
-            // Refrescar categorías por si cambió
+            // Refrescar lista e interfaz
+            _items = Catalogs.GetAllItemsFromCatalog(_catalog);
             categories = _items.Select(i => i.Category).Distinct().ToList();
 
-            _editingItem = null;
             _error = string.Empty;
+            StateHasChanged();
         }
         catch (Exception ex)
         {
@@ -234,12 +238,15 @@ else
         }
     }
 
-    private void DeleteItem(ItemDTO item)
+
+    public void DeleteItem(ItemDTO item)
     {
         try
         {
-            Catalogs.DeleteItem(item);
             _items.Remove(item);
+            Catalogs.DeleteItem(item);
+            StateHasChanged();
+            
         }
         catch (Exception ex)
         {
