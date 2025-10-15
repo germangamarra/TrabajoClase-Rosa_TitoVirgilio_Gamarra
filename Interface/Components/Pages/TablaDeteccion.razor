@@ -98,6 +98,9 @@ else
 
             _resultados.Remove(resultado);
             DuplicateService.EliminarDeteccion(resultado);
+            _resultados.Clear();
+            _resultados = DuplicateService.DetectarDuplicadosEnSistema();
+            
         }
         catch (Exception ex)
         {
