@@ -8,7 +8,6 @@ public class DeteccionResultado
     
     
     
-    // Detalle de comparación
     public double J_Titulo { get; set; }
     public double J_Desc { get; set; }
     public int Marca_Eq { get; set; }

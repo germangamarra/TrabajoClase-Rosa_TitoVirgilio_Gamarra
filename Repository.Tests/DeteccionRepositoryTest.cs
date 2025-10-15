@@ -33,11 +33,37 @@ public class DeteccionRepositoryTest
     public void Limpiar_EliminaTodos()
     {
         var repo = new DeteccionRepository();
-        repo.GuardarDeteccion(new DeteccionResultado(/* datos */));
-        repo.GuardarDeteccion(new DeteccionResultado(/* datos */));
+
+        var resultado1 = new DeteccionResultado
+        {
+            Catalogo = new Catalog("Cat1", "Desc1"),
+            Item1 = new Item { Id = 1 },
+            Item2 = new Item { Id = 2 },
+            J_Titulo = 0.8,
+            J_Desc = 0.7,
+            Marca_Eq = 1,
+            Modelo_Eq = 2,
+            Score = 0.85
+        };
+
+        var resultado2 = new DeteccionResultado
+        {
+            Catalogo = new Catalog("Cat2", "Desc2"),
+            Item1 = new Item { Id = 3 },
+            Item2 = new Item { Id = 4 },
+            J_Titulo = 0.6,
+            J_Desc = 0.5,
+            Marca_Eq = 3,
+            Modelo_Eq = 4,
+            Score = 0.65
+        };
+
+        repo.GuardarDeteccion(resultado1);
+        repo.GuardarDeteccion(resultado2);
 
         repo.Limpiar();
 
         Assert.AreEqual(0, repo.ObtenerTodas().Count);
     }
+
 }

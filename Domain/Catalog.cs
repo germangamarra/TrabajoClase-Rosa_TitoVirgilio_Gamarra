@@ -57,10 +57,6 @@ private void validateTitle(string value)
         Description = descripcion;
     }
 
-    public Catalog()
-    {
-        throw new NotImplementedException();
-    }
 
     public void AddItem(Item item)
     {

@@ -35,7 +35,7 @@ using Domain;
         [TestMethod]
         public void Equals_DebeRetornarTrueSiSonIguales()
         {
-            var catalogo = new Catalog { Title = "Cat1" , Description = "Desc1"};
+            var catalogo = new Catalog ("Cat1" , "Desc1");
             var item1 = new Item { Id = 1 };
             var item2 = new Item { Id = 2 };
 
@@ -59,8 +59,8 @@ using Domain;
         [TestMethod]
         public void Equals_DebeRetornarFalseSiNoSonIguales()
         {
-            var catalogo1 = new Catalog { Title = "Cat1" };
-            var catalogo2 = new Catalog { Title = "Cat2" };
+            var catalogo1 = new Catalog("Cat1", "Desc1");
+            var catalogo2 = new Catalog("Cat2", "Desc2");
             var item1 = new Item { Id = 1 };
             var item2 = new Item { Id = 2 };
 
@@ -84,7 +84,7 @@ using Domain;
         [TestMethod]
         public void GetHashCode_DebeSerIgualParaObjetosIguales()
         {
-            var catalogo = new Catalog { Title = "Cat1" , Description = "Desc1" };
+            var catalogo = new Catalog("Cat1" ,  "Desc1" );
             var item1 = new Item { Id = 1 };
             var item2 = new Item { Id = 2 };
 
