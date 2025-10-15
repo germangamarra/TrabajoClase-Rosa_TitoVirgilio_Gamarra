@@ -23,10 +23,29 @@ public class ItemService
     }
  
     
-    public List<ItemDTO> GetAllItems(CatalogDTO catalog)
+    public List<ItemDTO> GetAllItems(CatalogDTO catalogDto)
     {
-        return catalog.Items;
+        if (catalogDto == null)
+            throw new ArgumentException("El catálogo no puede ser nulo.");
+
+        Catalog catalog = _catalogRepository.FindByTitle(catalogDto.Title);
+        if (catalog == null)
+            throw new ArgumentException("El catálogo no existe.");
+
+        return catalog.Items.Select(i => new ItemDTO
+        {
+            id = i.Id,
+            Title = i.Title,
+            Brand = i.Brand,
+            Model = i.Model,
+            Description = i.Description,
+            Category = i.Category,
+            NonCanon = i.NonCanon,
+            InCluster = i.InCluster,
+            Catalog = catalogDto
+        }).ToList();
     }
+
 
     public ItemDTO GetItemById(CatalogDTO c, int id)
     {

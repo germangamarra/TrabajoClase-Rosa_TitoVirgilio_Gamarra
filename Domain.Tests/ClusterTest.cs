@@ -52,7 +52,7 @@ public class ClusterTest
     {
         var cluster = new Cluster(_catalog);
         var ex = Assert.ThrowsException<ArgumentNullException>(() => cluster.AddItemToCluster(null, cluster));
-        Assert.AreEqual("El ítem no puede ser nulo. (Parameter 'item')", ex.Message);
+        StringAssert.StartsWith(ex.Message, "El ítem no puede ser nulo.");
     }
     
     [TestMethod]
@@ -152,5 +152,32 @@ public class ClusterTest
         Assert.AreEqual(itemA, cluster.CanonicalItem);
     }
 
+[TestMethod]
+    public void AddItem_ShouldThrowException_WhenItemFromOtherCatalog()
+    {
+        var cluster = new Cluster(_catalog);
+        var otherCatalog = new Catalog("Other", "desc");
+        var itemOther = new Item { Id = 99, Title = "Other", Description = "Other", Catalog = otherCatalog };
+    
+        var ex = Assert.ThrowsException<InvalidOperationException>(() => cluster.AddItemToCluster(itemOther, cluster));
+        Assert.AreEqual("El ítem pertenece a otro catálogo.", ex.Message);
+    }
+    
+    [TestMethod]
+    public void RemoveItem_ShouldThrowException_WhenItemIsNull()
+    {
+        var cluster = new Cluster(_catalog);
+        var ex = Assert.ThrowsException<ArgumentNullException>(() => cluster.RemoveItemFromCluster(null));
+        Assert.AreEqual("item", ex.ParamName);
+    }
+
+    
+    [TestMethod]
+    public void RemoveItem_ShouldThrowException_WhenItemNotInCluster()
+    {
+        var cluster = new Cluster(_catalog);
+        var ex = Assert.ThrowsException<InvalidOperationException>(() => cluster.RemoveItemFromCluster(_item1));
+        Assert.AreEqual("El ítem no está en el clúster.", ex.Message);
+    }
     
 }

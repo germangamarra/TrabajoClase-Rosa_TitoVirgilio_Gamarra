@@ -25,12 +25,12 @@ namespace Domain
 
         public void AddItemToCluster(Item? item, Cluster cluster)
         {
-            if (item == null) throw new ArgumentNullException(nameof(item));
+            if (item == null) throw new ArgumentNullException(nameof(item), "El ítem no puede ser nulo.");
             if (ClusterItems.Contains(item)) throw new InvalidOperationException("El ítem ya está en el clúster.");
             if (item.Catalog != Catalog) throw new InvalidOperationException("El ítem pertenece a otro catálogo.");
 
             cluster.ClusterItems.Add(item);
-            cluster.CanonicalItem = cluster.CalcularCanonicalItem(); // 🔁 actualiza canónico
+            cluster.CanonicalItem = cluster.CalcularCanonicalItem(); 
         }
 
         public void RemoveItemFromCluster(Item item)

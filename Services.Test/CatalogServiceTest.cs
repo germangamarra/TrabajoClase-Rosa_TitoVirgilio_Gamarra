@@ -18,7 +18,9 @@ namespace Services.Test
         public void Setup()
         {
             _repo = new CatalogRepository();
-            _service = new CatalogService(_repo);
+            var auditService = new AuditService();
+            var sessionManager = new SessionManager();
+            _service = new CatalogService(_repo, auditService, sessionManager);
         }
 
         [TestMethod]

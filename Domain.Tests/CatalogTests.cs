@@ -47,4 +47,39 @@ public class CatalogTests
         Assert.AreEqual("La descripción debe de tener entre 1 y 400 caracteres.", exDescription.Message);
     }
     
+    [TestMethod]
+    public void SetDescription_WhenNull_ShouldNotThrow()
+    {
+        var catalog = new Catalog("tituloValido", "desc");
+        catalog.Description = null;
+        Assert.IsNull(catalog.Description);
+    }
+
+    [TestMethod]
+    public void AddItem_ShouldAddItemToCatalog()
+    {
+        var catalog = new Catalog("titulo", "desc");
+        var item = new Item { Id = 1, Title = "Monitor" };
+
+        catalog.AddItem(item);
+
+        Assert.AreEqual(1, catalog.GetItems().Count);
+        Assert.AreEqual(item, catalog.GetItemById(1));
+    }
+
+    [TestMethod]
+    public void GetItemById_WhenNotFound_ShouldReturnNull()
+    {
+        var catalog = new Catalog("titulo", "desc");
+        var result = catalog.GetItemById(99);
+        Assert.IsNull(result);
+    }
+
+    [TestMethod]
+    public void Clusters_ShouldBeEmptyInitially()
+    {
+        var catalog = new Catalog("titulo", "desc");
+        Assert.AreEqual(0, catalog.Clusters.Count);
+    }
+
 }

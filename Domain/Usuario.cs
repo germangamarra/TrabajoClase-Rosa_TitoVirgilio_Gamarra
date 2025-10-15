@@ -52,9 +52,16 @@ public class User
         }
     }
 
-    private static bool IsValidEmail(string mail)
+    public static bool IsValidEmail(string mail)
     {
         if (string.IsNullOrWhiteSpace(mail))
+            return false;
+
+        mail = mail.Trim();
+
+        // Expresión regular básica para email
+        var regex = new Regex(@"^[^@\s]+@[^@\s]+\.[^@\s]+$");
+        if (!regex.IsMatch(mail))
             return false;
 
         try
@@ -67,6 +74,9 @@ public class User
             return false;
         }
     }
+
+
+
     public DateTime FechaNacimiento
     {
         get => _fecha;
@@ -132,5 +142,6 @@ public class User
         {
             return Email.GetHashCode();
         }
+        
         
 }

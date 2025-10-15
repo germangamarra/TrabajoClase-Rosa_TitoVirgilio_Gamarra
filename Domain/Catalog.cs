@@ -57,6 +57,7 @@ private void validateTitle(string value)
         Description = descripcion;
     }
 
+
     public void AddItem(Item item)
     {
         _items.Add(item);

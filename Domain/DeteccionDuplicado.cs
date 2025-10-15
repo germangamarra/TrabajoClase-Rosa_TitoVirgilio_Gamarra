@@ -47,9 +47,11 @@ public class DeteccionDuplicado
         if (string.IsNullOrEmpty(text))
             return text;
 
-
-        return Regex.Replace(text, @"[^a-z0-9]", " ");
+        // Solo reemplaza los caracteres no alfanuméricos
+        var result = Regex.Replace(text, @"[^a-zA-Z0-9]", " ");
+        return result.TrimStart(); // Elimina espacios al inicio
     }
+
 
     public String CollapseSpaces(String text)
     {
