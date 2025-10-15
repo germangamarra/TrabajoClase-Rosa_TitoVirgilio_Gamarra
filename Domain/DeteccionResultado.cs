@@ -24,5 +24,20 @@ public class DeteccionResultado
             return "Sin relación";
         }
         set => throw new NotImplementedException();
+  }
+    public override bool Equals(object obj)
+    {
+        if (obj is DeteccionResultado other)
+        {
+            return Catalogo?.Title == other.Catalogo?.Title &&
+                   Item1?.Id == other.Item1?.Id &&
+                   Item2?.Id == other.Item2?.Id;
+        }
+        return false;
+    }
+
+    public override int GetHashCode()
+    {
+        return HashCode.Combine(Catalogo?.Title, Item1?.Id, Item2?.Id);
     }
 }

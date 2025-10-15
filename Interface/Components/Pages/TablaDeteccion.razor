@@ -75,6 +75,7 @@ else
 
     protected override void OnInitialized()
     {
+        _resultados.Clear(); // Limpia la lista antes de agregar nuevos resultados
         var catalogos = Catalogs.GetAllCatalogs();
         _resultados = DuplicateService.DetectarDuplicadosEnSistema(catalogos);
     }
