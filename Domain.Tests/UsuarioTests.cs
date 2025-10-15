@@ -121,16 +121,16 @@ public class UsuarioTests
     [TestMethod]
     public void CreateUser_WhenEmptyPassWord_ShouldThrowArgumentException()
     {
-        string Name = "Juan";
-        string Surname = "Perez";
+        string name = "Juan";
+        string surname = "Perez";
         string email = "juanperez@mail.com";
-        var Date = new DateTime(2000, 12, 31);
-        string Password = "";
-        Role Role = Role.Admin;
+        var date = new DateTime(2000, 12, 31);
+        string password = "";
+        Role role = Role.Admin;
 
         var ex = Assert.ThrowsException<ArgumentException>(() =>
         {
-            var user = new User(Name, Surname, email, Date, Password, Role);
+            var user = new User(name, surname, email, date, password, role);
         });
 
         Assert.AreEqual("Password should have one uppercase letter, one lowercase letter, one number, one special character, and be at least 8 characters long", ex.Message);
@@ -175,16 +175,16 @@ public class UsuarioTests
     [TestMethod]
     public void CreateUser_WithInvalidEmail_ShouldThrowArgumentException2()
     {
-        string Name = "Juan";
-        string Surname = "Perez";
-        var Date = new DateTime(2000, 12, 31);
+        string name = "Juan";
+        string surname = "Perez";
+        var date = new DateTime(2000, 12, 31);
         string Password = "1234";
         string Email = "@domain.com";
         Role Role = Role.Editor;
 
         var ex = Assert.ThrowsException<ArgumentException>(() =>
         {
-            var user = new User(Name, Surname, Email, Date, Password, Role);
+            var user = new User(name, surname, Email, date, Password, Role);
         });
 
         Assert.AreEqual("Email must look like: name@mail.com", ex.Message);
@@ -243,4 +243,51 @@ public class UsuarioTests
 
         Assert.AreEqual("Password should have one uppercase letter, one lowercase letter, one number, one special character, and be at least 8 characters long", ex.Message);
     }
+    
+[TestMethod]
+    public void Equals_MismoEmail_True()
+    {
+        var u1 = new User("A", "B", "test@mail.com", DateTime.Now.AddYears(-20), "Abc123!@", Role.Admin);
+        var u2 = new User("C", "D", "test@mail.com", DateTime.Now.AddYears(-30), "Xyz456!@", Role.Editor);
+        Assert.IsTrue(u1.Equals(u2));
+    }
+    
+    [TestMethod]
+    public void Equals_DistintoEmail_False()
+    {
+        var u1 = new User("A", "B", "test1@mail.com", DateTime.Now.AddYears(-20), "Abc123!@", Role.Admin);
+        var u2 = new User("C", "D", "test2@mail.com", DateTime.Now.AddYears(-30), "Xyz456!@", Role.Editor);
+        Assert.IsFalse(u1.Equals(u2));
+    }
+    
+    [TestMethod]
+    public void Equals_Null_False()
+    {
+        var u1 = new User("A", "B", "test@mail.com", DateTime.Now.AddYears(-20), "Abc123!@", Role.Admin);
+        Assert.IsFalse(u1.Equals(null));
+    }
+    
+    [TestMethod]
+    public void Equals_OtroTipo_False()
+    {
+        var u1 = new User("A", "B", "test@mail.com", DateTime.Now.AddYears(-20), "Abc123!@", Role.Admin);
+        Assert.IsFalse(u1.Equals("string"));
+    }
+    
+    [TestMethod]
+    public void GetHashCode_MismoEmail_Igual()
+    {
+        var u1 = new User("A", "B", "test@mail.com", DateTime.Now.AddYears(-20), "Abc123!@", Role.Admin);
+        var u2 = new User("C", "D", "test@mail.com", DateTime.Now.AddYears(-30), "Xyz456!@", Role.Editor);
+        Assert.AreEqual(u1.GetHashCode(), u2.GetHashCode());
+    }
+    
+    [TestMethod]
+    public void GetHashCode_DistintoEmail_Distinto()
+    {
+        var u1 = new User("A", "B", "test1@mail.com", DateTime.Now.AddYears(-20), "Abc123!@", Role.Admin);
+        var u2 = new User("C", "D", "test2@mail.com", DateTime.Now.AddYears(-30), "Xyz456!@", Role.Editor);
+        Assert.AreNotEqual(u1.GetHashCode(), u2.GetHashCode());
+    }
+    
 }
