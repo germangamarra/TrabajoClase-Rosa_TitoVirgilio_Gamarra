@@ -142,8 +142,8 @@ else
             string usuarioActual = Session.GetCurrentUserName();
             string detalle = 
                 $"Fusión de clústeres en catálogo '{_selectedCatalog.Title}'. " +
-                $"Canónico: '{clusterA.CanonicalItem?.Title}'. " +
-                $"Clúster fusionado: '{clusterB.CanonicalItem?.Title}'. " +
+                $"Canónico: '{clusterA._canonical?.Title}'. " +
+                $"Clúster fusionado: '{clusterB._canonical?.Title}'. " +
                 $"Regla aplicada: 'Fusión manual desde interfaz'. " +
                 $"Campos afectados: Items del clúster B se movieron al clúster A.";
 

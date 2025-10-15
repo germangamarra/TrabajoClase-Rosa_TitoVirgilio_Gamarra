@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using Domain;
 using Repository;
 using Services.DTOs;
@@ -228,10 +229,10 @@ public class CatalogService
         return next;
     }
     
-    public void UpdateItem(Item item)
+    public void UpdateItem(ItemDTO item)
     {
         var existing = _catalogRepository.GetCatalog().SelectMany(c => c.Items)
-                .FirstOrDefault(i => i.Id == item.Id);
+                .FirstOrDefault(i => i.Id == item.id);
         if (existing != null)
         {
             existing.Title = item.Title;
@@ -242,12 +243,13 @@ public class CatalogService
         }
     }
 
-    public void DeleteItem(Item item)
+    public void DeleteItem(ItemDTO itemDto)
     {
-        var catalog = _catalogRepository.GetCatalog().FirstOrDefault(c => c.Items.Contains(item));
+        Catalog catalog = _catalogRepository.FindByTitle(itemDto.Catalog.Title);
+        Item i = catalog.Items.Find(it => it.Id == itemDto.id);
         if (catalog != null)
         {
-            catalog.Items.Remove(item);
+            catalog.Items.Remove(i);
         }
     }
 
