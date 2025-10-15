@@ -6,6 +6,8 @@ public class DeteccionResultado
     public Item Item1 { get; set; }
     public Item Item2 { get; set; }
     
+    
+    
     // Detalle de comparación
     public double J_Titulo { get; set; }
     public double J_Desc { get; set; }
