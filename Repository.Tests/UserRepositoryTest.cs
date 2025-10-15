@@ -16,7 +16,7 @@ public class UserRepositoryTest
         var user = new User(
             "Juan",
             "Pérez",
-            "juan@",
+            "juan@correo.com",
             new DateTime(2000, 1, 1),
             "Password1!",
             Role.Admin

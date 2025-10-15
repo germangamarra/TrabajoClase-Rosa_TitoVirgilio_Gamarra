@@ -8,6 +8,9 @@ public class DetecDuplicateService
 {
     private readonly DeteccionDuplicado _detector = new DeteccionDuplicado();
     private readonly DeteccionRepository _repo;
+    
+    private readonly HashSet<int> _descartados = new();
+
 
     public DetecDuplicateService(DeteccionRepository repo)
     {
@@ -52,19 +55,21 @@ public class DetecDuplicateService
             }
         }
 
-        return resultados;
+        return resultados
+            .Where(r => !_descartados.Contains(r.Item1.Id) && !_descartados.Contains(r.Item2.Id))
+            .Distinct()
+            .ToList();    
     }
 
    
     public void EliminarDeteccion(DeteccionResultado resultado)
     {
-        _repo.EliminarDeteccion(resultado);
+        // Guarda los IDs de los ítems descartados
+        _descartados.Add(resultado.Item1.Id);
+        _descartados.Add(resultado.Item2.Id);
     }
 
-    public List<DeteccionResultado> ObtenerDetecciones()
-    {
-        return _repo.ObtenerTodas();
-    }
+   
     
     public bool SearchIdInDetections(int id)
     {

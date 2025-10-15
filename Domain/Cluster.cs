@@ -45,7 +45,6 @@ public class Cluster
             throw new InvalidOperationException("El ítem pertenece a otro catálogo.");
 
         cluster.ClusterItems.Add(item);
-        // Ya no necesitas asignar CanonicalItem
     }
     public void RemoveItemFromCluster(Item item)
     {

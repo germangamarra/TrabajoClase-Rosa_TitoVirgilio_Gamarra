@@ -121,4 +121,16 @@ public class User
             Role = role;
         }
     
+        public override bool Equals(object obj)
+        {
+            if (obj is User other)
+                return this.Email == other.Email;
+            return false;
+        }
+
+        public override int GetHashCode()
+        {
+            return Email.GetHashCode();
+        }
+        
 }
