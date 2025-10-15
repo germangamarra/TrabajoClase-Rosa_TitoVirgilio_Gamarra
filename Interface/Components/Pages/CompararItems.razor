@@ -1,9 +1,10 @@
 @page "/CompararItems/{catalogTitle}/{item1Id:int}/{item2Id:int}"
-@using Domain
 @using Services
+@using Services.DTOs
 @inject CatalogService Catalogs
 @inject ItemService ItemService
 @inject NavigationManager Nav
+
 
 
 @code {
@@ -11,8 +12,8 @@
     [Parameter] public int item1Id { get; set; }
     [Parameter] public int item2Id { get; set; }
 
-    private Domain.Item item1;
-    private Domain.Item item2;
+    private ItemDTO item1;
+    private ItemDTO item2;
 
     protected override void OnInitialized()
     {

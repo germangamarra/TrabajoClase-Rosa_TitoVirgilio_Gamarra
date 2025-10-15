@@ -1,6 +1,6 @@
 @page "/CatalogDetail/{title}"
 @using Services
-@using Domain
+@using Services.DTOs
 @inject CatalogService Catalogs
 @inject DetecDuplicateService DetService
 @inject NavigationManager Nav
@@ -128,7 +128,6 @@ else
     </table>
 </div>
 
-
     <div class="text-end mt-3">
         <button class="btn btn-outline-secondary" @onclick="Close">Cerrar</button>
     </div>
@@ -137,12 +136,12 @@ else
 @code {
     [Parameter] public string title { get; set; }
     private string decodedTitle = string.Empty;
-    private Domain.Catalog _catalog;
-    private List<Domain.Item> _items = new();
+    private CatalogDTO _catalog;
+    private List<ItemDTO> _items = new();
     private string searchText = "";
     private string selectedCategory = "";
     private List<string> categories = new();
-    private Domain.Item? _editingItem;
+    private ItemDTO? _editingItem;
     private string _editingTitle = string.Empty;
     private string _editingBrand = string.Empty;
     private string _editingModel = string.Empty;
@@ -165,19 +164,17 @@ else
         _catalog = Catalogs.GetCatalogByTitle(decodedTitle);
     }
 
-    private string DupStatus(Domain.Item item)
+    private string DupStatus(ItemDTO item)
     {
         if (item.InCluster)
             return "En cluster";
-        if (DetService.SearchIdInDetections(item.Id))
+        if (DetService.SearchIdInDetections(item.id))
             return "Con candidatos";
         return "Sin candidatos";
 
     }
 
-    
-    
-    private IEnumerable<Domain.Item> FilteredItems =>
+    private IEnumerable<ItemDTO> FilteredItems =>
         _items.Where(it =>
             (string.IsNullOrWhiteSpace(searchText) ||
              it.Title.Contains(searchText, StringComparison.OrdinalIgnoreCase) ||
@@ -191,7 +188,7 @@ else
     void Close() => Nav.NavigateTo("/Item");
     
     
-    private void StartEdit(Domain.Item item)
+    private void StartEdit(ItemDTO item)
     {
         _editingItem = item;
         _editingTitle = item.Title;
@@ -209,7 +206,7 @@ else
         _error = string.Empty;
     }
 
-    private void SaveEdit(Domain.Item item)
+    private void SaveEdit(ItemDTO item)
     {
         try
         {
@@ -237,7 +234,7 @@ else
         }
     }
 
-    private void DeleteItem(Domain.Item item)
+    private void DeleteItem(ItemDTO item)
     {
         try
         {

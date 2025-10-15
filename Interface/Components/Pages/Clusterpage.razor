@@ -1,6 +1,6 @@
 @page "/Clusterpage"
 @using Services
-@using Domain
+@using Services.DTOs
 @inject CatalogService CatalogService
 @inject ClusterService ClusterService
 @inject AuditService AuditService
@@ -49,10 +49,10 @@ else
                              @onclick="() => ToggleClusterSelection(cluster)"
                              style="cursor:pointer;">
                             <h6>Canónico:</h6>
-                            <p><b>@cluster.CanonicalItem?.Title</b></p>
+                            <p><b>@cluster._canonical?.Title</b></p>
                             <h6>Miembros:</h6>
                             <ul>
-                                @foreach (var item in cluster.ClusterItems)
+                                @foreach (var item in cluster._items)
                                 {
                                     <li>@item.Title</li>
                                 }
@@ -75,10 +75,10 @@ else
 }
 
 @code {
-    private List<Catalog> catalogs;
-    private Catalog _selectedCatalog;
-    private List<Cluster>? clusters;
-    private List<Cluster> selectedClusters = new();
+    private List<CatalogDTO> catalogs;
+    private CatalogDTO _selectedCatalog;
+    private List<ClusterDTO> clusters;
+    private List<ClusterDTO> selectedClusters = new();
     private string? message;
 
     protected override void OnInitialized()
@@ -90,16 +90,15 @@ else
     {
         string selectedTitle = e.Value?.ToString() ?? "";
         _selectedCatalog = CatalogService.GetCatalogByTitle(selectedTitle);
-
-        if (_selectedCatalog != null)
+        if ( _selectedCatalog != null)
         {
-            clusters = ClusterService.GetClusters(_selectedCatalog);
+            clusters = CatalogService.GetCatalogClustersByTitle(selectedTitle);
             selectedClusters.Clear();
             message = null;
         }
     }
 
-    private void ToggleClusterSelection(Cluster cluster)
+    private void ToggleClusterSelection(ClusterDTO cluster)
     {
         if (selectedClusters.Contains(cluster))
         {

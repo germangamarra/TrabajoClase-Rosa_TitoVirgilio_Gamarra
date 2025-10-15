@@ -1,5 +1,6 @@
 @page "/Item"
 @using Services
+@using Services.DTOs
 @inject CatalogService Catalogs
 @inject ItemService ItemService
 @inject NavigationManager Nav
@@ -100,7 +101,7 @@ else
 }
 
 @code {
-    private List<Domain.Catalog> _catalogs = new();
+    private List<CatalogDTO> _catalogs = new();
     private string _error = string.Empty;
     private string _name = string.Empty;
     private string _description = string.Empty; // corrected spelling
@@ -125,9 +126,7 @@ else
     {
         try
         {
-            var _addTo = Catalogs.GetCatalogByTitle(_selectedCatalog);
-            
-            ItemService.CreateItem(_name.ToUpper(), _brand.ToUpper(), _model.ToUpper(), _description.ToUpper(), _category.ToUpper(), _addTo);
+            Catalogs.AddItemToCatalog(_name.ToUpper(), _brand.ToUpper(), _model.ToUpper(), _description.ToUpper(), _category.ToUpper(), _selectedCatalog);
 
             _name = _description = _model = _brand = _category = _selectedCatalog = string.Empty;
             _error = string.Empty;

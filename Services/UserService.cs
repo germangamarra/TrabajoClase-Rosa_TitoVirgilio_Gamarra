@@ -29,21 +29,21 @@ public class UserService
         }
         return userDTOs;
     }
-    public UserDTO CreateUser(string firstName, string lastName, string email, DateTime birthDate, string password, Role Role)
+    public UserDTO CreateUser(string firstName, string lastName, string email, DateTime birthDate, string password, bool role)
     {
-        var u = new User(firstName, lastName, email, birthDate, password, Role);
-        AddUser(u);
-        UserDTO dto = new UserDTO(); 
-        dto.Nombre = u.Nombre;
-        dto.Apellido = u.Apellido;
-        dto.Email = u.Email;
-        dto.FechaNacimiento = u.FechaNacimiento;
-        dto.Role = u.Role == Role.Admin;
+        AddUser(firstName, lastName, email, birthDate, password, role);
+        UserDTO dto = new UserDTO();
+        dto.Nombre = firstName;
+        dto.Apellido = lastName;
+        dto.Email = email;
+        dto.FechaNacimiento = birthDate;
+        dto.Role = role;
         return dto;
     }
-    public void AddUser(User user)
+    public void AddUser( string _name, string _surname, string _email, DateTime _birthDate, string _password, bool _Role)
     {
-        _users.Add(user);
+        User newUser = new User(_name, _surname, _email, _birthDate, _password, _Role ? Role.Admin : Role.Editor);
+        _users.Add(newUser);
     }
     
     public UserDTO GetUser(string email)
@@ -74,8 +74,9 @@ public class UserService
         _users.DeleteUser(email);
     }
     
-    public void UpdateUser(User userWithUpdatedData, string oldEmail)
+    public void UpdateUser(string name, string surname, string email, DateTime date, string password, bool role, string oldEmail)
     {
+        var userWithUpdatedData = new User(name, surname, email, date, password, role ? Role.Admin : Role.Editor);
         _users.UpdateUser(userWithUpdatedData,oldEmail);
     }
 }

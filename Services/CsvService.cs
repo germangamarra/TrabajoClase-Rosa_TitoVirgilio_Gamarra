@@ -75,13 +75,13 @@ public class CsvService
                     throw new Exception($"Id duplicado: {id}");
 
                 // Crear catálogo automáticamente si no existe
-                var catalog = _catalogService.GetCatalogByTitle(catalogoTitulo);
+                var catalog = _catalogService.GetCatalogByTitleEntity(catalogoTitulo);
                 if (catalog == null)
                 {
-                    catalog = new Catalog(catalogoTitulo, "Catálogo creado desde importación");
-                    _catalogService.AddCatalog(catalog);
+                    _catalogService.AddCatalog(catalogoTitulo, "Catálogo creado desde importación");
                 }
 
+                _catalogService.GetCatalogByTitleEntity(catalogoTitulo);
                 var item = new Item
                 {
                     Id = id,
