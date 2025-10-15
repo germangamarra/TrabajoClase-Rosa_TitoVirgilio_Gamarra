@@ -57,6 +57,13 @@ public class User
         if (string.IsNullOrWhiteSpace(mail))
             return false;
 
+        mail = mail.Trim();
+
+        // Expresión regular básica para email
+        var regex = new Regex(@"^[^@\s]+@[^@\s]+\.[^@\s]+$");
+        if (!regex.IsMatch(mail))
+            return false;
+
         try
         {
             var addr = new MailAddress(mail);
@@ -67,6 +74,9 @@ public class User
             return false;
         }
     }
+
+
+
     public DateTime FechaNacimiento
     {
         get => _fecha;

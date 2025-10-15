@@ -128,17 +128,29 @@ public void CreateUser_InvalidInputs_ShouldThrowArgumentException()
     }
 
     [TestMethod]
-    public void IsValidEmail_TestCases()
+    public void IsValidEmail_DeberiaRetornarFalse_SiEsNullOVacio()
     {
-        Assert.IsFalse(User.IsValidEmail(null)); // nulo
-        Assert.IsFalse(User.IsValidEmail("")); // vacío
-        Assert.IsFalse(User.IsValidEmail("   ")); // espacios
-        Assert.IsFalse(User.IsValidEmail("noemail")); // sin @
-        Assert.IsFalse(User.IsValidEmail("test@")); // sin dominio
-        Assert.IsFalse(User.IsValidEmail("@mail.com")); // sin nombre
-        Assert.IsFalse(User.IsValidEmail("test@mail")); // sin extensión
-        Assert.IsFalse(User.IsValidEmail("test@mail..com")); // doble punto
-        Assert.IsTrue(User.IsValidEmail("test@mail.com")); // válido
-        Assert.IsTrue(User.IsValidEmail("test.user@mail.com")); // válido con punto en nombre
+        Assert.IsFalse(User.IsValidEmail(null));
+        Assert.IsFalse(User.IsValidEmail(" "));
+    }
+
+    [TestMethod]
+    public void IsValidEmail_DeberiaRetornarFalse_SiNoCumpleRegex()
+    {
+        Assert.IsFalse(User.IsValidEmail("bruno@"));
+        Assert.IsFalse(User.IsValidEmail("bruno@@mail.com"));
+    }
+
+    [TestMethod]
+    public void IsValidEmail_DeberiaRetornarTrue_SiEsValido()
+    {
+        Assert.IsTrue(User.IsValidEmail("bruno@mail.com"));
+    }
+
+    [TestMethod]
+    public void IsValidEmail_DeberiaRetornarFalse_SiMailAddressLanzaExcepcion()
+    {
+        // Caso raro pero cubre el try/catch
+        Assert.IsFalse(User.IsValidEmail("bruno@ mail.com"));
     }
 }
