@@ -20,10 +20,10 @@ public class UserService
         foreach (var user in list)
         {
             UserDTO dto = new UserDTO();
-            dto.Nombre = user.Name;
-            dto.Apellido = user.Surname;
+            dto.Name = user.Name;
+            dto.Surname = user.Surname;
             dto.Email = user.Email;
-            dto.FechaNacimiento = user.Birthdate;
+            dto.Birthdate = user.Birthdate;
             dto.Role = (user.Role == Role.Admin);
             userDTOs.Add(dto);
         }
@@ -33,10 +33,10 @@ public class UserService
     {
         AddUser(firstName, lastName, email, birthDate, password, role);
         UserDTO dto = new UserDTO();
-        dto.Nombre = firstName;
-        dto.Apellido = lastName;
+        dto.Name = firstName;
+        dto.Surname = lastName;
         dto.Email = email;
-        dto.FechaNacimiento = birthDate;
+        dto.Birthdate = birthDate;
         dto.Role = role;
         return dto;
     }
@@ -51,10 +51,10 @@ public class UserService
         
         User u = _users.Find(email);
         UserDTO dto = new UserDTO();
-        dto.Nombre = u.Name;
-        dto.Apellido = u.Surname;
+        dto.Name = u.Name;
+        dto.Surname = u.Surname;
         dto.Email = u.Email;
-        dto.FechaNacimiento = u.Birthdate;
+        dto.Birthdate = u.Birthdate;
         dto.Role = u.Role == Role.Admin;
         return dto;
     }

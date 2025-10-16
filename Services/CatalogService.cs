@@ -36,7 +36,7 @@ public class CatalogService
             InCluster = false
         };
         c.AddItem(item);
-        _auditService.Registrar(
+        _auditService.Register(
             _sessionManager.GetCurrentUserEmail(),
             "Alta de ítem",
             $"Se agregó el ítem '{title}' al catálogo '{catalog}'."
@@ -226,7 +226,7 @@ public class CatalogService
         existing.Category = item.Category;
         existing.Description = item.Description;
 
-        _auditService.Registrar(
+        _auditService.Register(
             _sessionManager.GetCurrentUserEmail(),
             "Edición de ítem",
             $"Se editó el ítem '{existing.Title}' del catálogo '{item.Catalog.Title}'."
@@ -248,7 +248,7 @@ public class CatalogService
             {
                 catalog.Items.Remove(item);
 
-                _auditService.Registrar(
+                _auditService.Register(
                     _sessionManager.GetCurrentUserEmail(),
                     "Eliminación de ítem",
                     $"Se eliminó el ítem '{item.Title}' del catálogo '{catalog.Title}'."

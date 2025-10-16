@@ -94,7 +94,7 @@ else
             
             string usuario = Session.GetCurrentUserName();
             string detalle = $"Confirmado duplicado entre '{resultado.Item1.Title}' y '{resultado.Item2.Title}' en catálogo '{resultado.Catalog.Title}'";
-            AuditService.Registrar(usuario, "Confirmación de duplicado", detalle);
+            AuditService.Register(usuario, "Confirmación de duplicado", detalle);
 
             _resultados.Remove(resultado);
             _resultados.Clear();
@@ -117,7 +117,7 @@ else
           
             string usuario = Session.GetCurrentUserName();
             string detalle = $"Descartado como duplicado: '{resultado.Item1.Title}' y '{resultado.Item2.Title}' en catálogo '{resultado.Catalog.Title}'";
-            AuditService.Registrar(usuario, "Descarte de duplicado", detalle);
+            AuditService.Register(usuario, "Descarte de duplicado", detalle);
         }
         catch (Exception ex)
         {

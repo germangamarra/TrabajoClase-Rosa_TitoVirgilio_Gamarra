@@ -14,8 +14,8 @@ public class SessionManagerTests
     {
         return new UserDTO
         {
-            Nombre = nombre,
-            Apellido = apellido,
+            Name = nombre,
+            Surname = apellido,
             Email = email,
             Role = role
         };

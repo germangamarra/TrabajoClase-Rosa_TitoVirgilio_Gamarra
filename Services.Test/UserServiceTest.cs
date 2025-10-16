@@ -22,7 +22,7 @@ public class UserServiceTest
         var users = service.GetAllUsers();
         //Siempre creo un usuario admin por defecto en el repositorio;
         Assert.AreEqual(2, users.Count);
-        Assert.AreEqual("Juan", users[1].Nombre);
+        Assert.AreEqual("Juan", users[1].Name);
     }
 
     [TestMethod]
@@ -109,6 +109,6 @@ public class UserServiceTest
         service.CreateUser(name, surname, email, date, password, true);
         
         service.UpdateUser("Pepe", surname, email, date,password,true, email);
-        Assert.AreEqual(service.GetUser(email).Nombre, "Pepe");
+        Assert.AreEqual(service.GetUser(email).Name, "Pepe");
     }
 }

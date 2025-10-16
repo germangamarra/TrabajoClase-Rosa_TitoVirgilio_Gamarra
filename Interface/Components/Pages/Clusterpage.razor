@@ -147,7 +147,7 @@ else
                 $"Regla aplicada: 'Fusión manual desde interfaz'. " +
                 $"Campos afectados: Items del clúster B se movieron al clúster A.";
 
-            AuditService.Registrar(usuarioActual, "Fusión de clústeres", detalle);
+            AuditService.Register(usuarioActual, "Fusión de clústeres", detalle);
 
             clusters = ClusterService.GetClusters(_selectedCatalog);
             selectedClusters.Clear();

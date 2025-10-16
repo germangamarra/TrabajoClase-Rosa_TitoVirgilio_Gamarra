@@ -35,7 +35,7 @@ public class SessionManager
     public string GetCurrentUserName()
     {
         return _currentUser != null
-            ? $"{_currentUser.Nombre} {_currentUser.Apellido}"
+            ? $"{_currentUser.Name} {_currentUser.Surname}"
             : "Desconocido";
     }
 
