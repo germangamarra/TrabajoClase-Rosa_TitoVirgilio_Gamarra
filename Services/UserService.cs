@@ -20,10 +20,10 @@ public class UserService
         foreach (var user in list)
         {
             UserDTO dto = new UserDTO();
-            dto.Nombre = user.Nombre;
-            dto.Apellido = user.Apellido;
+            dto.Nombre = user.Name;
+            dto.Apellido = user.Surname;
             dto.Email = user.Email;
-            dto.FechaNacimiento = user.FechaNacimiento;
+            dto.FechaNacimiento = user.Birthdate;
             dto.Role = (user.Role == Role.Admin);
             userDTOs.Add(dto);
         }
@@ -51,10 +51,10 @@ public class UserService
         
         User u = _users.Find(email);
         UserDTO dto = new UserDTO();
-        dto.Nombre = u.Nombre;
-        dto.Apellido = u.Apellido;
+        dto.Nombre = u.Name;
+        dto.Apellido = u.Surname;
         dto.Email = u.Email;
-        dto.FechaNacimiento = u.FechaNacimiento;
+        dto.FechaNacimiento = u.Birthdate;
         dto.Role = u.Role == Role.Admin;
         return dto;
     }
@@ -62,7 +62,7 @@ public class UserService
     public bool UserValid(string email, string password)
     {
         var user = _users.Find(email);
-        if (user != null && user.Contrasenia == password)
+        if (user != null && user.Password == password)
         {
             return true;
         }

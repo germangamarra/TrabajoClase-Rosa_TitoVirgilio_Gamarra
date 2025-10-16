@@ -13,9 +13,9 @@ namespace Services
             var entry = new Auditory()
             {
                 Timestamp = DateTime.UtcNow,
-                Usuario = usuario,
-                Accion = accion,
-                Detalle = detalle
+                User = usuario,
+                Action = accion,
+                Detail = detalle
             };
 
             _logs.Add(entry);

@@ -20,11 +20,11 @@ public class UsuarioTests
         User usuario = new User(Name, Surname, email, Date, Password, Role);
 
         // Assert
-        Assert.AreEqual(Name, usuario.Nombre);
-        Assert.AreEqual(Surname, usuario.Apellido);
+        Assert.AreEqual(Name, usuario.Name);
+        Assert.AreEqual(Surname, usuario.Surname);
         Assert.AreEqual(email, usuario.Email);
-        Assert.AreEqual(new DateTime(2000, 12, 31), usuario.FechaNacimiento);
-        Assert.AreEqual(Password, usuario.Contrasenia);
+        Assert.AreEqual(new DateTime(2000, 12, 31), usuario.Birthdate);
+        Assert.AreEqual(Password, usuario.Password);
         Assert.AreEqual(Role, usuario.Role);
     }
 

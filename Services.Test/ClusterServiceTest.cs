@@ -342,7 +342,7 @@ namespace Services.Test
             _service.RemoveItemFromCluster(new ItemDTO { id = i3.Id, Title = i3.Title });
 
             Assert.AreEqual(2, clus.ClusterItems.Count);
-            Assert.IsTrue(_audit.ObtenerLogs().Any(l => l.Accion.Contains("Ítem eliminado de cluster")));
+            Assert.IsTrue(_audit.ObtenerLogs().Any(l => l.Action.Contains("Ítem eliminado de cluster")));
         }
 
         [TestMethod]
@@ -360,7 +360,7 @@ namespace Services.Test
             _service.RemoveItemFromCluster(new ItemDTO { id = i2.Id, Title = i2.Title });
 
             Assert.AreEqual(0, _catalog.Clusters.Count);
-            Assert.IsTrue(_audit.ObtenerLogs().Any(l => l.Accion.Contains("Cluster eliminado")));
+            Assert.IsTrue(_audit.ObtenerLogs().Any(l => l.Action.Contains("Cluster eliminado")));
         }
         
         

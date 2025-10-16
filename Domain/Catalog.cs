@@ -17,7 +17,6 @@ public class Catalog
             validateTitle(value); 
             _title = value;
         }
-        
     }
 
     public List<Item> Items
