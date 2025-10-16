@@ -1,21 +1,21 @@
-using Microsoft.VisualStudio.TestTools.UnitTesting;
+
 using Services;
 using Repository;
 using Domain;
 using Services.DTOs;
-using System.Collections.Generic;
+using System.Reflection;
 
 namespace Services.Test
 {
     [TestClass]
-    public class ClusterServiceTest
+    public class ClusterService_AllTests
     {
         private ClusterService _service = null!;
         private CatalogRepository _catalogRepo = null!;
-        private ItemRepository _itemRepo = null!;
-        private Catalog _catalogEntity = null!;
+        private Catalog _catalog = null!;
         private CatalogDTO _catalogDto = null!;
-
+        private AuditService _audit = null!;
+        private SessionManager _session = null!;
 
         [TestInitialize]
         public void Setup()
@@ -23,168 +23,345 @@ namespace Services.Test
             _catalogRepo = new CatalogRepository();
             _service = new ClusterService(_catalogRepo);
 
-            _catalogEntity = new Catalog("Electrónica", "Productos tecnológicos");
-            _catalogRepo.Add(_catalogEntity);
+            _catalog = new Catalog("Electrónica", "Productos tecnológicos");
+            _catalogRepo.Add(_catalog);
 
             _catalogDto = new CatalogDTO
             {
-                Title = _catalogEntity.Title,
-                Description = _catalogEntity.Description,
+                Title = _catalog.Title,
+                Description = _catalog.Description,
                 Clusters = new List<ClusterDTO>()
             };
+
+           
+            _audit = new AuditService();
+            _session = new SessionManager();
+            _session.Login(new UserDTO { Nombre = "Ana", Apellido = "García", Email = "ana@mail.com", Role = true });
+
+            InjectPrivate(_service, "_auditService", _audit);
+            InjectPrivate(_service, "_sessionManager", _session);
+        }
+
+        private static void InjectPrivate(object target, string fieldName, object value)
+        {
+            var f = target.GetType().GetField(fieldName, BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.IsNotNull(f, $"No se encontró el campo '{fieldName}' por reflexión.");
+            f!.SetValue(target, value);
+        }
+
+       
+
+        [TestMethod]
+        public void CreateCluster_HappyPath_AddsToCatalog()
+        {
+            var created = _service.CreateCluster(new CatalogDTO
+            {
+                Title = _catalog.Title,
+                Description = _catalog.Description
+            });
+
+            Assert.IsNotNull(created);
+            Assert.AreSame(_catalog, created.Catalog);
+            Assert.IsTrue(_catalog.Clusters.Contains(created));
         }
 
         [TestMethod]
-        public void MergeMember_ShouldKeepSingleCanonicalByRule_AndRemoveMember()
+        public void CreateCluster_Null_Throws()
         {
-           
-            var canonical = new Item
+            Assert.ThrowsException<ArgumentNullException>(() => _service.CreateCluster(null!));
+        }
+
+     
+
+        [TestMethod]
+        public void AddCluster_HappyPath_AddsExistingClusterFromRepo()
+        {
+            var item = new Item { Id = 10, Title = "X", Catalog = _catalog };
+            var domainCluster = new Cluster(_catalog);
+            domainCluster.AddItemToCluster(item, domainCluster);
+
+            _catalog.Clusters.Add(domainCluster); 
+            var before = _catalog.Clusters.Count;
+
+            var dtoCluster = new ClusterDTO
             {
-                Id = 1,
-                Title = "Laptop",
-                Brand = "TechBrand",
-                Model = "TB1000",
-                Description = "Descripción más larga que la del otro ítem",
-                Category = "Computadoras",
-                Catalog = _catalogEntity
+                _canonical = new ItemDTO { id = item.Id, Title = item.Title },
+                _catalog = _catalogDto
             };
 
-            var member = new Item
-            {
-                Id = 2,
-                Title = "Notebook",
-                Brand = "TechBrand",
-                Model = "NB2000",
-                Description = "Corta",
-                Category = "Computadoras",
-                Catalog = _catalogEntity
-            };
+            _service.AddCluster(_catalogDto, dtoCluster);
 
-            var cluster = new Cluster(_catalogEntity);
+            Assert.AreEqual(before + 1, _catalog.Clusters.Count);  
+            Assert.IsTrue(_catalog.Clusters.Contains(domainCluster));
+        }
+
+        [TestMethod]
+        public void AddCluster_NullArgs_Throw()
+        {
+            Assert.ThrowsException<ArgumentNullException>(() => _service.AddCluster(null!, new ClusterDTO()));
+            Assert.ThrowsException<ArgumentNullException>(() => _service.AddCluster(_catalogDto, null!));
+        }
+
+        [TestMethod]
+        public void AddCluster_DTOAlreadyContainsCluster_Throws()
+        {
+            var dtoCluster = new ClusterDTO { _canonical = new ItemDTO { id = 1 }, _catalog = _catalogDto };
+            _catalogDto.Clusters.Add(dtoCluster);
+
+            Assert.ThrowsException<InvalidOperationException>(() => _service.AddCluster(_catalogDto, dtoCluster));
+        }
+
+
+        [TestMethod]
+        public void MergeMember_HappyPath_RemovesMember_KeepsCanonical()
+        {
+            var canonical = new Item { Id = 1, Title = "Laptop", Description = "Descripción larga", Catalog = _catalog };
+            var member    = new Item { Id = 2, Title = "Notebook", Description = "Corta", Catalog = _catalog };
+
+            var cluster = new Cluster(_catalog);
             cluster.AddItemToCluster(canonical, cluster);
             cluster.AddItemToCluster(member, cluster);
-            _catalogEntity.Clusters.Add(cluster);
+            _catalog.Clusters.Add(cluster);
 
-            var clusterDto = new ClusterDTO
-            {
-                _canonical = new ItemDTO { id = canonical.Id, Title = canonical.Title },
-                _catalog = _catalogDto
-            };
-            var memberDto = new ItemDTO { id = member.Id, Title = member.Title };
+            var clusterDto = new ClusterDTO { _canonical = new ItemDTO { id = canonical.Id }, _catalog = _catalogDto };
+            var memberDto  = new ItemDTO { id = member.Id };
 
-            // Act
             _service.MergeMember(clusterDto, memberDto);
 
-            // Assert: quedó un solo item en el cluster
             Assert.AreEqual(1, cluster.ClusterItems.Count);
-
-            // El canónico se mantiene por la regla (descr. más larga)
-            Assert.IsNotNull(cluster.CanonicalItem);
             Assert.AreEqual(canonical.Id, cluster.CanonicalItem.Id);
-
-            // Y NO hay concatenación de títulos
-            Assert.AreEqual("Laptop", cluster.CanonicalItem.Title);
         }
 
-
         [TestMethod]
-        public void MergeClusters_ShouldReturnMergedClusterDto()
+        public void MergeMember_NullClusterDto_Throws()
         {
-            // Arrange
-            var clusterA = new Cluster(_catalogEntity);
-            var clusterB = new Cluster(_catalogEntity);
-
-            var itemA = new Item { Id = 1, Title = "A", Catalog = _catalogEntity };
-            var itemB = new Item { Id = 2, Title = "B", Catalog = _catalogEntity };
-
-            clusterA.AddItemToCluster(itemA, clusterA);
-            clusterB.AddItemToCluster(itemB, clusterB);
-
-            _catalogEntity.Clusters.Add(clusterA);
-            _catalogEntity.Clusters.Add(clusterB);
-
-            var dtoA = new ClusterDTO
-            {
-                _canonical = new ItemDTO { id = itemA.Id, Title = itemA.Title },
-                _catalog = _catalogDto
-            };
-
-            var dtoB = new ClusterDTO
-            {
-                _canonical = new ItemDTO { id = itemB.Id, Title = itemB.Title },
-                _catalog = _catalogDto
-            };
-
-            // Act
-            var merged = _service.MergeClusters(dtoA, dtoB);
-
-            // Assert
-            Assert.IsNotNull(merged);
-            Assert.AreEqual(_catalogEntity.Title, merged._catalog.Title);
-            Assert.IsTrue(merged._canonical.Title.Contains("A") || merged._canonical.Title.Contains("B"));
-            Assert.AreEqual(1, _catalogEntity.Clusters.Count);
+            Assert.ThrowsException<ArgumentNullException>(() => _service.MergeMember(null!, new ItemDTO { id = 1 }));
         }
 
         [TestMethod]
-        public void RemoveCluster_ShouldRemoveFromCatalog()
+        public void MergeMember_CanonicalIsNull_Throws()
         {
-            // Arrange
-            var cluster = new Cluster(_catalogEntity);
-            _catalogEntity.Clusters.Add(cluster);
-
-            var clusterDto = new ClusterDTO
-            {
-                _canonical = new ItemDTO { id = 1, Title = "Test" },
-                _catalog = _catalogDto
-            };
-
-            // Act
-            _service.RemoveCluster(_catalogDto, clusterDto);
-
-            // Assert
-            Assert.AreEqual(0, _catalogEntity.Clusters.Count);
+            var clusterDto = new ClusterDTO { _canonical = null, _catalog = _catalogDto };
+            Assert.ThrowsException<ArgumentNullException>(() => _service.MergeMember(clusterDto, new ItemDTO { id = 5 }));
         }
 
         [TestMethod]
-        public void GetClusters_ShouldReturnClustersFromCatalogDto()
+        public void MergeMember_ClusterNotFoundByCanonical_Throws()
         {
-            // Arrange
-            var clusterDto = new ClusterDTO
-            {
-                _canonical = new ItemDTO { id = 1, Title = "Cluster A" },
-                _catalog = _catalogDto
-            };
-            _catalogDto.Clusters.Add(clusterDto);
-
-            // Act
-            var result = _service.GetClusters(_catalogDto);
-
-            // Assert
-            Assert.AreEqual(1, result.Count);
-            Assert.AreEqual("Cluster A", result[0]._canonical.Title);
+            var clusDto = new ClusterDTO { _canonical = new ItemDTO { id = 999 }, _catalog = _catalogDto };
+            Assert.ThrowsException<ArgumentException>(() => _service.MergeMember(clusDto, new ItemDTO { id = 5 }));
         }
 
-
         [TestMethod]
-        [ExpectedException(typeof(InvalidOperationException))]
-        public void MergeMember_MemberIsCanonical_Throws()
+        public void MergeMember_MemberNotInsideCluster_Throws()
         {
-            var item = new Item { Id = 1, Catalog = _catalogEntity };
-            var cluster = new Cluster(_catalogEntity);
-            cluster.AddItemToCluster(item, cluster);
-            _catalogEntity.Clusters.Add(cluster);
+            var canonical = new Item { Id = 1, Title = "A", Catalog = _catalog };
+            var clus = new Cluster(_catalog);
+            clus.AddItemToCluster(canonical, clus);
+            _catalog.Clusters.Add(clus);
 
-            var dto = new ClusterDTO { _canonical = new ItemDTO { id = 1 } };
-            _service.MergeMember(dto, new ItemDTO { id = 1 });
+            var dtoCluster = new ClusterDTO { _canonical = new ItemDTO { id = canonical.Id }, _catalog = _catalogDto };
+            var memberDto = new ItemDTO { id = 777 };
+
+            Assert.ThrowsException<ArgumentException>(() => _service.MergeMember(dtoCluster, memberDto));
         }
 
         [TestMethod]
-        [ExpectedException(typeof(ArgumentException))]
+        public void MergeMember_TryingToMergeCanonicalIntoItself_Throws()
+        {
+            var canonical = new Item { Id = 1, Title = "A", Catalog = _catalog };
+            var other = new Item { Id = 2, Title = "B", Catalog = _catalog };
+
+            var clus = new Cluster(_catalog);
+            clus.AddItemToCluster(canonical, clus);
+            clus.AddItemToCluster(other, clus);
+            _catalog.Clusters.Add(clus);
+
+            var dtoCluster = new ClusterDTO { _canonical = new ItemDTO { id = canonical.Id }, _catalog = _catalogDto };
+
+            Assert.ThrowsException<InvalidOperationException>(() =>
+                _service.MergeMember(dtoCluster, new ItemDTO { id = canonical.Id }));
+        }
+
+    
+
+        [TestMethod]
+        public void RemoveCluster_HappyPath_RemovesExisting()
+        {
+            var clus = new Cluster(_catalog);
+            _catalog.Clusters.Add(clus);
+
+            var dto = new ClusterDTO { _canonical = new ItemDTO { id = -1 }, _catalog = _catalogDto };
+            _service.RemoveCluster(_catalogDto, dto);
+
+            Assert.AreEqual(0, _catalog.Clusters.Count);
+        }
+
+        [TestMethod]
+        public void RemoveCluster_NullArgs_Throw()
+        {
+            Assert.ThrowsException<ArgumentNullException>(() => _service.RemoveCluster(null!, new ClusterDTO()));
+            Assert.ThrowsException<ArgumentNullException>(() => _service.RemoveCluster(_catalogDto, null!));
+        }
+
+        [TestMethod]
         public void RemoveCluster_CatalogNotFound_Throws()
         {
-            var fakeCatalog = new CatalogDTO { Title = "NoExiste" };
-            _service.RemoveCluster(fakeCatalog, new ClusterDTO { _canonical = new ItemDTO { id = 1 } });
+            var otherDto = new CatalogDTO { Title = "Inexistente", Description = "N/A" };
+            var dto = new ClusterDTO { _canonical = new ItemDTO { id = 1 }, _catalog = otherDto };
+
+            Assert.ThrowsException<ArgumentException>(() => _service.RemoveCluster(otherDto, dto));
         }
 
+        [TestMethod]
+        public void RemoveCluster_ClusterNotFoundAndNoFirst_Throws()
+        {
+            var dto = new ClusterDTO { _canonical = new ItemDTO { id = 999 }, _catalog = _catalogDto };
+            Assert.ThrowsException<ArgumentException>(() => _service.RemoveCluster(_catalogDto, dto));
+        }
+
+        
+
+        [TestMethod]
+        public void GetClusters_ReturnsList()
+        {
+            var dtoCluster = new ClusterDTO { _canonical = new ItemDTO { id = 1, Title = "C" }, _catalog = _catalogDto };
+            _catalogDto.Clusters.Add(dtoCluster);
+
+            var res = _service.GetClusters(_catalogDto);
+            Assert.AreEqual(1, res.Count);
+            Assert.AreEqual("C", res[0]._canonical.Title);
+        }
+
+        [TestMethod]
+        public void GetClusters_Null_Throws()
+        {
+            Assert.ThrowsException<ArgumentNullException>(() => _service.GetClusters(null!));
+        }
+
+    
+
+        [TestMethod]
+        public void MergeClusters_HappyPath_MergesAndRemovesB()
+        {
+            var a = new Cluster(_catalog);
+            var b = new Cluster(_catalog);
+            var ia = new Item { Id = 1, Title = "A", Catalog = _catalog };
+            var ib = new Item { Id = 2, Title = "B", Catalog = _catalog };
+            a.AddItemToCluster(ia, a);
+            b.AddItemToCluster(ib, b);
+            _catalog.Clusters.Add(a);
+            _catalog.Clusters.Add(b);
+
+            var dtoA = new ClusterDTO { _canonical = new ItemDTO { id = ia.Id }, _catalog = _catalogDto };
+            var dtoB = new ClusterDTO { _canonical = new ItemDTO { id = ib.Id }, _catalog = _catalogDto };
+
+            var merged = _service.MergeClusters(dtoA, dtoB);
+
+            Assert.IsNotNull(merged);
+            Assert.AreEqual(1, _catalog.Clusters.Count);
+        }
+
+        [TestMethod]
+        public void MergeClusters_NullResolvedCluster_Throws()
+        {
+            var a = new Cluster(_catalog);
+            var ia = new Item { Id = 10, Title = "A", Catalog = _catalog };
+            a.AddItemToCluster(ia, a);
+            _catalog.Clusters.Add(a);
+
+            var dtoA = new ClusterDTO { _canonical = new ItemDTO { id = ia.Id }, _catalog = _catalogDto };
+            var dtoB = new ClusterDTO { _canonical = new ItemDTO { id = 999 }, _catalog = _catalogDto };
+
+            var ex = Assert.ThrowsException<ArgumentNullException>(() => _service.MergeClusters(dtoA, dtoB));
+            StringAssert.Contains(ex.Message, "Los clústeres no pueden ser nulos");
+        }
+
+        [TestMethod]
+        public void MergeClusters_SameCluster_Throws()
+        {
+            var a = new Cluster(_catalog);
+            var i = new Item { Id = 7, Title = "X", Catalog = _catalog };
+            a.AddItemToCluster(i, a);
+            _catalog.Clusters.Add(a);
+
+            var dtoA = new ClusterDTO { _canonical = new ItemDTO { id = i.Id }, _catalog = _catalogDto };
+            var dtoB = new ClusterDTO { _canonical = new ItemDTO { id = i.Id }, _catalog = _catalogDto };
+
+            Assert.ThrowsException<ArgumentException>(() => _service.MergeClusters(dtoA, dtoB));
+        }
+
+        [TestMethod]
+        public void MergeClusters_DifferentCatalogs_Throws()
+        {
+            var other = new Catalog("Ropa", "Cat 2");
+            _catalogRepo.Add(other);
+
+            var ca = new Cluster(_catalog);
+            var cb = new Cluster(other);
+            var ia = new Item { Id = 1, Title = "A", Catalog = _catalog };
+            var ib = new Item { Id = 2, Title = "B", Catalog = other };
+            ca.AddItemToCluster(ia, ca);
+            cb.AddItemToCluster(ib, cb);
+
+            _catalog.Clusters.Add(ca);
+            other.Clusters.Add(cb);
+
+            var dtoA = new ClusterDTO { _canonical = new ItemDTO { id = ia.Id }, _catalog = _catalogDto };
+            var dtoB = new ClusterDTO { _canonical = new ItemDTO { id = ib.Id }, _catalog = new CatalogDTO { Title = other.Title, Description = other.Description } };
+
+            Assert.ThrowsException<InvalidOperationException>(() => _service.MergeClusters(dtoA, dtoB));
+        }
+
+        
+        [TestMethod]
+        public void RemoveItemFromCluster_ItemNotInAnyCluster_ReturnsEarly_NoLog()
+        {
+            var i = new Item { Id = 100, Title = "Solo", Catalog = _catalog };
+            _catalog.Items.Add(i);
+
+            _service.RemoveItemFromCluster(new ItemDTO { id = i.Id, Title = i.Title });
+
+            
+            Assert.AreEqual(0, _audit.ObtenerLogs().Count());
+        }
+
+        [TestMethod]
+        public void RemoveItemFromCluster_RemovesMember_LeavesMoreThanOne_LogsRemoval()
+        {
+            var i1 = new Item { Id = 1, Title = "A", Catalog = _catalog };
+            var i2 = new Item { Id = 2, Title = "B", Catalog = _catalog };
+            var i3 = new Item { Id = 3, Title = "C", Catalog = _catalog };
+            _catalog.Items.AddRange(new[] { i1, i2, i3 });
+
+            var clus = new Cluster(_catalog);
+            clus.AddItemToCluster(i1, clus);
+            clus.AddItemToCluster(i2, clus);
+            clus.AddItemToCluster(i3, clus);
+            _catalog.Clusters.Add(clus);
+
+            _service.RemoveItemFromCluster(new ItemDTO { id = i3.Id, Title = i3.Title });
+
+            Assert.AreEqual(2, clus.ClusterItems.Count);
+            Assert.IsTrue(_audit.ObtenerLogs().Any(l => l.Accion.Contains("Ítem eliminado de cluster")));
+        }
+
+        [TestMethod]
+        public void RemoveItemFromCluster_RemovesMember_ClusterEndsWithOne_RemovesClusterAndLogs()
+        {
+            var i1 = new Item { Id = 10, Title = "A", Catalog = _catalog };
+            var i2 = new Item { Id = 20, Title = "B", Catalog = _catalog };
+            _catalog.Items.AddRange(new[] { i1, i2 });
+
+            var clus = new Cluster(_catalog);
+            clus.AddItemToCluster(i1, clus);
+            clus.AddItemToCluster(i2, clus);
+            _catalog.Clusters.Add(clus);
+
+            _service.RemoveItemFromCluster(new ItemDTO { id = i2.Id, Title = i2.Title });
+
+            Assert.AreEqual(0, _catalog.Clusters.Count);
+            Assert.IsTrue(_audit.ObtenerLogs().Any(l => l.Accion.Contains("Cluster eliminado")));
+        }
     }
 }

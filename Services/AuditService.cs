@@ -19,7 +19,7 @@ namespace Services
             };
 
             _logs.Add(entry);
-            Console.WriteLine(entry.ToString()); // También lo imprime por consola
+            Console.WriteLine(entry.ToString()); 
         }
 
         public IEnumerable<Auditory> ObtenerLogs()

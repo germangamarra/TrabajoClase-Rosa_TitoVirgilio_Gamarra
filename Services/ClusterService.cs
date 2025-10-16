@@ -23,23 +23,19 @@ public class ClusterService
     {
         if (clusterDto?._canonical == null)
             throw new ArgumentNullException(nameof(clusterDto), "El clúster no puede ser nulo.");
-
-        // Ubicamos el cluster por el id del canónico; si por cualquier razón no lo tuviera,
-        // el repo ya tiene fallback por pertenencia del ítem (FindClusterByCanonicalItemId revisa también ClusterItems).
+        
         var clus = _catalogRepo.FindClusterByCanonicalItemId(clusterDto._canonical.id)
                    ?? throw new ArgumentException("No se encontró el clúster por Id canónico.");
 
-        // Buscar el miembro dentro del cluster
+      
         var member = clus.ClusterItems.FirstOrDefault(i => i.Id == memberDto.id)
                      ?? throw new ArgumentException("El ítem miembro no está en el clúster.");
 
-        // Si te pasan el propio canónico como "member", no hacemos nada/lanza (elegí la política)
+        
         if (clus.CanonicalItem != null && clus.CanonicalItem.Id == member.Id)
             throw new InvalidOperationException("No se puede fusionar el canónico consigo mismo.");
 
-        // “Fusionar” significa: remover el duplicado y mantener un único canónico
-        // (la clase Domain.Cluster debería recalcular el canónico en RemoveItemFromCluster;
-        // si no lo hace, agregalo ahí).
+    
         clus.RemoveItemFromCluster(member);
     }
     
@@ -75,18 +71,17 @@ public class ClusterService
         if (cluster == null)
             throw new ArgumentNullException(nameof(cluster));
 
-        // Buscar el catálogo en el repositorio
+       
         Catalog c = _catalogRepo.FindByTitle(catalog.Title)
                     ?? throw new ArgumentException("Catálogo no encontrado.");
 
-        // 🔹 Buscar el cluster por ID del canónico o, si no tiene, eliminar cualquiera
+        
         Cluster clus = _catalogRepo.FindClusterByCanonicalItemId(cluster._canonical?.id ?? -1)
                        ?? c.Clusters.FirstOrDefault();
 
         if (clus == null)
             throw new ArgumentException("No se encontró el clúster a eliminar.");
-
-        // 🔹 Eliminar el cluster encontrado
+        
         c.Clusters.Remove(clus);
     }
    
