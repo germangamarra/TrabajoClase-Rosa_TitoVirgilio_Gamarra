@@ -252,6 +252,93 @@ namespace Services.Test
                 _service.AgregarItemADuplicadoCluster(itemADTO, itemBDTO, catalogDTO));
         }
         
+[TestMethod]
+        public void AgregarItemADuplicadoCluster_CuandoItemYaEstaEnCluster_AgregaAlMismoClusterYActualizaFlags()
+        {
+            // Arrange
+            var itemA = new Item { Id = 60, Title = "Parlante", Brand = "JBL", Model = "Flip", Description = "Bluetooth", Category = "Audio", Catalog = _catalogEntity };
+            var itemB = new Item { Id = 61, Title = "Parlante JBL", Brand = "JBL", Model = "Flip", Description = "Bluetooth", Category = "Audio", Catalog = _catalogEntity };
+            _catalogEntity.AddItem(itemA);
+            _catalogEntity.AddItem(itemB);
         
+            var cluster = new Cluster(_catalogEntity);
+            cluster.AddItemToCluster(itemA, cluster);
+            _catalogEntity.Clusters.Add(cluster);
+        
+            var itemADTO = new ItemDTO { id = 60 };
+            var itemBDTO = new ItemDTO { id = 61 };
+            var catalogDTO = new CatalogDTO { Title = _catalogEntity.Title };
+        
+            // Act
+            _service.AgregarItemADuplicadoCluster(itemADTO, itemBDTO, catalogDTO);
+        
+            // Assert
+            Assert.IsTrue(cluster.ClusterItems.Contains(itemB), "El ítem B no fue agregado al cluster existente.");
+            Assert.IsTrue(itemA.InCluster && itemB.InCluster, "Los flags InCluster no se actualizaron correctamente.");
+            Assert.AreEqual(cluster.CanonicalItem == itemA, !itemA.NonCanon, "El flag NonCanon de itemA no es correcto.");
+            Assert.AreEqual(cluster.CanonicalItem == itemA, itemB.NonCanon, "El flag NonCanon de itemB no es correcto.");
+        }
+        
+[TestMethod]
+        public void AgregarItemADuplicadoCluster_ClusterExistente_ItemANoEsCanonical_FlagsCorrectos()
+        {
+            // Arrange
+            var itemA = new Item { Id = 70, Title = "Tablet", Brand = "Samsung", Model = "TabA", Description = "Android", Category = "Tablets", Catalog = _catalogEntity };
+            var itemB = new Item { Id = 71, Title = "Tablet Samsung", Brand = "Samsung", Model = "TabA", Description = "Android", Category = "Tablets", Catalog = _catalogEntity };
+            _catalogEntity.AddItem(itemA);
+            _catalogEntity.AddItem(itemB);
+        
+            var cluster = new Cluster(_catalogEntity);
+            cluster.AddItemToCluster(itemA, cluster);
+            cluster.CanonicalItem = itemB; // Forzar que el canonical sea itemB
+            _catalogEntity.Clusters.Add(cluster);
+        
+            var itemADTO = new ItemDTO { id = 70 };
+            var itemBDTO = new ItemDTO { id = 71 };
+            var catalogDTO = new CatalogDTO { Title = _catalogEntity.Title };
+        
+            // Act
+            _service.AgregarItemADuplicadoCluster(itemADTO, itemBDTO, catalogDTO);
+        
+            // Assert
+            Assert.IsFalse(itemB.NonCanon);
+            Assert.IsTrue(itemA.NonCanon);
+        }
+        
+        [TestMethod]
+        public void DeteccionResultadoDTO_GettersYClasification_CubrenTodo()
+        {
+            var catalogo = new CatalogDTO { Title = "Test" };
+            var item1 = new ItemDTO { id = 1 };
+            var item2 = new ItemDTO { id = 2 };
+
+            var dto = new DeteccionResultadoDTO
+            {
+                Catalogo = catalogo,
+                Item1 = item1,
+                Item2 = item2,
+                J_Titulo = 0.85,
+                J_Desc = 0.65,
+                Marca_Eq = 1,
+                Modelo_Eq = 2,
+                Score = 0.8
+            };
+
+            Assert.AreEqual(catalogo, dto.Catalogo);
+            Assert.AreEqual(item1, dto.Item1);
+            Assert.AreEqual(item2, dto.Item2);
+            Assert.AreEqual(0.85, dto.J_Titulo);
+            Assert.AreEqual(0.65, dto.J_Desc);
+            Assert.AreEqual(1, dto.Marca_Eq);
+            Assert.AreEqual(2, dto.Modelo_Eq);
+            Assert.AreEqual(0.8, dto.Score);
+            Assert.AreEqual("Duplicado sugerido", dto.Clasification);
+
+            dto.Score = 0.65;
+            Assert.AreEqual("Posible duplicado", dto.Clasification);
+
+            dto.Score = 0.5;
+            Assert.AreEqual("Sin relación", dto.Clasification);
+        }
     }
 }
