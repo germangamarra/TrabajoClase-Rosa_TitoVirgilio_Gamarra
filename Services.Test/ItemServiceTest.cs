@@ -1,9 +1,6 @@
-using Microsoft.VisualStudio.TestTools.UnitTesting;
-using Services;
 using Repository;
 using Domain;
 using Services.DTOs;
-using System.Collections.Generic;
 
 namespace Services.Test
 {
@@ -20,16 +17,13 @@ namespace Services.Test
         [TestInitialize]
         public void Setup()
         {
-            // Crear repositorios y dependencias necesarias
             _catalogRepo = new CatalogRepository();
             _duplicateService = new DetecDuplicateService(new DeteccionRepository(), _catalogRepo);
             _auditService = new AuditService();
             _session = new SessionManager();
 
-            // Crear el servicio principal con todas las dependencias
             _service = new ItemService(_duplicateService, _auditService, _session, _catalogRepo);
 
-            // Crear y registrar un catálogo de prueba
             _catalogEntity = new Catalog("Catálogo Principal", "Descripción principal");
             _catalogRepo.Add(_catalogEntity);
         }

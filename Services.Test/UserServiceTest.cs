@@ -9,8 +9,8 @@ public class UserServiceTest
     [TestMethod]
     public void CreateUser_WhenValidUser_ShouldAddToRepository()
     {
-        var repository = new UserRepository();
-        var service = new UserService(repository);
+        var repo = new UserRepository();
+        var service = new UserService(repo);
         string name = "Juan";
         string surname = "Pérez";
         string email = "juanperez@mail.com";
@@ -20,7 +20,6 @@ public class UserServiceTest
         service.CreateUser(name, surname, email, date, password, true);
 
         var users = service.GetAllUsers();
-        //Siempre creo un usuario admin por defecto en el repositorio;
         Assert.AreEqual(2, users.Count);
         Assert.AreEqual("Juan", users[1].Name);
     }

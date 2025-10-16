@@ -318,9 +318,9 @@
             _userList = Users.GetAllUsers();
 
          
-            string usuarioActual = Session.GetCurrentUserName();
-            string detalle = $"Edición de usuario '{e_name} {e_surname}' email actualizado a '{e_email.ToLower()}' y rol '{(e_role ? "Admin" : "Editor")}'";
-            AuditService.Register(usuarioActual, "Edición de usuario", detalle);
+            string usercurrent = Session.GetCurrentUserName();
+            string detail = $"Edición de usuario '{e_name} {e_surname}' email actualizado a '{e_email.ToLower()}' y rol '{(e_role ? "Admin" : "Editor")}'";
+            AuditService.Register(usercurrent, "Edición de usuario", detail);
 
             CloseEditModal();
             StateHasChanged();
