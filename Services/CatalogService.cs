@@ -12,7 +12,6 @@ public class CatalogService
     private readonly SessionManager _sessionManager;
     private DeteccionRepository _repoDuplicados = new DeteccionRepository();
     private CatalogRepository _catalogRepository;
-    private ItemRepository _itemRepository;
     private int _internalSequence = 1;
     
     public CatalogService(CatalogRepository catalogRepository, AuditService auditService, SessionManager sessionManager)

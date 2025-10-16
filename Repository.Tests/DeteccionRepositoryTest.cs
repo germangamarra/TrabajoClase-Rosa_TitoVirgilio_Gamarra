@@ -7,7 +7,7 @@ using Domain;
 public class DeteccionRepositoryTest
 {
     [TestMethod]
-    public void GuardarDeteccion_AgregaElemento()
+    public void SaveDetection_ShouldAddElement()
     {
         var repo = new DeteccionRepository();
         var resultado = new DeteccionResultado(/* inicializa con datos válidos */);
@@ -18,7 +18,7 @@ public class DeteccionRepositoryTest
     }
 
     [TestMethod]
-    public void EliminarDeteccion_EliminaElemento()
+    public void DeleteDetection_ShouldRemoveElement()
     {
         var repo = new DeteccionRepository();
         var resultado = new DeteccionResultado(/* inicializa con datos válidos */);
@@ -30,7 +30,7 @@ public class DeteccionRepositoryTest
     }
 
     [TestMethod]
-    public void Limpiar_EliminaTodos()
+    public void CleanDetect_ShouldRemoveAllElements()
     {
         var repo = new DeteccionRepository();
 

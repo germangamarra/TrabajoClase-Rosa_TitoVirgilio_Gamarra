@@ -15,14 +15,14 @@ public class UserRepository
         Add(admin);
     }
     
-    public void Add(User usuario)
+    public void Add(User user)
     {
-        bool emailExists = _users.Any(u => u.Email == usuario.Email);
+        bool emailExists = _users.Any(u => u.Email == user.Email);
         if (emailExists)
         {
             throw new ArgumentException("Email already exists");
         }
-        _users.Add(usuario);
+        _users.Add(user);
     }
 
     public List<User> GetUsers()
@@ -72,8 +72,8 @@ public void DeleteUser(string email)
         }
 
         int indexOfUser = _users.FindIndex(u => u.Email == oldEmail);
-        bool PasswordWasNotChanged = "ContraseñaNoCambio123!__" == user.Password;
-        if (PasswordWasNotChanged)
+        bool passwordWasNotChanged = "ContraseñaNoCambio123!__" == user.Password;
+        if (passwordWasNotChanged)
         {
             user.Password = existingUser.Password;
         }
