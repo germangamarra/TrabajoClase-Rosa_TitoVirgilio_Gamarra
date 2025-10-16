@@ -1,4 +1,3 @@
-using System.Collections.Immutable;
 using Domain;
 using Repository;
 using Services.DTOs;
@@ -10,7 +9,6 @@ public class CatalogService
     
     private readonly AuditService _auditService;
     private readonly SessionManager _sessionManager;
-    private DeteccionRepository _repoDuplicados = new DeteccionRepository();
     private CatalogRepository _catalogRepository;
     private int _internalSequence = 1;
     

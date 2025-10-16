@@ -30,12 +30,10 @@ public class CsvService
             if (lines.Count == 0)
                 throw new Exception("CSV vacío.");
 
-            // Validar encabezados
             const string expectedHeader = "id,titulo,marca,modelo,descripcion,categoria,catalogo";
             if (lines[0].Trim().ToLower() != expectedHeader)
                 throw new Exception($"Encabezados inválidos. Deben ser: {expectedHeader}");
 
-            // Primera pasada: recopilar IDs explícitos
             var csvIds = new List<int>();
             foreach (var l in lines.Skip(1))
             {
@@ -48,10 +46,8 @@ public class CsvService
                     csvIds.Add(int.Parse(idStr));
             }
 
-            // Calcular el nextId usando CatalogService
             int nextId = _catalogService.GetNextItemId(csvIds);
 
-            // Segunda pasada: procesar cada línea
             var importedItems = new List<Item>();
             var idsSet = new HashSet<int>();
 
@@ -74,7 +70,6 @@ public class CsvService
                 if (!idsSet.Add(id))
                     throw new Exception($"Id duplicado: {id}");
 
-                // Crear catálogo automáticamente si no existe
                 var catalog = _catalogService.GetCatalogByTitleEntity(catalogoTitulo);
                 if (catalog == null)
                 {

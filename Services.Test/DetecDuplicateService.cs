@@ -45,7 +45,7 @@ namespace Services.Test
             _catalogEntity.AddItem(itemB);
 
             // Act
-            var resultados = _service.DetectarDuplicadosEnSistema();
+            var resultados = _service.DetectDuplicatesInSystem();
             var detecciones = _deteccionRepo.GetAllDetects(); // <-- ahora usamos ObtenerTodas
 
             // Assert
@@ -73,7 +73,7 @@ namespace Services.Test
             _catalogEntity.AddItem(item2);
 
             // Act
-            _service.DetectarDuplicadosEnSistema();
+            _service.DetectDuplicatesInSystem();
             var detecciones = _deteccionRepo.GetAllDetects();
 
             // Assert
@@ -102,7 +102,7 @@ namespace Services.Test
             _catalogEntity.AddItem(item2);
 
             // Act
-            _service.DetectarDuplicadosEnSistema();
+            _service.DetectDuplicatesInSystem();
             var found = _service.SearchIdInDetections(999);
 
             // Assert
@@ -128,8 +128,8 @@ namespace Services.Test
             _catalogEntity.AddItem(itemB);
 
             // Act
-            _service.DetectarDuplicadosEnSistema();
-            _service.DetectarDuplicadosEnSistema(); // Ejecutar nuevamente para probar duplicación
+            _service.DetectDuplicatesInSystem();
+            _service.DetectDuplicatesInSystem(); // Ejecutar nuevamente para probar duplicación
             var detecciones = _deteccionRepo.GetAllDetects();
 
             // Assert
@@ -154,12 +154,12 @@ namespace Services.Test
             _catalogEntity.AddItem(itemA);
             _catalogEntity.AddItem(itemB);
 
-            var resultados = _service.DetectarDuplicadosEnSistema();
+            var resultados = _service.DetectDuplicatesInSystem();
             var resultadoDTO = resultados.First();
 
             // Act
-            _service.EliminarDeteccion(resultadoDTO);
-            var resultadosFiltrados = _service.DetectarDuplicadosEnSistema();
+            _service.DeleteDetection(resultadoDTO);
+            var resultadosFiltrados = _service.DetectDuplicatesInSystem();
 
             // Assert
             Assert.IsFalse(resultadosFiltrados.Any(r =>
@@ -184,7 +184,7 @@ namespace Services.Test
             _catalogEntity.AddItem(itemA);
             _catalogEntity.AddItem(itemB);
 
-            var resultados = _service.DetectarDuplicadosEnSistema();
+            var resultados = _service.DetectDuplicatesInSystem();
 
             // Act
             var deteccionInexistenteDTO = new DeteccionResultadoDTO
@@ -192,10 +192,10 @@ namespace Services.Test
                 Item1 = new ItemDTO { id = 999 },
                 Item2 = new ItemDTO { id = 998 }
             };
-            _service.EliminarDeteccion(deteccionInexistenteDTO);
+            _service.DeleteDetection(deteccionInexistenteDTO);
 
             // Assert
-            var resultadosDespues = _service.DetectarDuplicadosEnSistema();
+            var resultadosDespues = _service.DetectDuplicatesInSystem();
             Assert.AreEqual(resultados.Count, resultadosDespues.Count);
         }
 
@@ -209,7 +209,7 @@ namespace Services.Test
             _catalogEntity.AddItem(itemB);
         
             // Act
-            var resultados = _service.DetectarDuplicadosEnSistema();
+            var resultados = _service.DetectDuplicatesInSystem();
         
             // Assert
             Assert.AreEqual(0, resultados.Count);
@@ -229,7 +229,7 @@ namespace Services.Test
             var catalogDTO = new CatalogDTO { Title = _catalogEntity.Title };
         
             // Act
-            _service.AgregarItemADuplicadoCluster(itemADTO, itemBDTO, catalogDTO);
+            _service.AddItemToDuplicateCluster(itemADTO, itemBDTO, catalogDTO);
         
             // Assert
             var cluster = _catalogEntity.Clusters.FirstOrDefault();
@@ -249,7 +249,7 @@ namespace Services.Test
         
             // Act & Assert
             Assert.ThrowsException<ArgumentException>(() =>
-                _service.AgregarItemADuplicadoCluster(itemADTO, itemBDTO, catalogDTO));
+                _service.AddItemToDuplicateCluster(itemADTO, itemBDTO, catalogDTO));
         }
         
 [TestMethod]
@@ -270,7 +270,7 @@ namespace Services.Test
             var catalogDTO = new CatalogDTO { Title = _catalogEntity.Title };
         
             // Act
-            _service.AgregarItemADuplicadoCluster(itemADTO, itemBDTO, catalogDTO);
+            _service.AddItemToDuplicateCluster(itemADTO, itemBDTO, catalogDTO);
         
             // Assert
             Assert.IsTrue(cluster.ClusterItems.Contains(itemB), "El ítem B no fue agregado al cluster existente.");
@@ -298,7 +298,7 @@ namespace Services.Test
             var catalogDTO = new CatalogDTO { Title = _catalogEntity.Title };
         
             // Act
-            _service.AgregarItemADuplicadoCluster(itemADTO, itemBDTO, catalogDTO);
+            _service.AddItemToDuplicateCluster(itemADTO, itemBDTO, catalogDTO);
         
             // Assert
             Assert.IsFalse(itemB.NonCanon);

@@ -18,11 +18,11 @@ public class DetecDuplicateService
         _catalogRepo = catalogRepo;
     }
 
-    public List<DeteccionResultadoDTO> DetectarDuplicadosEnSistema()
+    public List<DeteccionResultadoDTO> DetectDuplicatesInSystem()
     {
         _repo.CleanDetect();
         List<Catalog> catalogos = _catalogRepo.GetCatalog();
-        var resultadosRet = new List<DeteccionResultadoDTO>();
+        var resultsRet = new List<DeteccionResultadoDTO>();
         foreach (var catalogo in catalogos)
         {
             var items = catalogo.Items;
@@ -88,24 +88,24 @@ public class DetecDuplicateService
                     if (score >= 0.6)
                     {
                         _repo.SaveDetection(resultado); 
-                        resultadosRet.Add(resultadoDTO);
+                        resultsRet.Add(resultadoDTO);
                     }
                    }
                 }
             }
         }
 
-        return resultadosRet.Where(r => !_descartados.Contains(r.Item1.id) && !_descartados.Contains(r.Item2.id))
+        return resultsRet.Where(r => !_descartados.Contains(r.Item1.id) && !_descartados.Contains(r.Item2.id))
             .Distinct()
             .ToList();
     }
 
    
-    public void EliminarDeteccion(DeteccionResultadoDTO resultado)
+    public void DeleteDetection(DeteccionResultadoDTO result)
     {
        
-        _descartados.Add(resultado.Item1.id);
-        _descartados.Add(resultado.Item2.id);
+        _descartados.Add(result.Item1.id);
+        _descartados.Add(result.Item2.id);
     }
 
    
@@ -115,9 +115,9 @@ public class DetecDuplicateService
         return _repo.SearchIdInDetections(id);
     }
     
-    public void AgregarItemADuplicadoCluster(ItemDTO itemA, ItemDTO itemB, CatalogDTO catalogo)
+    public void AddItemToDuplicateCluster(ItemDTO itemA, ItemDTO itemB, CatalogDTO catalog)
     {
-        Catalog c = _catalogRepo.FindByTitle(catalogo.Title);
+        Catalog c = _catalogRepo.FindByTitle(catalog.Title);
         Item itemAEntity = c.Items.FirstOrDefault(i => i.Id == itemA.id);
         Item itemBEntity = c.Items.FirstOrDefault(i => i.Id == itemB.id);
         
@@ -145,12 +145,12 @@ public class DetecDuplicateService
         }
         else
         {
-            var nuevoCluster = new Cluster(c);
+            var newCluster = new Cluster(c);
             itemAEntity.InCluster = true;
             itemBEntity.InCluster = true;
-            nuevoCluster.AddItemToCluster(itemAEntity, nuevoCluster);
-            nuevoCluster.AddItemToCluster(itemBEntity, nuevoCluster);
-            if (nuevoCluster.CanonicalItem == itemAEntity)
+            newCluster.AddItemToCluster(itemAEntity, newCluster);
+            newCluster.AddItemToCluster(itemBEntity, newCluster);
+            if (newCluster.CanonicalItem == itemAEntity)
             {
                 itemBEntity.NonCanon = true;
                 itemAEntity.NonCanon = false;
@@ -161,7 +161,7 @@ public class DetecDuplicateService
                 itemAEntity.NonCanon = true;
             }
 
-            c.Clusters.Add(nuevoCluster);
+            c.Clusters.Add(newCluster);
         }
     }
     

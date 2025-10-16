@@ -82,14 +82,14 @@ else
     {
         _resultados.Clear(); // Limpia la lista antes de agregar nuevos resultados
         var catalogos = Catalogs.GetAllCatalogs();
-        _resultados = DuplicateService.DetectarDuplicadosEnSistema();
+        _resultados = DuplicateService.DetectDuplicatesInSystem();
     }
     
     private void ConfirmarDuplicado(DeteccionResultadoDTO resultado)
     {
         try
         {
-            DuplicateService.AgregarItemADuplicadoCluster(resultado.Item1, resultado.Item2, resultado.Catalog);
+            DuplicateService.AddItemToDuplicateCluster(resultado.Item1, resultado.Item2, resultado.Catalog);
 
             
             string usuario = Session.GetCurrentUserName();
@@ -98,7 +98,7 @@ else
 
             _resultados.Remove(resultado);
             _resultados.Clear();
-            _resultados = DuplicateService.DetectarDuplicadosEnSistema();
+            _resultados = DuplicateService.DetectDuplicatesInSystem();
             
         }
         catch (Exception ex)
@@ -112,7 +112,7 @@ else
         try
         {
             _resultados.Remove(resultado);
-            DuplicateService.EliminarDeteccion(resultado);
+            DuplicateService.DeleteDetection(resultado);
 
           
             string usuario = Session.GetCurrentUserName();
