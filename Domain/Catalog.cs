@@ -47,6 +47,8 @@ private void validateTitle(string value)
     {
         if (value != null && value.Length > 400)
             throw new ArgumentException("La descripción debe de tener entre 1 y 400 caracteres.");
+        
+   
     }
     
     

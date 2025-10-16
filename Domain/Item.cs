@@ -29,6 +29,9 @@ public class Item
 
         if (value.Length > MaxTitleLength)
             throw new ArgumentException("El título debe tener entre 1 y 120 caracteres.");
+        
+       
+        
 
     }
 
