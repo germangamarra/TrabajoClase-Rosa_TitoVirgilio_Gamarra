@@ -4,7 +4,7 @@ namespace Services;
 
 public class SessionManager
 {
-    private UserDTO? _currentUser = null;
+    private UserDTO? _currentUser;
 
     public void Login(UserDTO user)
     {
