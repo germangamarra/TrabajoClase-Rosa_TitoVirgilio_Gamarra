@@ -126,7 +126,7 @@ else
     {
         try
         {
-            Catalogs.AddItemToCatalog(_name.ToUpper(), _brand.ToUpper(), _model.ToUpper(), _description.ToUpper(), _category.ToUpper(), _selectedCatalog);
+            Catalogs.AddItemToCatalog(_name, _brand, _model, _description, _category, _selectedCatalog);
 
             _name = _description = _model = _brand = _category = _selectedCatalog = string.Empty;
             _error = string.Empty;

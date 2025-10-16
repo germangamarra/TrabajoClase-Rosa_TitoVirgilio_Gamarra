@@ -25,8 +25,14 @@
         }
     }
 
-    private bool SonIguales(string valor1, string valor2) => valor1 == valor2;
-    
+    private bool SonIguales(string valor1, string valor2)
+    {
+        if (valor1 == null && valor2 == null) return true;
+        if (valor1 == null || valor2 == null) return false;
+
+        return valor1.Trim().ToLowerInvariant() == valor2.Trim().ToLowerInvariant();
+    }
+
     void Close() => Nav.NavigateTo("/Deteccion");
 }
 
