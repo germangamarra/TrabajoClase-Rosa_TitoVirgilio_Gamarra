@@ -39,11 +39,9 @@ public class SessionManagerTests
         
         var sm = new SessionManager();
         var admin = MakeUser(role: true);
-
-        /
+        
         sm.Login(admin);
-
-        /
+        
         Assert.IsTrue(sm.IsAdmin());
        
         Assert.AreEqual(sm.IsAdmin(), sm.GetRole());
