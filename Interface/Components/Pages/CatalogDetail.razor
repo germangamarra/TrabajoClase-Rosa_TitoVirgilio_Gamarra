@@ -243,8 +243,9 @@ else
     {
         try
         {
-            _items.Remove(item);
+            
             Catalogs.DeleteItem(item);
+            _items = Catalogs.GetAllItemsFromCatalog(_catalog);
             StateHasChanged();
             
         }

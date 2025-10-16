@@ -185,24 +185,7 @@ public class CatalogService
     public List<ItemDTO> GetAllItemsFromCatalog(CatalogDTO catalogo)
     {
         Catalog c = _catalogRepository.FindByTitle(catalogo.Title);
-        List<Item> items = c.Items;
-        List<ItemDTO> itemsDTO = new List<ItemDTO>();
-        foreach (var i in items)
-        {
-            ItemDTO itemDTO = new ItemDTO
-            {
-                id = i.Id,
-                Title = i.Title,
-                Brand = i.Brand,
-                Model = i.Model,
-                Description = i.Description,
-                Category = i.Category,
-                NonCanon = i.NonCanon,
-                InCluster = i.InCluster,
-            };
-            itemsDTO.Add(itemDTO);
-            
-        }
+        List<ItemDTO> itemsDTO = c.Items.Select(i=> new ItemDTO(i)).ToList();
         return itemsDTO;
     }
     public List<ItemDTO> GetAllItemsFromCatalog(Catalog catalogo)
@@ -266,9 +249,9 @@ public class CatalogService
     {
        
             var catalog = GetCatalogByTitleEntity(itemDto.Catalog.Title);
+            
             var item = catalog.Items.FirstOrDefault(i => i.Id == itemDto.id);
 
-            
             
                 catalog.Items.Remove(item);
 
