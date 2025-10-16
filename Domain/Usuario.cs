@@ -2,34 +2,40 @@ using System.Net.Mail;
 using System.Text.RegularExpressions;
 
 namespace Domain;
-
-public class Usuario
+public enum Role
 {
-    private string _nombre;
-    private string _apellido;
+    Admin,
+    Editor
+}
+public class User
+{
+    
+    private string _name;
+    private string _surname;
     private string _email;
-    private DateTime _fecha;
-    private string _contrasenia;
-    private bool _role;
+    private DateTime _date;
+    private string _password;
+    private Role _role;
 
-    public string Nombre
+
+    public string Name
     {
-        get => _nombre;
+        get => _name;
         set
         {
             if (string.IsNullOrEmpty(value))
                 throw new ArgumentException("Name can not be empty");
-            _nombre = value;
+            _name = value;
         }
     }
 
-    public string Apellido {
-        get => _apellido;
+    public string Surname {
+        get => _surname;
         set
         {
             if (string.IsNullOrEmpty(value))
                 throw new ArgumentException("Surname can not be empty");
-            _apellido = value;
+            _surname = value;
         }
         
     }
@@ -46,9 +52,16 @@ public class Usuario
         }
     }
 
-    private static bool IsValidEmail(string mail)
+    public static bool IsValidEmail(string mail)
     {
         if (string.IsNullOrWhiteSpace(mail))
+            return false;
+
+        mail = mail.Trim();
+
+        // Expresión regular básica para email
+        var regex = new Regex(@"^[^@\s]+@[^@\s]+\.[^@\s]+$");
+        if (!regex.IsMatch(mail))
             return false;
 
         try
@@ -61,27 +74,30 @@ public class Usuario
             return false;
         }
     }
-    public DateTime FechaNacimiento
+
+
+
+    public DateTime Birthdate
     {
-        get => _fecha;
+        get => _date;
         set
         {
             if (value == DateTime.MinValue)
                 throw new ArgumentException("Date can not be empty");
             if (value > DateTime.Now)
                 throw new ArgumentException("Date can not be in the future");
-            _fecha = value;
+            _date = value;
         }
     }
 
-    public string Contrasenia
+    public string Password
     {
-        get => _contrasenia;
+        get => _password;
         set
         {
             if (!IsValidPassword(value))
                 throw new ArgumentException("Password should have one uppercase letter, one lowercase letter, one number, one special character, and be at least 8 characters long");
-            _contrasenia = value;
+            _password = value;
         }
     }
     
@@ -98,23 +114,34 @@ public class Usuario
 
         return hasUpper && hasLower && hasDigit && hasSpecial;
     }
-    public bool Role
+   
+    public Role Role
     {
         get => _role;
-        set
-        {
-            _role = value;
-        }
+        set => _role = value;
     }
+    
 
-        public Usuario(string nombre, string apellido, string email, DateTime fechaNacimiento, string contrasenia, bool  role)
-        {
-            Nombre = nombre;
-            Apellido = apellido;
+        public User(string name, string surname, string email, DateTime birthdate, string password, Role role) {
+            Name = name;
+            Surname = surname;
             Email = email;
-            FechaNacimiento = fechaNacimiento;
-            Contrasenia = contrasenia;
+            Birthdate = birthdate;
+            Password = password;
             Role = role;
         }
     
+        public override bool Equals(object obj)
+        {
+            if (obj is User other)
+                return this.Email == other.Email;
+            return false;
+        }
+
+        public override int GetHashCode()
+        {
+            return Email.GetHashCode();
+        }
+        
+        
 }

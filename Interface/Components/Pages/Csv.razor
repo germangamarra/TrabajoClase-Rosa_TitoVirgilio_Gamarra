@@ -1,0 +1,32 @@
+@page "/Csv"
+@using Services
+@inject CsvService CsvService
+
+<h3>Importar ítems desde CSV</h3>
+
+
+@if (!string.IsNullOrEmpty(message))
+{
+    <div class="alert alert-info mt-3">@message</div>
+}
+<InputFile OnChange="HandleFileSelected" />
+
+@code {
+    private string? message;
+
+    private async Task HandleFileSelected(InputFileChangeEventArgs e)
+    {
+        try
+        {
+            var file = e.File;
+            using var stream = file.OpenReadStream(maxAllowedSize: 1024 * 1024); // 1 MB máximo
+            var items = await CsvService.ImportCsvAsync(stream); // ✅ async
+
+            message = $"Se importaron {items.Count} ítems correctamente.";
+        }
+        catch (Exception ex)
+        {
+            message = $"Error: {ex.Message}";
+        }
+    }
+}

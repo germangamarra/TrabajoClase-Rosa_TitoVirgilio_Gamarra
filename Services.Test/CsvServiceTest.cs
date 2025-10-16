@@ -1,0 +1,151 @@
+using System.Text;
+using Repository;
+using Services;
+
+namespace Services.Test;
+
+[TestClass]
+public class CsvServiceTest
+{
+    
+ private CatalogService _catalogService;
+        private CsvService _csvService;
+
+        [TestInitialize]
+        public void Setup()
+        {
+            _catalogService = new CatalogService(new CatalogRepository(), new AuditService(), new SessionManager());
+            _csvService = new CsvService(_catalogService);
+        }
+
+        private Stream CreateCsvStream(string content)
+        {
+            var bytes = Encoding.UTF8.GetBytes(content);
+            return new MemoryStream(bytes);
+        }
+
+        [TestMethod]
+        public async Task ImportCsvAsync_ShouldImportCorrectlyAValidCsv()
+        {
+            // Arrange
+            string csv = 
+@"id,titulo,marca,modelo,descripcion,categoria,catalogo
+1,Monitor LG,LG,M24,Monitor FullHD,Periféricos,Electrónica
+2,Mouse Logitech,Logitech,M185,Mouse inalámbrico,Periféricos,Electrónica";
+
+            using var stream = CreateCsvStream(csv);
+
+            // Act
+            var items = await _csvService.ImportCsvAsync(stream);
+
+            // Assert
+            Assert.AreEqual(2, items.Count);
+            Assert.AreEqual("Monitor LG", items[0].Title);
+            Assert.AreEqual("Mouse Logitech", items[1].Title);
+
+            var catalog = _catalogService.GetCatalogByTitleEntity("Electrónica");
+            Assert.IsNotNull(catalog);
+            Assert.AreEqual(2, catalog.Items.Count);
+        }
+
+        [TestMethod]
+        [ExpectedException(typeof(System.Exception))]
+        public async Task ImportCsvAsync_ShouldFailIfInvalidHeaders()
+        {
+            
+            string csv =
+@"id,titulo,marca,modelo,descripcion,categoria
+1,Monitor LG,LG,M24,Monitor FullHD,Periféricos";
+
+            using var stream = CreateCsvStream(csv);
+
+         
+            await _csvService.ImportCsvAsync(stream);
+        }
+
+        [TestMethod]
+        [ExpectedException(typeof(System.Exception))]
+        public async Task ImportCsvAsync_ShouldFailIfRequiredFieldIsEmpty()
+        {
+            string csv =
+@"id,titulo,marca,modelo,descripcion,categoria,catalogo
+1,,LG,M24,Monitor FullHD,Periféricos,Electrónica";
+
+            using var stream = CreateCsvStream(csv);
+
+            await _csvService.ImportCsvAsync(stream);
+        }
+
+        [TestMethod]
+        [ExpectedException(typeof(System.Exception))]
+        public async Task ImportCsvAsync_ShouldFailIfDuplicateId()
+        {
+            string csv =
+@"id,titulo,marca,modelo,descripcion,categoria,catalogo
+1,Monitor LG,LG,M24,Monitor FullHD,Periféricos,Electrónica
+1,Mouse Logitech,Logitech,M185,Mouse inalámbrico,Periféricos,Electrónica";
+
+            using var stream = CreateCsvStream(csv);
+            
+            await _csvService.ImportCsvAsync(stream);
+        }
+
+        [TestMethod]
+        public async Task ImportCsvAsync_ShouldCreateCatalogIfItDoesNotExist()
+        {
+            // Arrange
+            string csv =
+@"id,titulo,marca,modelo,descripcion,categoria,catalogo
+1,Monitor LG,LG,M24,Monitor FullHD,Periféricos,NuevoCatalogo";
+
+            using var stream = CreateCsvStream(csv);
+
+            // Act
+            var items = await _csvService.ImportCsvAsync(stream);
+
+            // Assert
+            var catalog = _catalogService.GetCatalogByTitleEntity("NuevoCatalogo");
+            Assert.IsNotNull(catalog);
+            Assert.AreEqual("NuevoCatalogo", catalog.Title);
+            Assert.AreEqual(1, catalog.Items.Count);
+            Assert.AreEqual(items[0], catalog.Items[0]);
+        }
+
+        [TestMethod]
+        [ExpectedException(typeof(System.Exception))]
+        public async Task ImportCsvAsync_ShouldFailIfMoreThan15Items()
+        {
+            // Arrange
+            var sb = new StringBuilder();
+            sb.AppendLine("id,titulo,marca,modelo,descripcion,categoria,catalogo");
+            for (int i = 1; i <= 16; i++)
+            {
+                sb.AppendLine($"{i},Item{i},Marca{i},M{i},Descripcion{i},Categoria{i},Catalogo{i}");
+            }
+
+            using var stream = CreateCsvStream(sb.ToString());
+
+            // Act
+            await _csvService.ImportCsvAsync(stream);
+        }
+
+        [TestMethod]
+        public async Task ImportCsvAsync_ShouldAutomaticallyAssignIdsIfNotProvided()
+        {
+            // Arrange
+            string csv =
+@"id,titulo,marca,modelo,descripcion,categoria,catalogo
+,Monitor LG,LG,M24,Monitor FullHD,Periféricos,Electrónica
+,Mouse Logitech,Logitech,M185,Mouse inalámbrico,Periféricos,Electrónica";
+
+            using var stream = CreateCsvStream(csv);
+
+            // Act
+            var items = await _csvService.ImportCsvAsync(stream);
+
+            // Assert
+            Assert.AreEqual(2, items.Count);
+            Assert.AreEqual(1, items[0].Id);
+            Assert.AreEqual(2, items[1].Id);
+        }
+    }

@@ -1,0 +1,95 @@
+@page "/CompararItems/{catalogTitle}/{item1Id:int}/{item2Id:int}"
+@using Services
+@using Services.DTOs
+@inject CatalogService Catalogs
+@inject ItemService ItemService
+@inject NavigationManager Nav
+
+
+
+@code {
+    [Parameter] public string catalogTitle { get; set; }
+    [Parameter] public int item1Id { get; set; }
+    [Parameter] public int item2Id { get; set; }
+
+    private ItemDTO item1;
+    private ItemDTO item2;
+
+    protected override void OnInitialized()
+    {
+        var catalog = Catalogs.GetAllCatalogs().FirstOrDefault(c => c.Title == catalogTitle);
+        if (catalog != null)
+        {
+            item1 = ItemService.GetItemById(catalog, item1Id);
+            item2 = ItemService.GetItemById(catalog, item2Id);
+        }
+    }
+
+    private bool SonIguales(string valor1, string valor2)
+    {
+        if (valor1 == null && valor2 == null) return true;
+        if (valor1 == null || valor2 == null) return false;
+
+        return valor1.Trim().ToLowerInvariant() == valor2.Trim().ToLowerInvariant();
+    }
+
+    void Close() => Nav.NavigateTo("/Deteccion");
+}
+
+
+<style>
+    .atributo-igual {
+        background-color: #d4f8e8;
+        color: #218838;
+        font-weight: bold;
+        text-decoration: underline;
+    }
+</style>
+
+<h3 class="text-center my-4">Comparación de Ítems</h3>
+@if (item1 != null && item2 != null)
+{
+    <table class="table table-bordered">
+        <thead>
+        <tr>
+            <th>Atributo</th>
+            <th>Ítem 1</th>
+            <th>Ítem 2</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr class="@(SonIguales(item1.Title, item2.Title) ? "atributo-igual" : "")">
+            <td>Título</td>
+            <td>@item1.Title</td>
+            <td>@item2.Title</td>
+        </tr>
+        <tr class="@(SonIguales(item1.Description, item2.Description) ? "atributo-igual" : "")">
+            <td>Descripción</td>
+            <td>@item1.Description</td>
+            <td>@item2.Description</td>
+        </tr>
+        <tr class="@(SonIguales(item1.Brand, item2.Brand) ? "atributo-igual" : "")">
+            <td>Marca</td>
+            <td>@item1.Brand</td>
+            <td>@item2.Brand</td>
+        </tr>
+        <tr class="@(SonIguales(item1.Model, item2.Model) ? "atributo-igual" : "")">
+            <td>Modelo</td>
+            <td>@item1.Model</td>
+            <td>@item2.Model</td>
+        </tr>
+        <tr class="@(SonIguales(item1.Category, item2.Category) ? "atributo-igual" : "")">
+            <td>Categoría</td>
+            <td>@item1.Category</td>
+            <td>@item2.Category</td>
+        </tr>
+        </tbody>
+    </table>
+    <div class="text-end mt-3">
+        <button class="btn btn-outline-secondary" @onclick="Close">Cerrar</button>
+    </div>
+}
+else
+{
+    <p class="text-danger">No se encontraron los ítems.</p>
+}

@@ -1,0 +1,147 @@
+@page "/Item"
+@using Services
+@using Services.DTOs
+@inject CatalogService Catalogs
+@inject ItemService ItemService
+@inject NavigationManager Nav
+
+<h3 class="text-center my-4">Catálogos Disponibles</h3>
+
+@if (_catalogs is null || _catalogs.Count == 0)
+{
+    <div class="text-center text-muted">
+        <p>No hay catálogos disponibles.</p>
+    </div>
+}
+else
+{
+    @if (!_showAddItemForm)
+    {
+        <div class="container mb-5">
+            <div class="row g-4">
+                @foreach (var catalog in _catalogs)
+                {
+                    <div class="col-md-4 col-sm-6">
+                        <div class="card h-100 border-0 shadow-sm hover-card" style="transition: transform 0.2s; cursor: pointer;" @onclick="@(() => GoToCatalog(catalog.Title))">
+                            <div class="card-body">
+                                <h5 class="card-title text-primary">@catalog.Title</h5>
+                                <p class="card-text text-muted">@catalog.Description</p>
+                            </div>
+                            <div class="card-footer bg-white border-0 text-end">
+                                <button class="btn btn-outline-primary btn-sm" @onclick:stopPropagation="true" @onclick="@(() => GoToCatalog(catalog.Title))">
+                                    Ver Catálogo
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <div class="text-center mt-5">
+                <button class="btn btn-success btn-lg px-5 py-2" @onclick="showAddItemToCatalog">
+                    Agregar Ítem a Catálogo
+                </button>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="container py-4">
+            <div class="card shadow-lg mx-auto" style="max-width: 600px;">
+                <div class="card-body">
+                    <h4 class="text-center mb-4">Agregar nuevo ítem</h4>
+
+                    @if (!string.IsNullOrEmpty(_error))
+                    {
+                        <div class="alert alert-danger">@_error</div>
+                    }
+
+                    <form @onsubmit="AddItemToCatalog">
+                        <div class="mb-3">
+                            <label class="form-label">Título del Ítem</label>
+                            <input type="text" class="form-control" @bind="_name" required />
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Descripción</label>
+                            <input type="text" class="form-control" @bind="_description" required />
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Modelo</label>
+                            <input type="text" class="form-control" @bind="_model" />
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Marca</label>
+                            <input type="text" class="form-control" @bind="_brand" />
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Categoría</label>
+                            <input type="text" class="form-control" @bind="_category" />
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Catálogo</label>
+                            <select class="form-select" @bind="_selectedCatalog" required>
+                                @foreach (var catalog in _catalogs)
+                                {
+                                    <option value="@catalog.Title">@catalog.Title</option>
+                                }
+                            </select>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-100">Agregar</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    }
+}
+
+@code {
+    private List<CatalogDTO> _catalogs = new();
+    private string _error = string.Empty;
+    private string _name = string.Empty;
+    private string _description = string.Empty; 
+    private string _model = string.Empty;
+    private string _brand = string.Empty;
+    private string _category = string.Empty;
+    private string _selectedCatalog = string.Empty;
+    private bool _showAddItemForm = false;
+
+    protected override void OnInitialized()
+    {
+        _catalogs = Catalogs.GetAllCatalogs();
+    }
+
+    private void GoToCatalog(string title)
+    {
+        var url = $"/CatalogDetail/{Uri.EscapeDataString(title)}";
+        Nav.NavigateTo(url);
+    }
+
+    public void AddItemToCatalog()
+    {
+        try
+        {
+            Catalogs.AddItemToCatalog(_name, _brand, _model, _description, _category, _selectedCatalog);
+
+            _name = _description = _model = _brand = _category = _selectedCatalog = string.Empty;
+            _error = string.Empty;
+            _showAddItemForm = false;
+        }
+        catch (Exception ex)
+        {
+            _error = ex.Message;
+        }
+    }
+
+    public void showAddItemToCatalog()
+    {
+        _showAddItemForm = true;
+    }
+    
+    
+}

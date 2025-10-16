@@ -226,4 +226,115 @@ public class DeteccionDuplicadosTests
         Assert.AreEqual(expectedScore, actualScore, 0.0001, "El score calculado no coincide con el esperado");
     }
     
+    [TestMethod]
+    public void SameItem_ShouldReturnHighScore()
+    {
+        var itemA = new Item { Title = "iPhone 13 Pro Max", Description = "Latest Apple smartphone", Brand = "Apple", Model = "iPhone 13 Pro Max" };
+        var itemB = new Item { Title = "iPhone 13 Pro Max", Description = "Latest Apple smartphone", Brand = "Apple", Model = "iPhone 13 Pro Max" };
+
+        var detector = new DeteccionDuplicado();
+        var (resultA, resultB, classification, titleSim, descSim, brandSim, modelSim, score) = detector.DeteccionDuplicados(itemA, itemB);
+
+        Assert.AreEqual("Duplicado sugerido", classification);
+        Assert.AreEqual(1.0, titleSim);
+        Assert.AreEqual(1.0, descSim);
+        Assert.AreEqual(1, brandSim);
+        Assert.AreEqual(1, modelSim);
+        Assert.AreEqual(1.0, score);
+    }
+    
+[TestMethod]
+    public void JaccardSimilarity_OneEmptyList_ShouldReturnZero()
+    {
+        var detector = new DeteccionDuplicado();
+        var result = detector.JaccardSimilarity(new List<string>(), new List<string> { "a", "b" });
+        Assert.AreEqual(0.0, result);
+    }
+    
+    [TestMethod]
+    public void BrandSimilarity_NullOrEmpty_ShouldReturnZero()
+    {
+        var detector = new DeteccionDuplicado();
+        Assert.AreEqual(0, detector.BrandSimilarity(null, "Apple"));
+        Assert.AreEqual(0, detector.BrandSimilarity("Apple", null));
+        Assert.AreEqual(0, detector.BrandSimilarity("", "Apple"));
+        Assert.AreEqual(0, detector.BrandSimilarity("Apple", ""));
+    }
+    
+    [TestMethod]
+    public void ModelSimilarity_NullOrEmpty_ShouldReturnZero()
+    {
+        var detector = new DeteccionDuplicado();
+        Assert.AreEqual(0, detector.ModelSimilarity(null, "Model"));
+        Assert.AreEqual(0, detector.ModelSimilarity("Model", null));
+        Assert.AreEqual(0, detector.ModelSimilarity("", "Model"));
+        Assert.AreEqual(0, detector.ModelSimilarity("Model", ""));
+    }
+    
+    [TestMethod]
+    public void RemoveAccents_NullOrEmpty_ShouldReturnInput()
+    {
+        var detector = new DeteccionDuplicado();
+        Assert.AreEqual(null, detector.RemoveAccents(null));
+        Assert.AreEqual("", detector.RemoveAccents(""));
+    }
+    
+    [TestMethod]
+    public void RemoveAccents_NoAccents_ShouldReturnSame()
+    {
+        var detector = new DeteccionDuplicado();
+        Assert.AreEqual("Producto", detector.RemoveAccents("Producto"));
+    }
+    
+    [TestMethod]
+    public void Umbrales_BelowAlert_ShouldReturnNull()
+    {
+        var detector = new DeteccionDuplicado();
+        Assert.IsNull(detector.Umbrales(0.5));
+    }
+    
+    [TestMethod]
+    public void Umbrales_EqualToAlert_ShouldReturnPosibleDuplicado()
+    {
+        var detector = new DeteccionDuplicado();
+        Assert.AreEqual("Posible duplicado", detector.Umbrales(0.60));
+    }
+    
+    [TestMethod]
+    public void Umbrales_EqualToDup_ShouldReturnDuplicadoSugerido()
+    {
+        var detector = new DeteccionDuplicado();
+        Assert.AreEqual("Duplicado sugerido", detector.Umbrales(0.75));
+    }
+    
+    [TestMethod]
+    public void CollapseSpaces_NullOrEmpty_ShouldReturnEmpty()
+    {
+        var detector = new DeteccionDuplicado();
+        Assert.AreEqual("", detector.CollapseSpaces(null));
+        Assert.AreEqual("", detector.CollapseSpaces(""));
+    }
+    
+    [TestMethod]
+    public void CollapseSpaces_NoSpaces_ShouldReturnSame()
+    {
+        var detector = new DeteccionDuplicado();
+        Assert.AreEqual("Producto", detector.CollapseSpaces("Producto"));
+    }
+    
+    [TestMethod]
+    public void ReplaceNonAlphanumeric_NullOrEmpty_ShouldReturnInput()
+    {
+        var detector = new DeteccionDuplicado();
+        Assert.AreEqual(null, detector.ReplaceNonAlphanumeric(null));
+        Assert.AreEqual("", detector.ReplaceNonAlphanumeric(""));
+    }
+    
+    [TestMethod]
+    public void ReplaceNonAlphanumeric_NoSpecialChars_ShouldReturnSame()
+    {
+        var detector = new DeteccionDuplicado();
+        Assert.AreEqual("Producto2025", detector.ReplaceNonAlphanumeric("Producto2025"));
+    }
+    
 }

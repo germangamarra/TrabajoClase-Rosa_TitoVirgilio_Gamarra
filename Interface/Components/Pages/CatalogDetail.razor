@@ -1,0 +1,259 @@
+@page "/CatalogDetail/{title}"
+@using Services
+@using Services.DTOs
+@inject CatalogService Catalogs
+@inject DetecDuplicateService DetService
+@inject NavigationManager Nav
+
+
+<h3 class="mb-3">Catálogo: @decodedTitle</h3>
+
+@if (_catalog is null)
+{
+    <div class="alert alert-warning">Catálogo no encontrado.</div>
+}
+else
+{
+    <div class="row mb-3">
+        <div class="col">
+            <input class="form-control" placeholder="Buscar..." @bind="searchText" />
+        </div>
+        <div class="col">
+            <select class="form-select" @bind="selectedCategory">
+                <option value="">Todas las categorías</option>
+                @foreach (var cat in categories)
+                {
+                    <option value="@cat">@cat</option>
+                }
+            </select>
+        </div>
+    </div>
+<div class="table-responsive">
+    <table class="table table-striped align-middle">
+        <thead class="table-dark">
+            <tr>
+                <th>Título</th>
+                <th>Modelo</th>
+                <th>Marca</th>
+                <th>Categoría</th>
+                <th>Descripción</th>
+                <th>Estado de duplicación</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+        @if (_catalog is null || !FilteredItems.Any())
+        {
+            <tr>
+                <td colspan="7" class="text-muted text-center">Este catálogo no tiene ítems aún.</td>
+            </tr>
+        }
+        else
+        {
+            @foreach (var it in FilteredItems)
+            {
+                <tr>
+                    <td>
+                        @if (_editingItem == it)
+                        {
+                            <input class="form-control" @bind="_editingTitle" />
+                        }
+                        else
+                        {
+                            @it.Title
+                        }
+                    </td>
+
+                    <td>
+                        @if (_editingItem == it)
+                        {
+                            <input class="form-control" @bind="_editingModel" />
+                        }
+                        else
+                        {
+                            @it.Model
+                        }
+                    </td>
+
+                    <td>
+                        @if (_editingItem == it)
+                        {
+                            <input class="form-control" @bind="_editingBrand" />
+                        }
+                        else
+                        {
+                            @it.Brand
+                        }
+                    </td>
+
+                    <td>
+                        @if (_editingItem == it)
+                        {
+                            <input class="form-control" @bind="_editingCategory" />
+                        }
+                        else
+                        {
+                            @it.Category
+                        }
+                    </td>
+
+                    <td>
+                        @if (_editingItem == it)
+                        {
+                            <input class="form-control" @bind="_editingDescription" />
+                        }
+                        else
+                        {
+                            @it.Description
+                        }
+                    </td>
+
+                    <td>@DupStatus(it)</td>
+
+                    <td>
+                        @if (_editingItem == it)
+                        {
+                            <button class="btn btn-success btn-sm me-1" @onclick="() => SaveEdit(it)">Guardar</button>
+                            <button class="btn btn-secondary btn-sm" @onclick="CancelEdit">Cancelar</button>
+                        }
+                        else
+                        {
+                            <button class="btn btn-warning btn-sm me-1" @onclick="() => StartEdit(it)">Editar</button>
+                            <button class="btn btn-danger btn-sm" @onclick="() => DeleteItem(it)">Eliminar</button>
+                        }
+                    </td>
+                </tr>
+            }
+        }
+        </tbody>
+    </table>
+</div>
+
+    <div class="text-end mt-3">
+        <button class="btn btn-outline-secondary" @onclick="Close">Cerrar</button>
+    </div>
+}
+
+@code {
+    [Parameter] public string title { get; set; }
+    private string decodedTitle = string.Empty;
+    private CatalogDTO _catalog;
+    private List<ItemDTO> _items = new();
+    private string searchText = "";
+    private string selectedCategory = "";
+    private List<string> categories = new();
+    private ItemDTO? _editingItem;
+    private string _editingTitle = string.Empty;
+    private string _editingBrand = string.Empty;
+    private string _editingModel = string.Empty;
+    private string _editingCategory = string.Empty;
+    private string _editingDescription = string.Empty;
+    private string _error = string.Empty;
+    
+    
+    protected override void OnInitialized()
+    {
+        decodedTitle = Uri.UnescapeDataString(title ?? string.Empty);
+        _catalog = Catalogs.GetCatalogByTitle(decodedTitle);
+        _items = Catalogs.GetAllItemsFromCatalog(_catalog);
+        categories = _items.Select(i => i.Category).Distinct().ToList();
+    }
+
+    protected override void OnParametersSet()
+    {
+        decodedTitle = Uri.UnescapeDataString(title ?? string.Empty);
+        _catalog = Catalogs.GetCatalogByTitle(decodedTitle);
+    }
+
+    private string DupStatus(ItemDTO item)
+    {
+        if (item.InCluster)
+            return "En cluster";
+        if (DetService.SearchIdInDetections(item.id))
+            return "Con candidatos";
+        return "Sin candidatos";
+
+    }
+
+    private IEnumerable<ItemDTO> FilteredItems =>
+        _items.Where(it =>
+            (string.IsNullOrWhiteSpace(searchText) ||
+             it.Title.Contains(searchText, StringComparison.OrdinalIgnoreCase) ||
+             it.Model.Contains(searchText, StringComparison.OrdinalIgnoreCase) ||
+             it.Brand.Contains(searchText, StringComparison.OrdinalIgnoreCase) ||
+             it.Description.Contains(searchText, StringComparison.OrdinalIgnoreCase)
+            ) &&
+            (string.IsNullOrWhiteSpace(selectedCategory) || it.Category == selectedCategory)
+        );
+
+    void Close() => Nav.NavigateTo("/Item");
+    
+    
+    private void StartEdit(ItemDTO item)
+    {
+        _editingItem = item;
+        _editingTitle = item.Title;
+        _editingBrand = item.Brand;
+        _editingModel = item.Model;
+        _editingCategory = item.Category;
+        _editingDescription = item.Description;
+        _error = string.Empty;
+    }
+    
+    private void CancelEdit()
+    {
+        _editingItem = null;
+        _editingTitle = _editingModel = _editingBrand = _editingCategory = _editingDescription = string.Empty;
+        _error = string.Empty;
+    }
+
+    private void SaveEdit(ItemDTO item)
+    {
+        try
+        {
+            if (_editingItem == null) return;
+
+            // Actualizar propiedades del ítem
+            item.Title = _editingTitle;
+            item.Model = _editingModel;
+            item.Brand = _editingBrand;
+            item.Category = _editingCategory;
+            item.Description = _editingDescription;
+
+            var oldEditingItem = _editingItem;
+            _editingItem = null;
+
+            Catalogs.UpdateItem(item);
+
+            // Refrescar lista e interfaz
+            _items = Catalogs.GetAllItemsFromCatalog(_catalog);
+            categories = _items.Select(i => i.Category).Distinct().ToList();
+
+            _error = string.Empty;
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            _error = $"Error al guardar el ítem: {ex.Message}";
+        }
+    }
+
+
+    public void DeleteItem(ItemDTO item)
+    {
+        try
+        {
+            
+            Catalogs.DeleteItem(item);
+            _items = Catalogs.GetAllItemsFromCatalog(_catalog);
+            StateHasChanged();
+            
+        }
+        catch (Exception ex)
+        {
+            _error = $"Error al eliminar el ítem: {ex.Message}";
+        }
+    }
+
+    
+}

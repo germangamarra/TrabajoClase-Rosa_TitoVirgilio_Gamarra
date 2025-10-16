@@ -1,0 +1,66 @@
+@page "/login"
+@layout EmptyLayout
+@using Interface.Components.Layout
+@using Services
+@inject UserService Users
+@inject SessionManager Session;
+@inject NavigationManager Nav
+
+
+<div class="d-flex justify-content-center align-items-center vh-100 bg-light">
+    <div class="card shadow-lg border-0" style="max-width: 420px; width: 100%;">
+        <div class="card-body p-4">
+            <h3 class="text-center mb-4">Iniciar sesión</h3>
+
+            @if (!string.IsNullOrEmpty(_error))
+            {
+                <div class="alert alert-danger text-center" role="alert">@_error</div>
+            }
+
+            <form @onsubmit="LogInAction">
+                <div class="mb-3">
+                    <label for="id" class="form-label">Email</label>
+                    <div class="input-group">
+                        <span class="input-group-text">
+                            <i class="bi bi-envelope-fill"></i>
+                        </span>
+                        <input id="id" type="email" class="form-control" placeholder="usuario@ejemplo.com" @bind="_email" required />
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="password" class="form-label">Contraseña</label>
+                    <div class="input-group">
+                        <span class="input-group-text">
+                            <i class="bi bi-lock-fill"></i>
+                        </span>
+                        <input id="password" type="password" class="form-control" placeholder="••••••••" @bind="_password" required />
+                    </div>
+                </div>
+
+                <button class="btn btn-primary w-100 mb-3">Entrar</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+
+@code {
+    private string _email = string.Empty;
+    private string _password = string.Empty;
+    private string _error = string.Empty;
+
+    private void LogInAction()
+    {
+        bool isValid = Users.UserValid(_email,_password);
+        if (isValid)
+        {
+            Session.Login(Users.GetUser(_email));
+            Nav.NavigateTo("/home", true);
+        }
+        else
+        {
+            _error = "Email o contraseña incorrectos.";
+        }
+    }
+}

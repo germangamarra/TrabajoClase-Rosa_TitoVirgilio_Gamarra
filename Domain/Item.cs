@@ -9,8 +9,9 @@ public class Item
     private const int MaxModelLength = 60;
     private const int MaxDescriptionLength = 400;
     private const int MaxCategoryLength = 40;
+
     
-    public int Id { get; private set; }
+    public int Id { get; set; }
 
     public string Title
     {
@@ -28,6 +29,9 @@ public class Item
 
         if (value.Length > MaxTitleLength)
             throw new ArgumentException("El título debe tener entre 1 y 120 caracteres.");
+        
+       
+        
 
     }
 
@@ -68,7 +72,7 @@ public class Item
     }
     
     
-public string _description;
+private string _description;
     public string Description
     {
         get => _description;
@@ -112,7 +116,18 @@ private void ValidateCategory(string value)
             ValidateCatalog(value);
             _catalog = value;  }
     }
+
+    private bool _nonCanon;
+    public bool NonCanon { get => _nonCanon; set => _nonCanon = value; }
     
+    private bool _inCluster;
+
+    public bool InCluster
+    {
+        get => _inCluster;
+        set => _inCluster = value;
+    }
+
     private void ValidateCatalog(Catalog value)
     {
         if (value == null)
