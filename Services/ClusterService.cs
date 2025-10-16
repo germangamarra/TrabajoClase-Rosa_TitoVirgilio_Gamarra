@@ -120,11 +120,6 @@ public class ClusterService
                 Model = mergedCluster.CanonicalItem.Model,
                 Description = mergedCluster.CanonicalItem.Description,
                 Category = mergedCluster.CanonicalItem.Category
-            },
-            _catalog = new CatalogDTO
-            {
-                Title = mergedCluster.Catalog.Title,
-                Description = mergedCluster.Catalog.Description
             }
         };
     }
