@@ -49,6 +49,20 @@ public class SessionManagerTests
         // GetRole es un alias de IsAdmin: deben dar lo mismo
         Assert.AreEqual(sm.IsAdmin(), sm.GetRole());
     }
+    [TestMethod]
+    public void Login_WithRegularUser_ShouldSetIsAdminFalse()
+    {
+        // Arrange
+        var sm = new SessionManager();
+        var user = MakeUser(role: false);
+
+        // Act
+        sm.Login(user);
+
+        // Assert
+        Assert.IsFalse(sm.IsAdmin());
+        Assert.AreEqual(sm.IsAdmin(), sm.GetRole());
+    }
 }
 
        
