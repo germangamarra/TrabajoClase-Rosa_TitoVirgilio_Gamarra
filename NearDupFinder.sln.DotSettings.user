@@ -103,7 +103,7 @@
 &lt;/SessionState&gt;</s:String>
 	
 	
-	<s:String x:Key="/Default/Environment/UnitTesting/UnitTestSessionStore/Sessions/=b93b0743_002D3493_002D42c1_002D8290_002D829cdf13e3d7/@EntryIndexedValue">&lt;SessionState ContinuousTestingMode="0" Name="All tests from Solution" xmlns="urn:schemas-jetbrains-com:jetbrains-ut-session"&gt;&#xD;
+	<s:String x:Key="/Default/Environment/UnitTesting/UnitTestSessionStore/Sessions/=b93b0743_002D3493_002D42c1_002D8290_002D829cdf13e3d7/@EntryIndexedValue">&lt;SessionState ContinuousTestingMode="0" IsActive="True" Name="All tests from Solution" xmlns="urn:schemas-jetbrains-com:jetbrains-ut-session"&gt;&#xD;
   &lt;Solution /&gt;&#xD;
 &lt;/SessionState&gt;</s:String>
 	<s:String x:Key="/Default/Environment/UnitTesting/UnitTestSessionStore/Sessions/=bf73ea93_002Dba54_002D4384_002Dbc3a_002D602fba3fc16f/@EntryIndexedValue">&lt;SessionState ContinuousTestingMode="0" Name="DetectarDuplicados_MultiplesPares_ScoresComoEsperado" xmlns="urn:schemas-jetbrains-com:jetbrains-ut-session"&gt;&#xD;
@@ -115,7 +115,7 @@
 	<s:String x:Key="/Default/Environment/UnitTesting/UnitTestSessionStore/Sessions/=f41bdc31_002Ddc63_002D47c7_002D94da_002Da5fcb4ac0469/@EntryIndexedValue">&lt;SessionState ContinuousTestingMode="0" Name="CsvServiceTest" xmlns="urn:schemas-jetbrains-com:jetbrains-ut-session"&gt;&#xD;
   &lt;Solution /&gt;&#xD;
 &lt;/SessionState&gt;</s:String>
-	<s:String x:Key="/Default/Environment/UnitTesting/UnitTestSessionStore/Sessions/=ff6422a8_002D9f06_002D4b2e_002Db329_002D3832ef9b4c64/@EntryIndexedValue">&lt;SessionState ContinuousTestingMode="0" IsActive="True" Name="CatalogServiceTest" xmlns="urn:schemas-jetbrains-com:jetbrains-ut-session"&gt;&#xD;
+	<s:String x:Key="/Default/Environment/UnitTesting/UnitTestSessionStore/Sessions/=ff6422a8_002D9f06_002D4b2e_002Db329_002D3832ef9b4c64/@EntryIndexedValue">&lt;SessionState ContinuousTestingMode="0" Name="CatalogServiceTest" xmlns="urn:schemas-jetbrains-com:jetbrains-ut-session"&gt;&#xD;
   &lt;Solution /&gt;&#xD;
 &lt;/SessionState&gt;</s:String>
 	

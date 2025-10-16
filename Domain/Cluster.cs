@@ -1,18 +1,12 @@
 namespace Domain
 {
-    public class Cluster
+    public class Cluster(Catalog catalog)
     {
-        public List<Item> ClusterItems { get; }
-        public Catalog Catalog { get; set; }
-
-        public Item? CanonicalItem { get; private set; }
-
-        public Cluster(Catalog catalog)
-        {
-            ClusterItems = new List<Item>();
-            Catalog = catalog;
-            CanonicalItem = null;
-        }
+        public List<Item> ClusterItems { get; init; } = new();
+        public Catalog Catalog { get; } = catalog;
+        public Item? CanonicalItem { get; set; }
+        
+     
 
         private Item? CalcularCanonicalItem()
         {
@@ -39,7 +33,7 @@ namespace Domain
             if (!ClusterItems.Contains(item)) throw new InvalidOperationException("El ítem no está en el clúster.");
 
             ClusterItems.Remove(item);
-            CanonicalItem = CalcularCanonicalItem(); // 🔁 actualiza canónico
+            CanonicalItem = CalcularCanonicalItem(); 
         }
 
         public static Cluster MergeWith(Cluster clusterA, Cluster clusterB)
