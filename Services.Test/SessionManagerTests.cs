@@ -34,6 +34,21 @@ public class SessionManagerTests
         Assert.AreEqual("anonimo@mail.com", sm.GetCurrentUserEmail());
         Assert.IsNull(sm.GetCurrentUser());
     }
+    [TestMethod]
+    public void Login_WithAdminUser_ShouldSetIsAdminTrue()
+    {
+        // Arrange
+        var sm = new SessionManager();
+        var admin = MakeUser(role: true);
+
+        // Act
+        sm.Login(admin);
+
+        // Assert
+        Assert.IsTrue(sm.IsAdmin());
+        // GetRole es un alias de IsAdmin: deben dar lo mismo
+        Assert.AreEqual(sm.IsAdmin(), sm.GetRole());
+    }
 }
 
        
