@@ -36,7 +36,7 @@ namespace Services.Test
            
             _audit = new AuditService();
             _session = new SessionManager();
-            _session.Login(new UserDTO { Nombre = "Ana", Apellido = "García", Email = "ana@mail.com", Role = true });
+            _session.Login(new UserDTO { Name = "Ana", Surname = "García", Email = "ana@mail.com", Role = true });
 
             InjectPrivate(_service, "_auditService", _audit);
             InjectPrivate(_service, "_sessionManager", _session);
@@ -322,7 +322,7 @@ namespace Services.Test
             _service.RemoveItemFromCluster(new ItemDTO { id = i.Id, Title = i.Title });
 
             
-            Assert.AreEqual(0, _audit.ObtenerLogs().Count());
+            Assert.AreEqual(0, _audit.GetLogs().Count());
         }
 
         [TestMethod]
@@ -342,7 +342,7 @@ namespace Services.Test
             _service.RemoveItemFromCluster(new ItemDTO { id = i3.Id, Title = i3.Title });
 
             Assert.AreEqual(2, clus.ClusterItems.Count);
-            Assert.IsTrue(_audit.ObtenerLogs().Any(l => l.Accion.Contains("Ítem eliminado de cluster")));
+            Assert.IsTrue(_audit.GetLogs().Any(l => l.Action.Contains("Ítem eliminado de cluster")));
         }
 
         [TestMethod]
@@ -360,7 +360,7 @@ namespace Services.Test
             _service.RemoveItemFromCluster(new ItemDTO { id = i2.Id, Title = i2.Title });
 
             Assert.AreEqual(0, _catalog.Clusters.Count);
-            Assert.IsTrue(_audit.ObtenerLogs().Any(l => l.Accion.Contains("Cluster eliminado")));
+            Assert.IsTrue(_audit.GetLogs().Any(l => l.Action.Contains("Cluster eliminado")));
         }
         
         

@@ -17,9 +17,9 @@
     {
         <tr>
             <td>@log.Timestamp.ToString("yyyy-MM-dd HH:mm:ss")</td>
-            <td>@log.Usuario</td>
-            <td>@log.Accion</td>
-            <td>@log.Detalle</td>
+            <td>@log.User</td>
+            <td>@log.Action</td>
+            <td>@log.Detail</td>
         </tr>
     }
     </tbody>
@@ -30,6 +30,6 @@
 
     protected override void OnInitialized()
     {
-        logs = AuditService.ObtenerLogs();
+        logs = AuditService.GetLogs();
     }
 }

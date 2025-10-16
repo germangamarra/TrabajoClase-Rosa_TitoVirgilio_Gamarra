@@ -6,21 +6,21 @@ namespace Services
     {
         private readonly List<Auditory> _logs = new List<Auditory>();
 
-        public void Registrar(string usuario, string accion, string detalle)
+        public void Register(string user, string action, string detail)
         {
             var entry = new Auditory()
             {
                 Timestamp = DateTime.UtcNow,
-                Usuario = usuario,
-                Accion = accion,
-                Detalle = detalle
+                User = user,
+                Action = action,
+                Detail = detail
             };
 
             _logs.Add(entry);
             Console.WriteLine(entry.ToString()); 
         }
 
-        public IEnumerable<Auditory> ObtenerLogs()
+        public IEnumerable<Auditory> GetLogs()
         {
             return _logs;
         }

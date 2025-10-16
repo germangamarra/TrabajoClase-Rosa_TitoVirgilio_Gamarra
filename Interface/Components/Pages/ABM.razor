@@ -44,8 +44,8 @@
                         @foreach (var user in _userList)
                         {
                             <tr>
-                                <td>@user.Nombre</td>
-                                <td>@user.Apellido</td>
+                                <td>@user.Name</td>
+                                <td>@user.Surname</td>
                                 <td>@user.Email</td>
                                 <td>
                                     <span class="badge @(user.Role ? "bg-primary" : "bg-secondary")">
@@ -261,7 +261,7 @@
 
             string usuarioActual = Session.GetCurrentUserName();
             string detalle = $"Alta de usuario '{_name} {_surname}' con email '{_email.ToLower()}' y rol '{(_role ? "Admin" : "Editor")}'";
-            AuditService.Registrar(usuarioActual, "Alta de usuario", detalle);
+            AuditService.Register(usuarioActual, "Alta de usuario", detalle);
 
             CloseAddModal();
             StateHasChanged();
@@ -283,11 +283,11 @@
             return;
         }
         
-        e_name = _editingUser.Nombre;
-        e_surname = _editingUser.Apellido;
+        e_name = _editingUser.Name;
+        e_surname = _editingUser.Surname;
         e_email = _editingUser.Email;
         e_role = _editingUser.Role;
-        e_date = _editingUser.FechaNacimiento;
+        e_date = _editingUser.Birthdate;
 
         showEditModal = true;
     }
@@ -318,9 +318,9 @@
             _userList = Users.GetAllUsers();
 
          
-            string usuarioActual = Session.GetCurrentUserName();
-            string detalle = $"Edición de usuario '{e_name} {e_surname}' email actualizado a '{e_email.ToLower()}' y rol '{(e_role ? "Admin" : "Editor")}'";
-            AuditService.Registrar(usuarioActual, "Edición de usuario", detalle);
+            string usercurrent = Session.GetCurrentUserName();
+            string detail = $"Edición de usuario '{e_name} {e_surname}' email actualizado a '{e_email.ToLower()}' y rol '{(e_role ? "Admin" : "Editor")}'";
+            AuditService.Register(usercurrent, "Edición de usuario", detail);
 
             CloseEditModal();
             StateHasChanged();

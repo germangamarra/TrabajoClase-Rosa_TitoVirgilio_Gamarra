@@ -1,6 +1,5 @@
 using Domain;
 using Repository;
-using Repository;
 using Services.DTOs;
 namespace Services;
 
@@ -8,17 +7,12 @@ public class ItemService
 {
     
     private readonly CatalogRepository _catalogRepository;
-    private readonly DetecDuplicateService _duplicateService;
     private readonly AuditService _auditService;
-    private readonly SessionManager _session;
-    
-    
-    
+
+
     public ItemService(DetecDuplicateService duplicateService, AuditService auditService, SessionManager session, CatalogRepository catalogRepository)
     {
-        _duplicateService = duplicateService;
         _auditService = auditService;
-        _session = session;
         _catalogRepository = catalogRepository;
     }
  
@@ -72,14 +66,14 @@ public class ItemService
         if (catalog == null)
             throw new ArgumentException("El catálogo no puede ser nulo.");
 
-            if (item == null)
-                throw new ArgumentException("El ítem no puede ser nulo.");
+        if (item == null)
+            throw new ArgumentException("El ítem no puede ser nulo.");
 
         item.Catalog = catalog;
         catalog.AddItem(item);
 
     
-        _auditService.Registrar(
+        _auditService.Register(
             usuario,
             "Asociar Ítem",
             $"El ítem '{item.Title}' fue agregado al catálogo '{catalog.Title}'"

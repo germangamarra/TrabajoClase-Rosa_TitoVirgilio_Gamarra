@@ -7,15 +7,15 @@ using Services.DTOs;
 public class SessionManagerTests
 {
     private static UserDTO MakeUser(
-        string nombre = "Juan",
-        string apellido = "Pérez",
+        string name = "Juan",
+        string surname = "Pérez",
         string email = "juan.perez@mail.com",
         bool role = false)
     {
         return new UserDTO
         {
-            Nombre = nombre,
-            Apellido = apellido,
+            Name = name,
+            Surname = surname,
             Email = email,
             Role = role
         };
@@ -96,7 +96,7 @@ public class SessionManagerTests
     {
         
         var sm = new SessionManager();
-        var user = MakeUser(nombre: "Ana", apellido: "García", email: "ana@mail.com", role: false);
+        var user = MakeUser(name: "Ana", surname: "García", email: "ana@mail.com", role: false);
 
         
         sm.Login(user);

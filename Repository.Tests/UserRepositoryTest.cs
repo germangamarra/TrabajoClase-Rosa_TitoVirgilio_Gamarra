@@ -47,8 +47,8 @@ public class UserRepositoryTest
 
         Assert.IsNotNull(foundUser);
         Assert.AreEqual(user.Email, foundUser.Email);
-        Assert.AreEqual(user.Nombre, foundUser.Nombre);
-        Assert.AreEqual(user.Apellido, foundUser.Apellido);
+        Assert.AreEqual(user.Name, foundUser.Name);
+        Assert.AreEqual(user.Surname, foundUser.Surname);
     }
 
     [TestMethod]
@@ -165,7 +165,7 @@ public class UserRepositoryTest
         repo.UpdateUser(updated, "juan2@mail.com");
 
         var result = repo.Find("juan2@mail.com");
-        Assert.AreEqual("Original1!", result.Contrasenia);
+        Assert.AreEqual("Original1!", result.Password);
     }
     [TestMethod]
     public void CountAdmins_ShouldReturnCorrectNumber()

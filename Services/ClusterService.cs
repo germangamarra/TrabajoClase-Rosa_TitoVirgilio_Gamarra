@@ -134,7 +134,7 @@ public class ClusterService
 
         if (catalog == null)
         {
-            _auditService.Registrar(
+            _auditService.Register(
                 _sessionManager.GetCurrentUserName(),
                 "RemoveItemFromCluster - sin catálogo",
                 $"Intento de remover ítem {itemToRemove.Id} que no pertenece a ningún catálogo"
@@ -152,7 +152,7 @@ public class ClusterService
         if (cluster.ClusterItems.Count <= 1)
         {
             catalog.Clusters.Remove(cluster);
-            _auditService.Registrar(
+            _auditService.Register(
                 currentUser,
                 "Cluster eliminado",
                 $"Cluster eliminado automáticamente del catálogo '{catalog.Title}' al quedar con {cluster.ClusterItems.Count} ítem(s). Canonical: '{cluster.CanonicalItem?.Title ?? "N/A"}'"
@@ -160,7 +160,7 @@ public class ClusterService
         }
         else
         {
-            _auditService.Registrar(
+            _auditService.Register(
                 currentUser,
                 "Ítem eliminado de cluster",
                 $"Ítem '{itemToRemove.Title}' (Id:{itemToRemove.Id}) eliminado del cluster en catálogo '{catalog.Title}'. Quedan {cluster.ClusterItems.Count} ítems."

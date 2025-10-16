@@ -8,7 +8,7 @@ namespace Domain
         
      
 
-        private Item? CalcularCanonicalItem()
+        private Item? CalculateCanonicalItem()
         {
             return ClusterItems
                 .OrderByDescending(i => i.Description?.Length ?? 0)
@@ -24,7 +24,7 @@ namespace Domain
             if (item.Catalog != Catalog) throw new InvalidOperationException("El ítem pertenece a otro catálogo.");
 
             cluster.ClusterItems.Add(item);
-            cluster.CanonicalItem = cluster.CalcularCanonicalItem(); 
+            cluster.CanonicalItem = cluster.CalculateCanonicalItem(); 
         }
 
         public void RemoveItemFromCluster(Item item)
@@ -33,7 +33,7 @@ namespace Domain
             if (!ClusterItems.Contains(item)) throw new InvalidOperationException("El ítem no está en el clúster.");
 
             ClusterItems.Remove(item);
-            CanonicalItem = CalcularCanonicalItem(); 
+            CanonicalItem = CalculateCanonicalItem(); 
         }
 
         public static Cluster MergeWith(Cluster clusterA, Cluster clusterB)
@@ -42,7 +42,7 @@ namespace Domain
                 if (!clusterA.ClusterItems.Contains(item))
                     clusterA.AddItemToCluster(item, clusterA);
 
-            clusterA.CanonicalItem = clusterA.CalcularCanonicalItem(); // 🔁 actualiza canónico tras la fusión
+            clusterA.CanonicalItem = clusterA.CalculateCanonicalItem(); // 🔁 actualiza canónico tras la fusión
             return clusterA;
         }
     }

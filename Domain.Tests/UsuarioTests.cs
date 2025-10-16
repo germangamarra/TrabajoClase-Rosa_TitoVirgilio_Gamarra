@@ -20,11 +20,11 @@ public class UsuarioTests
         User usuario = new User(Name, Surname, email, Date, Password, Role);
 
         // Assert
-        Assert.AreEqual(Name, usuario.Nombre);
-        Assert.AreEqual(Surname, usuario.Apellido);
+        Assert.AreEqual(Name, usuario.Name);
+        Assert.AreEqual(Surname, usuario.Surname);
         Assert.AreEqual(email, usuario.Email);
-        Assert.AreEqual(new DateTime(2000, 12, 31), usuario.FechaNacimiento);
-        Assert.AreEqual(Password, usuario.Contrasenia);
+        Assert.AreEqual(new DateTime(2000, 12, 31), usuario.Birthdate);
+        Assert.AreEqual(Password, usuario.Password);
         Assert.AreEqual(Role, usuario.Role);
     }
 
@@ -87,13 +87,11 @@ public class UsuarioTests
         {
             if (caso.Mensaje == null)
             {
-                // Caso válido: no debe lanzar excepción
                 var user = new User(caso.Name, caso.Surname, caso.Email, caso.Date, caso.Password, caso.Role);
                 Assert.IsNotNull(user);
             }
             else
             {
-                // Caso inválido: debe lanzar excepción
                 var ex = Assert.ThrowsException<ArgumentException>(() =>
                 {
                     var user = new User(caso.Name, caso.Surname, caso.Email, caso.Date, caso.Password, caso.Role);
@@ -113,8 +111,8 @@ public class UsuarioTests
             "sinArroba.com",
             "usuario@",
             "@dominio.com",
-            "bruno@ mail.com",        // fuerza el catch
-            "\"usuario\"@dominio.com",// caso interesante
+            "bruno@ mail.com",
+            "\"usuario\"@dominio.com",
             "usuario@dominio.com"
         };
 
@@ -248,7 +246,6 @@ public void IsValidEmail_DeberiaRetornarTrue_SiEmailValido()
     [TestMethod]
     public void IsValidEmail_DeberiaRetornarFalse_SiMailAddressLanzaExcepcion()
     {
-        // Caso raro pero cubre el try/catch
         Assert.IsFalse(User.IsValidEmail("bruno@ mail.com"));
     }
 }

@@ -1,4 +1,3 @@
-using System.Collections.Immutable;
 using Domain;
 using Repository;
 using Services.DTOs;
@@ -10,9 +9,7 @@ public class CatalogService
     
     private readonly AuditService _auditService;
     private readonly SessionManager _sessionManager;
-    private DeteccionRepository _repoDuplicados = new DeteccionRepository();
     private CatalogRepository _catalogRepository;
-    private ItemRepository _itemRepository;
     private int _internalSequence = 1;
     
     public CatalogService(CatalogRepository catalogRepository, AuditService auditService, SessionManager sessionManager)
@@ -37,7 +34,7 @@ public class CatalogService
             InCluster = false
         };
         c.AddItem(item);
-        _auditService.Registrar(
+        _auditService.Register(
             _sessionManager.GetCurrentUserEmail(),
             "Alta de ítem",
             $"Se agregó el ítem '{title}' al catálogo '{catalog}'."
@@ -227,7 +224,7 @@ public class CatalogService
         existing.Category = item.Category;
         existing.Description = item.Description;
 
-        _auditService.Registrar(
+        _auditService.Register(
             _sessionManager.GetCurrentUserEmail(),
             "Edición de ítem",
             $"Se editó el ítem '{existing.Title}' del catálogo '{item.Catalog.Title}'."
@@ -249,7 +246,7 @@ public class CatalogService
             {
                 catalog.Items.Remove(item);
 
-                _auditService.Registrar(
+                _auditService.Register(
                     _sessionManager.GetCurrentUserEmail(),
                     "Eliminación de ítem",
                     $"Se eliminó el ítem '{item.Title}' del catálogo '{catalog.Title}'."

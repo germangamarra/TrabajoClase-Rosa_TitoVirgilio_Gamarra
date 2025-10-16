@@ -300,10 +300,10 @@ namespace Services.Test
 
             // Assert
             Assert.AreEqual(2, resultado.Count);
-            Assert.AreEqual(0, resultado[0]._canonical.id); // canonical nulo
-            Assert.AreEqual(0, resultado[0]._items.Count);  // items vacío
-            Assert.AreEqual(5, resultado[1]._canonical.id); // canonical con id
-            Assert.AreEqual("Item6", resultado[1]._items[0].Title); // item mapeado
+            Assert.AreEqual(0, resultado[0]._canonical.id); 
+            Assert.AreEqual(0, resultado[0]._items.Count);  
+            Assert.AreEqual(5, resultado[1]._canonical.id); 
+            Assert.AreEqual("Item6", resultado[1]._items[0].Title); 
         }
 
       
