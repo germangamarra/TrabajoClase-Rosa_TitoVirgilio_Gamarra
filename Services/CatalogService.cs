@@ -25,24 +25,31 @@ public class CatalogService
     
     public void AddItemToCatalog(string title, string brand, string model, string description, string category, string catalog)
     {
-        Catalog c = _catalogRepository.FindByTitle(catalog);
-        var item = new Item
+        if (!IsAlphaNumeric(title) || !IsAlphaNumeric(description))
         {
-            Title = title,
-            Brand = brand,
-            Model = model,
-            Description = description,
-            Category = category,
-            Catalog = c,
-            NonCanon = false,
-            InCluster = false
-        };
-        c.AddItem(item);
-        _auditService.Registrar(
-            _sessionManager.GetCurrentUserEmail(),
-            "Alta de ítem",
-            $"Se agregó el ítem '{title}' al catálogo '{catalog}'."
-        );
+            throw new ArgumentException("El título y la descripción deben ser alfanuméricos.");
+        }
+
+
+        Catalog c = _catalogRepository.FindByTitle(catalog);
+            var item = new Item
+            {
+                Title = title,
+                Brand = brand,
+                Model = model,
+                Description = description,
+                Category = category,
+                Catalog = c,
+                NonCanon = false,
+                InCluster = false
+            };
+            c.AddItem(item);
+            _auditService.Registrar(
+                _sessionManager.GetCurrentUserEmail(),
+                "Alta de ítem",
+                $"Se agregó el ítem '{title}' al catálogo '{catalog}'."
+            );
+        
     }
     public string CreateCatalog(string title, string description)
     {
