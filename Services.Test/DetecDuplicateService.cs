@@ -215,6 +215,43 @@ namespace Services.Test
             Assert.AreEqual(0, resultados.Count);
         }
         
+[TestMethod]
+        public void AgregarItemADuplicadoCluster_DeberiaAgregarItemsAlClusterCorrectamente()
+        {
+            // Arrange
+            var itemA = new Item { Id = 50, Title = "Auriculares", Brand = "Sony", Model = "WH1000", Description = "Inalámbricos", Category = "Audio", Catalog = _catalogEntity };
+            var itemB = new Item { Id = 51, Title = "Auriculares Sony", Brand = "Sony", Model = "WH1000", Description = "Inalámbricos", Category = "Audio", Catalog = _catalogEntity };
+            _catalogEntity.AddItem(itemA);
+            _catalogEntity.AddItem(itemB);
+        
+            var itemADTO = new ItemDTO { id = 50 };
+            var itemBDTO = new ItemDTO { id = 51 };
+            var catalogDTO = new CatalogDTO { Title = _catalogEntity.Title };
+        
+            // Act
+            _service.AgregarItemADuplicadoCluster(itemADTO, itemBDTO, catalogDTO);
+        
+            // Assert
+            var cluster = _catalogEntity.Clusters.FirstOrDefault();
+            Assert.IsNotNull(cluster, "No se creó el cluster.");
+            Assert.IsTrue(cluster.ClusterItems.Contains(itemA));
+            Assert.IsTrue(cluster.ClusterItems.Contains(itemB));
+            Assert.IsTrue(itemA.InCluster && itemB.InCluster);
+        }
+        
+        [TestMethod]
+        public void AgregarItemADuplicadoCluster_SiItemNoExiste_DeberiaLanzarExcepcion()
+        {
+            // Arrange
+            var itemADTO = new ItemDTO { id = 999 };
+            var itemBDTO = new ItemDTO { id = 51 };
+            var catalogDTO = new CatalogDTO { Title = _catalogEntity.Title };
+        
+            // Act & Assert
+            Assert.ThrowsException<ArgumentException>(() =>
+                _service.AgregarItemADuplicadoCluster(itemADTO, itemBDTO, catalogDTO));
+        }
+        
         
     }
 }
