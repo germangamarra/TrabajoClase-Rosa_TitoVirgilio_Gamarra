@@ -306,8 +306,6 @@ namespace Services.Test
             Assert.AreEqual("Item6", resultado[1]._items[0].Title); // item mapeado
         }
 
-        
-
-
+      
     }
 }

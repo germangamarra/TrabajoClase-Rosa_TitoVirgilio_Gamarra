@@ -19,6 +19,5 @@ public class DeteccionResultadoDTO
             if (Score >= 0.60) return "Posible duplicado";
             return "Sin relación";
         }
-        set { }
     }
 }

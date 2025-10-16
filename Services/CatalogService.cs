@@ -101,7 +101,7 @@ public class CatalogService
         CatalogDTO dto = new CatalogDTO();
         dto.Title = c.Title;
         dto.Description = c.Description;
-        dto.Items = GetAllItemsFromCatalog(c);
+        GetAllItemsFromCatalog(c);
         dto.Clusters = GetCatalogClustersByTitle(title);
         return dto;
     }
@@ -161,12 +161,7 @@ public class CatalogService
                     Title = catalog.Title,
                     Description = catalog.Description
                 }
-            }).ToList(),
-            _catalog = new CatalogDTO
-            {
-                Title = catalog.Title,
-                Description = catalog.Description
-            }
+            }).ToList()
         };
 
         clusterDtos.Add(clusterDto);

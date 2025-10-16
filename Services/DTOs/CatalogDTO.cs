@@ -2,7 +2,6 @@ namespace Services.DTOs;
 using Domain;
 public class CatalogDTO
 {
-   public List<ItemDTO> Items { get; set; }
     public string Title { get; set; }
     public string Description { get; set; }
     
@@ -12,7 +11,7 @@ public class CatalogDTO
     {
         Title = catalog.Title;
         Description = catalog.Description;
-        Items = new List<ItemDTO>();
+        new List<ItemDTO>();
         Clusters = new List<ClusterDTO>();
     }
 

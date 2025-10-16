@@ -85,8 +85,7 @@ namespace Services.Test
 
             var dtoCluster = new ClusterDTO
             {
-                _canonical = new ItemDTO { id = item.Id, Title = item.Title },
-                _catalog = _catalogDto
+                _canonical = new ItemDTO { id = item.Id, Title = item.Title }
             };
 
             _service.AddCluster(_catalogDto, dtoCluster);
@@ -105,7 +104,7 @@ namespace Services.Test
         [TestMethod]
         public void AddCluster_DTOAlreadyContainsCluster_Throws()
         {
-            var dtoCluster = new ClusterDTO { _canonical = new ItemDTO { id = 1 }, _catalog = _catalogDto };
+            var dtoCluster = new ClusterDTO { _canonical = new ItemDTO { id = 1 } };
             _catalogDto.Clusters.Add(dtoCluster);
 
             Assert.ThrowsException<InvalidOperationException>(() => _service.AddCluster(_catalogDto, dtoCluster));
@@ -123,7 +122,7 @@ namespace Services.Test
             cluster.AddItemToCluster(member, cluster);
             _catalog.Clusters.Add(cluster);
 
-            var clusterDto = new ClusterDTO { _canonical = new ItemDTO { id = canonical.Id }, _catalog = _catalogDto };
+            var clusterDto = new ClusterDTO { _canonical = new ItemDTO { id = canonical.Id } };
             var memberDto  = new ItemDTO { id = member.Id };
 
             _service.MergeMember(clusterDto, memberDto);
@@ -141,14 +140,14 @@ namespace Services.Test
         [TestMethod]
         public void MergeMember_CanonicalIsNull_Throws()
         {
-            var clusterDto = new ClusterDTO { _canonical = null, _catalog = _catalogDto };
+            var clusterDto = new ClusterDTO { _canonical = null };
             Assert.ThrowsException<ArgumentNullException>(() => _service.MergeMember(clusterDto, new ItemDTO { id = 5 }));
         }
 
         [TestMethod]
         public void MergeMember_ClusterNotFoundByCanonical_Throws()
         {
-            var clusDto = new ClusterDTO { _canonical = new ItemDTO { id = 999 }, _catalog = _catalogDto };
+            var clusDto = new ClusterDTO { _canonical = new ItemDTO { id = 999 } };
             Assert.ThrowsException<ArgumentException>(() => _service.MergeMember(clusDto, new ItemDTO { id = 5 }));
         }
 
@@ -160,7 +159,7 @@ namespace Services.Test
             clus.AddItemToCluster(canonical, clus);
             _catalog.Clusters.Add(clus);
 
-            var dtoCluster = new ClusterDTO { _canonical = new ItemDTO { id = canonical.Id }, _catalog = _catalogDto };
+            var dtoCluster = new ClusterDTO { _canonical = new ItemDTO { id = canonical.Id } };
             var memberDto = new ItemDTO { id = 777 };
 
             Assert.ThrowsException<ArgumentException>(() => _service.MergeMember(dtoCluster, memberDto));
@@ -177,7 +176,7 @@ namespace Services.Test
             clus.AddItemToCluster(other, clus);
             _catalog.Clusters.Add(clus);
 
-            var dtoCluster = new ClusterDTO { _canonical = new ItemDTO { id = canonical.Id }, _catalog = _catalogDto };
+            var dtoCluster = new ClusterDTO { _canonical = new ItemDTO { id = canonical.Id } };
 
             Assert.ThrowsException<InvalidOperationException>(() =>
                 _service.MergeMember(dtoCluster, new ItemDTO { id = canonical.Id }));
@@ -191,7 +190,7 @@ namespace Services.Test
             var clus = new Cluster(_catalog);
             _catalog.Clusters.Add(clus);
 
-            var dto = new ClusterDTO { _canonical = new ItemDTO { id = -1 }, _catalog = _catalogDto };
+            var dto = new ClusterDTO { _canonical = new ItemDTO { id = -1 } };
             _service.RemoveCluster(_catalogDto, dto);
 
             Assert.AreEqual(0, _catalog.Clusters.Count);
@@ -208,7 +207,7 @@ namespace Services.Test
         public void RemoveCluster_CatalogNotFound_Throws()
         {
             var otherDto = new CatalogDTO { Title = "Inexistente", Description = "N/A" };
-            var dto = new ClusterDTO { _canonical = new ItemDTO { id = 1 }, _catalog = otherDto };
+            var dto = new ClusterDTO { _canonical = new ItemDTO { id = 1 } };
 
             Assert.ThrowsException<ArgumentException>(() => _service.RemoveCluster(otherDto, dto));
         }
@@ -216,7 +215,7 @@ namespace Services.Test
         [TestMethod]
         public void RemoveCluster_ClusterNotFoundAndNoFirst_Throws()
         {
-            var dto = new ClusterDTO { _canonical = new ItemDTO { id = 999 }, _catalog = _catalogDto };
+            var dto = new ClusterDTO { _canonical = new ItemDTO { id = 999 } };
             Assert.ThrowsException<ArgumentException>(() => _service.RemoveCluster(_catalogDto, dto));
         }
 
@@ -225,7 +224,7 @@ namespace Services.Test
         [TestMethod]
         public void GetClusters_ReturnsList()
         {
-            var dtoCluster = new ClusterDTO { _canonical = new ItemDTO { id = 1, Title = "C" }, _catalog = _catalogDto };
+            var dtoCluster = new ClusterDTO { _canonical = new ItemDTO { id = 1, Title = "C" } };
             _catalogDto.Clusters.Add(dtoCluster);
 
             var res = _service.GetClusters(_catalogDto);
@@ -253,8 +252,8 @@ namespace Services.Test
             _catalog.Clusters.Add(a);
             _catalog.Clusters.Add(b);
 
-            var dtoA = new ClusterDTO { _canonical = new ItemDTO { id = ia.Id }, _catalog = _catalogDto };
-            var dtoB = new ClusterDTO { _canonical = new ItemDTO { id = ib.Id }, _catalog = _catalogDto };
+            var dtoA = new ClusterDTO { _canonical = new ItemDTO { id = ia.Id } };
+            var dtoB = new ClusterDTO { _canonical = new ItemDTO { id = ib.Id } };
 
             var merged = _service.MergeClusters(dtoA, dtoB);
 
@@ -270,8 +269,8 @@ namespace Services.Test
             a.AddItemToCluster(ia, a);
             _catalog.Clusters.Add(a);
 
-            var dtoA = new ClusterDTO { _canonical = new ItemDTO { id = ia.Id }, _catalog = _catalogDto };
-            var dtoB = new ClusterDTO { _canonical = new ItemDTO { id = 999 }, _catalog = _catalogDto };
+            var dtoA = new ClusterDTO { _canonical = new ItemDTO { id = ia.Id } };
+            var dtoB = new ClusterDTO { _canonical = new ItemDTO { id = 999 } };
 
             var ex = Assert.ThrowsException<ArgumentNullException>(() => _service.MergeClusters(dtoA, dtoB));
             StringAssert.Contains(ex.Message, "Los clústeres no pueden ser nulos");
@@ -285,8 +284,8 @@ namespace Services.Test
             a.AddItemToCluster(i, a);
             _catalog.Clusters.Add(a);
 
-            var dtoA = new ClusterDTO { _canonical = new ItemDTO { id = i.Id }, _catalog = _catalogDto };
-            var dtoB = new ClusterDTO { _canonical = new ItemDTO { id = i.Id }, _catalog = _catalogDto };
+            var dtoA = new ClusterDTO { _canonical = new ItemDTO { id = i.Id } };
+            var dtoB = new ClusterDTO { _canonical = new ItemDTO { id = i.Id } };
 
             Assert.ThrowsException<ArgumentException>(() => _service.MergeClusters(dtoA, dtoB));
         }
@@ -307,8 +306,8 @@ namespace Services.Test
             _catalog.Clusters.Add(ca);
             other.Clusters.Add(cb);
 
-            var dtoA = new ClusterDTO { _canonical = new ItemDTO { id = ia.Id }, _catalog = _catalogDto };
-            var dtoB = new ClusterDTO { _canonical = new ItemDTO { id = ib.Id }, _catalog = new CatalogDTO { Title = other.Title, Description = other.Description } };
+            var dtoA = new ClusterDTO { _canonical = new ItemDTO { id = ia.Id } };
+            var dtoB = new ClusterDTO { _canonical = new ItemDTO { id = ib.Id } };
 
             Assert.ThrowsException<InvalidOperationException>(() => _service.MergeClusters(dtoA, dtoB));
         }
@@ -363,5 +362,8 @@ namespace Services.Test
             Assert.AreEqual(0, _catalog.Clusters.Count);
             Assert.IsTrue(_audit.ObtenerLogs().Any(l => l.Accion.Contains("Cluster eliminado")));
         }
+        
+        
+    
     }
 }
