@@ -63,6 +63,23 @@ public class SessionManagerTests
         Assert.IsFalse(sm.IsAdmin());
         Assert.AreEqual(sm.IsAdmin(), sm.GetRole());
     }
+    [TestMethod]
+    public void Logout_ShouldClearSessionAndReturnDefaults()
+    {
+        // Arrange
+        var sm = new SessionManager();
+        sm.Login(MakeUser());
+
+        // Act
+        sm.Logout();
+
+        // Assert
+        Assert.IsFalse(sm.IsLoggedIn());
+        Assert.IsFalse(sm.IsAdmin());
+        Assert.AreEqual("Desconocido", sm.GetCurrentUserName());
+        Assert.AreEqual("anonimo@mail.com", sm.GetCurrentUserEmail());
+        Assert.IsNull(sm.GetCurrentUser());
+    }
 }
 
        
