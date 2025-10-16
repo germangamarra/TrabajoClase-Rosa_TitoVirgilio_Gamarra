@@ -269,17 +269,22 @@ public class CatalogService
                 catalog.Items.Remove(item);
                 foreach (var cluster in catalog.Clusters)
                 {
-                    cluster.RemoveItemFromCluster(item);
-                    if(cluster.ClusterItems.Count <= 1)
+                    if (cluster.ClusterItems.Contains(item))
                     {
-                        catalog.Clusters.Remove(cluster);
-                        _auditService.Register(
-                            _sessionManager.GetCurrentUserEmail(),
-                            "Cluster eliminado",
-                            $"Cluster eliminado automáticamente del catálogo '{catalog.Title}' al quedar con {cluster.ClusterItems.Count} ítem(s). Canonical: '{cluster.CanonicalItem?.Title ?? "N/A"}'"
-                        );
+                        cluster.RemoveItemFromCluster(item);
+                        if (cluster.ClusterItems.Count <= 1)
+                        {
+                            cluster.CanonicalItem.InCluster = false;
+                            cluster.CanonicalItem.NonCanon = false;
+                            catalog.Clusters.Remove(cluster);
+                            _auditService.Register(
+                                _sessionManager.GetCurrentUserEmail(),
+                                "Cluster eliminado",
+                                $"Cluster eliminado automáticamente del catálogo '{catalog.Title}' al quedar con {cluster.ClusterItems.Count} ítem(s). Canonical: '{cluster.CanonicalItem?.Title ?? "N/A"}'"
+                            );
+                        }
                     }
-                    
+
                 }
 
                 _auditService.Register(
