@@ -106,6 +106,20 @@ public class SessionManagerTests
 
         Assert.AreEqual("Ana García", name);
     }
+    
+    [TestMethod]
+    public void GetCurrentUserEmail_WhenLoggedIn_ShouldReturnEmail()
+    {
+        // Arrange
+        var sm = new SessionManager();
+        var user = MakeUser(email: "custom@mail.com");
+
+        // Act
+        sm.Login(user);
+
+        // Assert
+        Assert.AreEqual("custom@mail.com", sm.GetCurrentUserEmail());
+    }
 
 }
 
