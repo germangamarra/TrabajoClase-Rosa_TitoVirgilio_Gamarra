@@ -314,23 +314,23 @@ namespace Services.Test
 
             var dto = new DeteccionResultadoDTO
             {
-                Catalogo = catalogo,
+                Catalog = catalogo,
                 Item1 = item1,
                 Item2 = item2,
-                J_Titulo = 0.85,
+                J_Title = 0.85,
                 J_Desc = 0.65,
-                Marca_Eq = 1,
-                Modelo_Eq = 2,
+                Brand_Eq = 1,
+                Model_Eq = 2,
                 Score = 0.8
             };
 
-            Assert.AreEqual(catalogo, dto.Catalogo);
+            Assert.AreEqual(catalogo, dto.Catalog);
             Assert.AreEqual(item1, dto.Item1);
             Assert.AreEqual(item2, dto.Item2);
-            Assert.AreEqual(0.85, dto.J_Titulo);
+            Assert.AreEqual(0.85, dto.J_Title);
             Assert.AreEqual(0.65, dto.J_Desc);
-            Assert.AreEqual(1, dto.Marca_Eq);
-            Assert.AreEqual(2, dto.Modelo_Eq);
+            Assert.AreEqual(1, dto.Brand_Eq);
+            Assert.AreEqual(2, dto.Model_Eq);
             Assert.AreEqual(0.8, dto.Score);
             Assert.AreEqual("Duplicado sugerido", dto.Clasification);
 

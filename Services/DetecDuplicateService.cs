@@ -51,7 +51,7 @@ public class DetecDuplicateService
                     
                     var resultadoDTO = new DeteccionResultadoDTO
                     {
-                        Catalogo = new CatalogDTO
+                        Catalog = new CatalogDTO
                         {
                             Title = catalogo.Title,
                             Description = catalogo.Description
@@ -78,10 +78,10 @@ public class DetecDuplicateService
                             NonCanon = itemB.NonCanon,
                             InCluster = itemB.InCluster
                         },
-                        J_Titulo = titulo,
+                        J_Title = titulo,
                         J_Desc = desc,
-                        Marca_Eq = marca,
-                        Modelo_Eq = modelo,
+                        Brand_Eq = marca,
+                        Model_Eq = modelo,
                         Score = score
                     };
 
