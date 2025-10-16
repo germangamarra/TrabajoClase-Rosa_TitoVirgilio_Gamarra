@@ -79,14 +79,7 @@ public class CatalogService
 
         return catalogDtos;
     }
-    public List<Catalog> GetAllCatalogsEntity()
-    { 
-        return _catalogRepository.GetCatalog();
-    }
-    public void AddCatalog(Catalog catalog)
-    {
-        _catalogRepository.Add(catalog);
-    }
+   
     public void AddCatalog(string title, string description)
     {
         Catalog c = new Catalog(title, description);
@@ -191,10 +184,10 @@ public class CatalogService
     public List<ItemDTO> GetAllItemsFromCatalog(Catalog catalogo)
     {
         List<Item> items = catalogo.Items;
-        List<ItemDTO> itemsDTO = new List<ItemDTO>();
+        List<ItemDTO> itemsDto = new List<ItemDTO>();
         foreach (var item in items)
         {
-            ItemDTO itemDTO = new ItemDTO
+            ItemDTO itemDto = new ItemDTO
             {
                 Title = item.Title,
                 Brand = item.Brand,
@@ -202,10 +195,10 @@ public class CatalogService
                 Description = item.Description,
                 Category = item.Category
             };
-            itemsDTO.Add(itemDTO);
+            itemsDto.Add(itemDto);
             
         }
-        return itemsDTO;
+        return itemsDto;
     }
     
  
@@ -230,17 +223,20 @@ public class CatalogService
             .FirstOrDefault(i => i.Id == item.id);
 
         
-            existing.Title = item.Title;
-            existing.Model = item.Model;
-            existing.Brand = item.Brand;
-            existing.Category = item.Category;
-            existing.Description = item.Description;
+        if (existing == null)
+            return;
+        
+        existing.Title = item.Title;
+        existing.Model = item.Model;
+        existing.Brand = item.Brand;
+        existing.Category = item.Category;
+        existing.Description = item.Description;
 
-            _auditService.Registrar(
-                _sessionManager.GetCurrentUserEmail(),
-                "Edición de ítem",
-                $"Se editó el ítem '{existing.Title}' del catálogo '{item.Catalog.Title}'."
-            );
+        _auditService.Registrar(
+            _sessionManager.GetCurrentUserEmail(),
+            "Edición de ítem",
+            $"Se editó el ítem '{existing.Title}' del catálogo '{item.Catalog.Title}'."
+        );
         
         
     }
@@ -249,10 +245,13 @@ public class CatalogService
     {
        
             var catalog = GetCatalogByTitleEntity(itemDto.Catalog.Title);
+          
             
             var item = catalog.Items.FirstOrDefault(i => i.Id == itemDto.id);
 
-            
+
+            if (item != null)
+            {
                 catalog.Items.Remove(item);
 
                 _auditService.Registrar(
@@ -260,8 +259,8 @@ public class CatalogService
                     "Eliminación de ítem",
                     $"Se eliminó el ítem '{item.Title}' del catálogo '{catalog.Title}'."
                 );
-              
-        
+            }
+
     }
     
 
