@@ -16,12 +16,12 @@ namespace Services.Test
         private Catalog _catalogEntity = null!;
         private CatalogDTO _catalogDto = null!;
 
-     
+
         [TestInitialize]
         public void Setup()
         {
             _catalogRepo = new CatalogRepository();
-            _service = new ClusterService(_catalogRepo); 
+            _service = new ClusterService(_catalogRepo);
 
             _catalogEntity = new Catalog("Electrónica", "Productos tecnológicos");
             _catalogRepo.Add(_catalogEntity);
@@ -68,7 +68,7 @@ namespace Services.Test
             var clusterDto = new ClusterDTO
             {
                 _canonical = new ItemDTO { id = canonical.Id, Title = canonical.Title },
-                _catalog   = _catalogDto
+                _catalog = _catalogDto
             };
             var memberDto = new ItemDTO { id = member.Id, Title = member.Title };
 
@@ -117,7 +117,7 @@ namespace Services.Test
 
             // Act
             var merged = _service.MergeClusters(dtoA, dtoB);
-            
+
             // Assert
             Assert.IsNotNull(merged);
             Assert.AreEqual(_catalogEntity.Title, merged._catalog.Title);
@@ -163,5 +163,28 @@ namespace Services.Test
             Assert.AreEqual(1, result.Count);
             Assert.AreEqual("Cluster A", result[0]._canonical.Title);
         }
+
+
+        [TestMethod]
+        [ExpectedException(typeof(InvalidOperationException))]
+        public void MergeMember_MemberIsCanonical_Throws()
+        {
+            var item = new Item { Id = 1, Catalog = _catalogEntity };
+            var cluster = new Cluster(_catalogEntity);
+            cluster.AddItemToCluster(item, cluster);
+            _catalogEntity.Clusters.Add(cluster);
+
+            var dto = new ClusterDTO { _canonical = new ItemDTO { id = 1 } };
+            _service.MergeMember(dto, new ItemDTO { id = 1 });
+        }
+
+        [TestMethod]
+        [ExpectedException(typeof(ArgumentException))]
+        public void RemoveCluster_CatalogNotFound_Throws()
+        {
+            var fakeCatalog = new CatalogDTO { Title = "NoExiste" };
+            _service.RemoveCluster(fakeCatalog, new ClusterDTO { _canonical = new ItemDTO { id = 1 } });
+        }
+
     }
 }
