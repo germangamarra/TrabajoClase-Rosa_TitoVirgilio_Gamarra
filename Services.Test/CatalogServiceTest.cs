@@ -1,26 +1,24 @@
-
-using Microsoft.VisualStudio.TestTools.UnitTesting;
-using Services;
+using Domain;
 using Repository;
 using Services.DTOs;
-using Domain;
-using System.Collections.Generic;
 
 namespace Services.Test
 {
     [TestClass]
     public class CatalogServiceTest
     {
-        private CatalogRepository _repo;
+        private CatalogRepository _repoCatalog;
         private CatalogService _service;
+        private AuditService _auditService;
+        private SessionManager _sessionManager;
 
         [TestInitialize]
         public void Setup()
         {
-            _repo = new CatalogRepository();
+            _repoCatalog = new CatalogRepository();
             var auditService = new AuditService();
             var sessionManager = new SessionManager();
-            _service = new CatalogService(_repo, auditService, sessionManager);
+            _service = new CatalogService(_repoCatalog, auditService, sessionManager);
         }
 
         [TestMethod]
@@ -32,7 +30,7 @@ namespace Services.Test
 
             // Act
             bool created = _service.CreateCatalog(title, description);
-            var catalog = _repo.FindByTitle(title);
+            var catalog = _repoCatalog.FindByTitle(title);
 
             // Assert
             Assert.IsTrue(created);
@@ -95,7 +93,7 @@ namespace Services.Test
             // Arrange
             string title = "Catálogo Prueba";
             _service.CreateCatalog(title, "Desc");
-            var catalogEntity = _repo.FindByTitle(title);
+            var catalogEntity = _repoCatalog.FindByTitle(title);
 
             // Act
             _service.AddItemToCatalog(
@@ -119,13 +117,13 @@ namespace Services.Test
             // Arrange
             string title = "Catálogo a borrar";
             _service.CreateCatalog(title, "Desc");
-            Assert.IsNotNull(_repo.FindByTitle(title));
+            Assert.IsNotNull(_repoCatalog.FindByTitle(title));
 
             // Act
             _service.DeleteCatalog(title);
 
             // Assert
-            Assert.IsNull(_repo.FindByTitle(title));
+            Assert.IsNull(_repoCatalog.FindByTitle(title));
         }
 
         [TestMethod]
@@ -148,7 +146,7 @@ namespace Services.Test
             string title = "Catálogo con Items";
             _service.CreateCatalog(title, "Desc");
             _service.AddItemToCatalog("Tablet", "Brand", "T1", "Buena tablet", "Tech", title);
-            var catalogEntity = _repo.FindByTitle(title);
+            var catalogEntity = _repoCatalog.FindByTitle(title);
             var catalogDto = new CatalogDTO { Title = title, Description = "Desc" };
 
             // Act
@@ -158,5 +156,39 @@ namespace Services.Test
             Assert.AreEqual(1, items.Count);
             Assert.AreEqual("Tablet", items[0].Title);
         }
+        
+        [TestMethod]
+        public void DeleteItem_ItemExists_RemovesItem()
+        {
+            var itemDto = new ItemDTO { id = 1, Catalog = new CatalogDTO { Title = "TestCatalog" } };
+            _service.DeleteItem(itemDto);
+
+            var catalog = _repoCatalog.FindByTitle("TestCatalog");
+            Assert.AreEqual(0, catalog.Items.Count);
+        }
+
+        [TestMethod]
+        public void DeleteItem_ItemDoesNotExist_DoesNothing()
+        {
+            var itemDto = new ItemDTO { id = 999, Catalog = new CatalogDTO { Title = "TestCatalog" } };
+            _service.DeleteItem(itemDto);
+
+            var catalog = _repoCatalog.FindByTitle("TestCatalog");
+            Assert.AreEqual(1, catalog.Items.Count);
+        }
+
+        [TestMethod]
+        public void DeleteItem_CatalogHasNoItems_DoesNothing()
+        {
+            var emptyCatalog = new Catalog("EmptyCatalog", "Sin ítems");
+            _repoCatalog.Add(emptyCatalog);
+
+            var itemDto = new ItemDTO { id = 1, Catalog = new CatalogDTO { Title = "EmptyCatalog" } };
+            _service.DeleteItem(itemDto);
+
+            var catalog = _repoCatalog.FindByTitle("EmptyCatalog");
+            Assert.AreEqual(0, catalog.Items.Count);
+        }
+        
     }
 }

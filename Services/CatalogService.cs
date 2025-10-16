@@ -79,14 +79,7 @@ public class CatalogService
 
         return catalogDtos;
     }
-    public List<Catalog> GetAllCatalogsEntity()
-    { 
-        return _catalogRepository.GetCatalog();
-    }
-    public void AddCatalog(Catalog catalog)
-    {
-        _catalogRepository.Add(catalog);
-    }
+   
     public void AddCatalog(string title, string description)
     {
         Catalog c = new Catalog(title, description);
@@ -252,7 +245,9 @@ public class CatalogService
             
             var item = catalog.Items.FirstOrDefault(i => i.Id == itemDto.id);
 
-            
+
+            if (item != null)
+            {
                 catalog.Items.Remove(item);
 
                 _auditService.Registrar(
@@ -260,8 +255,8 @@ public class CatalogService
                     "Eliminación de ítem",
                     $"Se eliminó el ítem '{item.Title}' del catálogo '{catalog.Title}'."
                 );
-              
-        
+            }
+
     }
     
 
