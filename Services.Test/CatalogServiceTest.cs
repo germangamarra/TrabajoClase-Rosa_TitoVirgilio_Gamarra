@@ -31,7 +31,7 @@ namespace Services.Test
                 Category = "Periféricos",
                 Catalog = catalog
             };
-// C#
+
             var item2 = new Item
             {
                 Id = 2,
