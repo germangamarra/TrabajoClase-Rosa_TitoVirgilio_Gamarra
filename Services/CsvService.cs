@@ -79,6 +79,7 @@ public class CsvService
                 if (catalog == null)
                 {
                     _catalogService.AddCatalog(catalogoTitulo, "Catálogo creado desde importación");
+                    catalog = _catalogService.GetCatalogByTitleEntity(catalogoTitulo);
                 }
 
                 _catalogService.GetCatalogByTitleEntity(catalogoTitulo);
