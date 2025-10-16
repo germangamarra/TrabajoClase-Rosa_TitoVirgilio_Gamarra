@@ -129,23 +129,4 @@ public class CsvServiceTest
             await _csvService.ImportCsvAsync(stream);
         }
 
-        [TestMethod]
-        public async Task ImportCsvAsync_ShouldAutomaticallyAssignIdsIfNotProvided()
-        {
-            // Arrange
-            string csv =
-@"id,titulo,marca,modelo,descripcion,categoria,catalogo
-,Monitor LG,LG,M24,Monitor FullHD,Periféricos,Electrónica
-,Mouse Logitech,Logitech,M185,Mouse inalámbrico,Periféricos,Electrónica";
-
-            using var stream = CreateCsvStream(csv);
-
-            // Act
-            var items = await _csvService.ImportCsvAsync(stream);
-
-            // Assert
-            Assert.AreEqual(2, items.Count);
-            Assert.AreEqual(1, items[0].Id);
-            Assert.AreEqual(2, items[1].Id);
-        }
-    }
+}

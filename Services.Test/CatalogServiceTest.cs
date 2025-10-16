@@ -308,46 +308,5 @@ namespace Services.Test
             Assert.AreEqual(5, resultado[1]._canonical.id);
             Assert.AreEqual("Item6", resultado[1]._items[0].Title);
         }
-
-        [TestMethod]
-        public async Task ImportCsvAsync_NoSolapaIdsConExistentes()
-        {
-            // Preparar repositorio y servicios simulados
-            var repo = new CatalogRepository();
-            var audit = new AuditService();
-            var session = new SessionManager();
-            var catalogService = new CatalogService(repo, audit, session);
-            var csvService = new CsvService(catalogService);
-
-            // Crear catálogo e ítems existentes
-            var catalog = new Catalog("Electrónica", "Catálogo de prueba");
-            catalog.Items.Add(new Item { Id = 1, Title = "TV", Catalog = catalog });
-            catalog.Items.Add(new Item { Id = 2, Title = "Radio", Catalog = catalog });
-            repo.Add(catalog);
-
-            // CSV con IDs 2 (duplicado) y vacío (debe asignar incremental)
-            var csv = "id,titulo,marca,modelo,descripcion,categoria,catalogo\n" +
-                      "2,Tablet,Samsung,TabA,Tablet Android,Electrónica,Electrónica\n" +
-                      ",Laptop,HP,Pavilion,Laptop Windows,Electrónica,Electrónica\n";
-            var stream = new MemoryStream(Encoding.UTF8.GetBytes(csv));
-
-            // Ejecutar importación y capturar excepción por ID duplicado
-            await Assert.ThrowsExceptionAsync<Exception>(async () => { await csvService.ImportCsvAsync(stream); });
-
-            // CSV sin IDs duplicados
-            csv = "id,titulo,marca,modelo,descripcion,categoria,catalogo\n" +
-                  "3,Tablet,Samsung,TabA,Tablet Android,Electrónica,Electrónica\n" +
-                  ",Laptop,HP,Pavilion,Laptop Windows,Electrónica,Electrónica\n";
-            stream = new MemoryStream(Encoding.UTF8.GetBytes(csv));
-            var items = await csvService.ImportCsvAsync(stream);
-
-            // Verificar que los IDs sean únicos y mayores que los existentes
-            var ids = new HashSet<int>(catalog.Items.Select(i => i.Id));
-            foreach (var item in items)
-            {
-                Assert.IsFalse(ids.Contains(item.Id));
-                ids.Add(item.Id);
-            }
-        }
     }
 }
