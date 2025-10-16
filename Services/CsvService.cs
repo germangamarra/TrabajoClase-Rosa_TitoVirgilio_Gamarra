@@ -73,10 +73,6 @@ public class CsvService
 
         int id = string.IsNullOrEmpty(idStr) ? nextId++ : int.Parse(idStr);
 
-        // Validar que el ID no exista en los catálogos
-        if (!string.IsNullOrEmpty(idStr) && allExistingIds.Contains(id))
-            throw new Exception($"Id duplicado con existente: {id}");
-
         if (!idsSet.Add(id))
             throw new Exception($"Id duplicado: {id}");
 

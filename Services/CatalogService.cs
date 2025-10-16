@@ -267,6 +267,20 @@ public class CatalogService
             if (item != null)
             {
                 catalog.Items.Remove(item);
+                foreach (var cluster in catalog.Clusters)
+                {
+                    cluster.RemoveItemFromCluster(item);
+                    if(cluster.ClusterItems.Count <= 1)
+                    {
+                        catalog.Clusters.Remove(cluster);
+                        _auditService.Register(
+                            _sessionManager.GetCurrentUserEmail(),
+                            "Cluster eliminado",
+                            $"Cluster eliminado automáticamente del catálogo '{catalog.Title}' al quedar con {cluster.ClusterItems.Count} ítem(s). Canonical: '{cluster.CanonicalItem?.Title ?? "N/A"}'"
+                        );
+                    }
+                    
+                }
 
                 _auditService.Register(
                     _sessionManager.GetCurrentUserEmail(),
