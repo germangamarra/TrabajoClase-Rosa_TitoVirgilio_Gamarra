@@ -37,7 +37,7 @@ namespace Services.Test
         [TestMethod]
         public void MergeMember_ShouldKeepSingleCanonicalByRule_AndRemoveMember()
         {
-            // Arrange: forzamos que 'canonical' sea el canónico por tener descripción más larga
+           
             var canonical = new Item
             {
                 Id = 1,
