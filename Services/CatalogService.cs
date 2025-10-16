@@ -216,15 +216,17 @@ public class CatalogService
  
     public int GetNextItemId(List<int>? takenIds = null)
     {
-        int next = _internalSequence;
+        var allExistingIds = _catalogRepository.GetCatalog()
+            .SelectMany(c => c.Items)
+            .Select(i => i.Id)
+            .ToList();
 
-        if (takenIds != null && takenIds.Any())
-        {
-            int maxId = Math.Max(takenIds.Max(), _internalSequence);
-            next = maxId + 1;
-        }
+        var allIds = (takenIds ?? new List<int>()).Concat(allExistingIds).ToList();
 
-        _internalSequence = next + 1; 
+        int maxId = allIds.Any() ? allIds.Max() : _internalSequence;
+        int next = maxId + 1;
+
+        _internalSequence = next + 1;
         return next;
     }
     

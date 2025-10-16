@@ -1,7 +1,6 @@
 using Domain;
 using Repository;
 using Services.DTOs;
-using System.Linq;
 
 namespace Services;
 
