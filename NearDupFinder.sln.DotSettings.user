@@ -21,6 +21,11 @@
 	<s:String x:Key="/Default/Environment/UnitTesting/UnitTestSessionStore/Sessions/=4312ed5e_002Dc93f_002D4cd2_002Db4f9_002Df4fd5a74872a/@EntryIndexedValue">&lt;SessionState ContinuousTestingMode="0" Name="All tests from Solution #2" xmlns="urn:schemas-jetbrains-com:jetbrains-ut-session"&gt;&#xD;
   &lt;Solution /&gt;&#xD;
 &lt;/SessionState&gt;</s:String>
+	<s:String x:Key="/Default/Environment/UnitTesting/UnitTestSessionStore/Sessions/=4357390b_002D3092_002D43af_002D8fab_002D74579a1f5a78/@EntryIndexedValue">&lt;SessionState ContinuousTestingMode="0" IsActive="True" Name="CreateCatalog_WhenAlreadyExists_ShouldReturnFalse" xmlns="urn:schemas-jetbrains-com:jetbrains-ut-session"&gt;
+  &lt;TestAncestor&gt;
+    &lt;TestId&gt;MSTest::1AD28BA2-223B-4BF9-AB98-A28C3E445432::net8.0::Services.Test.CatalogServiceTest.CreateCatalog_WhenAlreadyExists_ShouldReturnFalse&lt;/TestId&gt;
+  &lt;/TestAncestor&gt;
+&lt;/SessionState&gt;</s:String>
 	
 	<s:String x:Key="/Default/Environment/UnitTesting/UnitTestSessionStore/Sessions/=54c7c859_002D53c6_002D4282_002D96c8_002D2c01bf01deb0/@EntryIndexedValue">&lt;SessionState ContinuousTestingMode="0" Name="MergeWith_ShouldCombineItemsFromBothClusters" xmlns="urn:schemas-jetbrains-com:jetbrains-ut-session"&gt;&#xD;
   &lt;Or&gt;&#xD;

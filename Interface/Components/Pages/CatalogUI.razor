@@ -117,9 +117,14 @@
 
     private void AddCatalog()
     {
-        if (!Catalogs.CreateCatalog(_title, _description))
+        if (Catalogs.CreateCatalog(_title, _description) == "e1")
         {
             _error = "Ya existe un catálogo con ese título.";
+            return;
+        }
+        if (Catalogs.CreateCatalog(_title, _description) == "e2")
+        {
+            _error = "No se aceptan esos caracteres en el titulo.";
             return;
         }
 

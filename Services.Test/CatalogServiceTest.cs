@@ -57,11 +57,11 @@ namespace Services.Test
             string description = "Catálogo de productos tecnológicos";
 
             // Act
-            bool created = _service.CreateCatalog(title, description);
+            string created = _service.CreateCatalog(title, description);
             var catalog = _repoCatalog.FindByTitle(title);
 
             // Assert
-            Assert.IsTrue(created);
+            Assert.AreEqual("correcto", created);
             Assert.IsNotNull(catalog);
             Assert.AreEqual(title, catalog.Title);
             Assert.AreEqual(description, catalog.Description);
@@ -76,10 +76,10 @@ namespace Services.Test
             _service.CreateCatalog(title, description);
 
             // Act
-            bool created = _service.CreateCatalog(title, "Otro desc");
+            string created = _service.CreateCatalog(title, "Otro desc");
 
             // Assert
-            Assert.IsFalse(created);
+            Assert.AreEqual("e1", created);
         }
 
         [TestMethod]

@@ -1,3 +1,5 @@
+using System.Collections.Immutable;
+using System.Text.RegularExpressions;
 using Domain;
 using Repository;
 using Services.DTOs;
@@ -21,6 +23,12 @@ public class CatalogService
     
     public void AddItemToCatalog(string title, string brand, string model, string description, string category, string catalog)
     {
+        if (!IsAlphaNumeric(title) || !IsAlphaNumeric(description))
+        {
+            throw new ArgumentException("El título y la descripción deben ser alfanuméricos.");
+        }
+
+
         Catalog c = _catalogRepository.FindByTitle(catalog);
         var item = new Item
         {
@@ -40,16 +48,28 @@ public class CatalogService
             $"Se agregó el ítem '{title}' al catálogo '{catalog}'."
         );
     }
-    public bool CreateCatalog(string title, string description)
+    public string CreateCatalog(string title, string description)
     {
+
         if (Exists(title))
-        {
-            return false; 
-        }
+            return "e1";
+
+        if (!IsAlphaNumeric(title) || !IsAlphaNumeric(description))
+            return "e2";
 
         var catalog = new Catalog(title, description);
         _catalogRepository.Add(catalog);
-        return true; 
+        return "correcto"; 
+    }
+
+
+    private bool IsAlphaNumeric(string input)
+    {
+      
+        if (string.IsNullOrWhiteSpace(input))
+            return false;
+        
+        return Regex.IsMatch(input, @"^[a-zA-Z0-9áéíóúÁÉÍÓÚñÑ ]+$");
     }
 
     
