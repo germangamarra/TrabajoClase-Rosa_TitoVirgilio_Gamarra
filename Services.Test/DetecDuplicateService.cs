@@ -46,7 +46,7 @@ namespace Services.Test
 
             // Act
             var resultados = _service.DetectarDuplicadosEnSistema();
-            var detecciones = _deteccionRepo.ObtenerTodas(); // <-- ahora usamos ObtenerTodas
+            var detecciones = _deteccionRepo.GetAllDetects(); // <-- ahora usamos ObtenerTodas
 
             // Assert
             Assert.AreEqual(1, detecciones.Count);
@@ -74,7 +74,7 @@ namespace Services.Test
 
             // Act
             _service.DetectarDuplicadosEnSistema();
-            var detecciones = _deteccionRepo.ObtenerTodas();
+            var detecciones = _deteccionRepo.GetAllDetects();
 
             // Assert
             Assert.IsTrue(detecciones.Count > 0, "No se detectaron duplicados.");
@@ -130,7 +130,7 @@ namespace Services.Test
             // Act
             _service.DetectarDuplicadosEnSistema();
             _service.DetectarDuplicadosEnSistema(); // Ejecutar nuevamente para probar duplicación
-            var detecciones = _deteccionRepo.ObtenerTodas();
+            var detecciones = _deteccionRepo.GetAllDetects();
 
             // Assert
             Assert.AreEqual(1, detecciones.Count, "No debería duplicar detecciones al ejecutarse nuevamente");

@@ -12,9 +12,9 @@ public class DeteccionRepositoryTest
         var repo = new DeteccionRepository();
         var resultado = new DeteccionResultado(/* inicializa con datos válidos */);
 
-        repo.GuardarDeteccion(resultado);
+        repo.SaveDetection(resultado);
 
-        Assert.IsTrue(repo.ObtenerTodas().Contains(resultado));
+        Assert.IsTrue(repo.GetAllDetects().Contains(resultado));
     }
 
     [TestMethod]
@@ -22,11 +22,11 @@ public class DeteccionRepositoryTest
     {
         var repo = new DeteccionRepository();
         var resultado = new DeteccionResultado(/* inicializa con datos válidos */);
-        repo.GuardarDeteccion(resultado);
+        repo.SaveDetection(resultado);
 
-        repo.EliminarDeteccion(resultado);
+        repo.DeleteDetection(resultado);
 
-        Assert.IsFalse(repo.ObtenerTodas().Contains(resultado));
+        Assert.IsFalse(repo.GetAllDetects().Contains(resultado));
     }
 
     [TestMethod]
@@ -58,12 +58,12 @@ public class DeteccionRepositoryTest
             Score = 0.65
         };
 
-        repo.GuardarDeteccion(resultado1);
-        repo.GuardarDeteccion(resultado2);
+        repo.SaveDetection(resultado1);
+        repo.SaveDetection(resultado2);
 
-        repo.Limpiar();
+        repo.CleanDetect();
 
-        Assert.AreEqual(0, repo.ObtenerTodas().Count);
+        Assert.AreEqual(0, repo.GetAllDetects().Count);
     }
 
 }

@@ -20,7 +20,7 @@ public class DetecDuplicateService
 
     public List<DeteccionResultadoDTO> DetectarDuplicadosEnSistema()
     {
-        _repo.Limpiar();
+        _repo.CleanDetect();
         List<Catalog> catalogos = _catalogRepo.GetCatalog();
         var resultadosRet = new List<DeteccionResultadoDTO>();
         foreach (var catalogo in catalogos)
@@ -87,7 +87,7 @@ public class DetecDuplicateService
 
                     if (score >= 0.6)
                     {
-                        _repo.GuardarDeteccion(resultado); 
+                        _repo.SaveDetection(resultado); 
                         resultadosRet.Add(resultadoDTO);
                     }
                    }
