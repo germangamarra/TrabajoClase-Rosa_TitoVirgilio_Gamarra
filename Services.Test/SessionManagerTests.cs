@@ -93,6 +93,20 @@ public class SessionManagerTests
         Assert.IsFalse(sm.IsAdmin());
         Assert.IsNull(sm.GetCurrentUser());
     }
+    [TestMethod]
+    public void GetCurrentUserName_ShouldConcatenateNombreYApellido()
+    {
+        
+        var sm = new SessionManager();
+        var user = MakeUser(nombre: "Ana", apellido: "García", email: "ana@mail.com", role: false);
+
+        
+        sm.Login(user);
+        var name = sm.GetCurrentUserName();
+
+        Assert.AreEqual("Ana García", name);
+    }
+
 }
 
        
