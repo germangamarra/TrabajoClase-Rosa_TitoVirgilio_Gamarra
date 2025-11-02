@@ -1,4 +1,5 @@
 using Interface.Components;
+using Microsoft.EntityFrameworkCore;
 using Services;
 using Repository;
 
@@ -8,10 +9,18 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 
+builder.Services.AddDbContext<SqlContext>(options =>
+    options.UseSqlServer(builder.Configuration.GetConnectionString(name: "UserConnection"),
+        providerOptions => providerOptions.EnableRetryOnFailure()));
+
 builder.Services.AddSingleton<UserRepository>();
 builder.Services.AddSingleton<UserService>();
 
 builder.Services.AddScoped<ItemService>();
+
+builder.Services.AddDbContext<SqlContext>(options =>
+    options.UseSqlServer(builder.Configuration.GetConnectionString("CatalogConnection"),
+        providerOptions => providerOptions.EnableRetryOnFailure()));
 
 builder.Services.AddSingleton<CatalogRepository>();
 builder.Services.AddSingleton<CatalogService>();
