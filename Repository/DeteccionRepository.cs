@@ -1,20 +1,39 @@
 using Domain;
+using Microsoft.EntityFrameworkCore;
 
 namespace Repository;
 
 public class DeteccionRepository
 {
     private SqlContext _context;
+    
+    
+    public DeteccionRepository(SqlContext context)
+    {
+        _context = context;
+    }
+
+    public DeteccionRepository()
+    {
+        throw new NotImplementedException();
+    }
+
     public void SaveDetection(DeteccionResultado result)
     {
+        // Asegurar que las entidades referenciadas están atacheadas
+        _context.Attach(result.Item1);
+        _context.Attach(result.Item2);
+        _context.Attach(result.Catalogo);
+
         bool yaExiste = _context.DeteccionResultados.Any(d =>
             (d.Item1.Id == result.Item1.Id && d.Item2.Id == result.Item2.Id) ||
             (d.Item1.Id == result.Item2.Id && d.Item2.Id == result.Item1.Id));
 
         if (!yaExiste)
+        {
             _context.DeteccionResultados.Add(result);
-        _context.SaveChanges();
-
+            _context.SaveChanges();
+        }
     }
 
     public List<DeteccionResultado> GetAllDetects()
@@ -35,8 +54,11 @@ public class DeteccionRepository
 
     public void CleanDetect()
     {
-        _context.DeteccionResultados.RemoveRange(_context.DeteccionResultados);
-        _context.SaveChanges();
-
+        using (var transaction = _context.Database.BeginTransaction())
+        {
+            _context.Database.ExecuteSqlRaw("DELETE FROM DeteccionResultados");
+            transaction.Commit();
+        }
     }
+
 }

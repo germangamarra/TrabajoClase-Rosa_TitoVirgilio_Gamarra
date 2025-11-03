@@ -11,7 +11,6 @@ public class SqlContext : DbContext
     
     public SqlContext(DbContextOptions<SqlContext> options) : base(options)
     {
-        if(!Database.IsInMemory())Database.Migrate();
     }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -33,8 +32,10 @@ public class SqlContext : DbContext
             .HasOne(dr => dr.Item2)
             .WithMany()
             .OnDelete(DeleteBehavior.Restrict);
+        
+        base.OnModelCreating(modelBuilder); 
+
     }
     
-    
-    
+ 
 }

@@ -5,10 +5,10 @@ using Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Registrar servicios y DbContext ANTES de Build
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 
-// DbContext: un solo contexto si usás una base
 builder.Services.AddDbContext<SqlContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"),
         providerOptions => providerOptions.EnableRetryOnFailure()));
@@ -25,15 +25,33 @@ builder.Services.AddScoped<DetecDuplicateService>();
 
 builder.Services.AddScoped<ItemService>();
 
-// Servicios que no usan EF pueden ser Singleton
-builder.Services.AddSingleton<SessionManager>();
+// Servicios que no usan EF pueden ser Singleton (aquí quedan Scoped)
+builder.Services.AddScoped<SessionManager>();
 builder.Services.AddScoped<ClusterService>();
 
-// Si CsvService o AuditService usan EF o CatalogService → Scoped
+// CsvService y AuditService si usan EF → Scoped
 builder.Services.AddScoped<CsvService>();
 builder.Services.AddScoped<AuditService>();
 
 var app = builder.Build();
+
+// Aplicar migraciones de forma controlada tras Build
+using (var scope = app.Services.CreateScope())
+{
+    var services = scope.ServiceProvider;
+    try
+    {
+        var db = services.GetRequiredService<SqlContext>();
+        if (db.Database.GetPendingMigrations().Any())
+        {
+            db.Database.Migrate();
+        }
+    }
+    catch (Exception ex)
+    {
+        Console.Error.WriteLine($"Error al aplicar migraciones: {ex.Message}");
+    }
+}
 
 if (!app.Environment.IsDevelopment())
 {

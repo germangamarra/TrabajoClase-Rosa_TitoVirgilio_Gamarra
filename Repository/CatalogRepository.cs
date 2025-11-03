@@ -22,7 +22,10 @@ public class CatalogRepository
         return _context.Catalogs
             .Include(c => c.Clusters)
             .ThenInclude(cl => cl.ClusterItems)
+            .Include(c => c.Clusters)
+            .ThenInclude(cl => cl.CanonicalItem)
             .Include(c => c.Items)
+            .AsNoTracking() 
             .ToList();
     }
 
@@ -44,6 +47,7 @@ public class CatalogRepository
     public void DeleteCatalog(Catalog catalog)
     {
         _context.Catalogs.Remove(catalog);
+        _context.SaveChanges();
     }
 
     public Cluster? FindClusterByCanonicalItemId(int id)
