@@ -2,11 +2,14 @@ namespace Domain
 {
     public class Cluster(Catalog catalog)
     {
+        public int Id { get; set; } 
+
         public List<Item> ClusterItems { get; init; } = new();
         public Catalog Catalog { get; } = catalog;
         public Item? CanonicalItem { get; set; }
         
-     
+        protected Cluster() : this(default!) { }
+
 
         private Item? CalculateCanonicalItem()
         {

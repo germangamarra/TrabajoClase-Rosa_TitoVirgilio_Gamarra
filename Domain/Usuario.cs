@@ -9,7 +9,8 @@ public enum Role
 }
 public class User
 {
-    
+    public int Id { get; set; }  // ✅ Clave primaria requerida por EF
+
     private string _name;
     private string _surname;
     private string _email;

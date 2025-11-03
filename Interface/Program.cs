@@ -1,54 +1,47 @@
 using Interface.Components;
 using Microsoft.EntityFrameworkCore;
-using Services;
 using Repository;
-
+using Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 
+// DbContext: un solo contexto si usás una base
 builder.Services.AddDbContext<SqlContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString(name: "UserConnection"),
+    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"),
         providerOptions => providerOptions.EnableRetryOnFailure()));
 
-builder.Services.AddSingleton<UserRepository>();
-builder.Services.AddSingleton<UserService>();
+// Repositories y services que usan EF → Scoped
+builder.Services.AddScoped<UserRepository>();
+builder.Services.AddScoped<UserService>();
+
+builder.Services.AddScoped<CatalogRepository>();
+builder.Services.AddScoped<CatalogService>();
+
+builder.Services.AddScoped<DeteccionRepository>();
+builder.Services.AddScoped<DetecDuplicateService>();
 
 builder.Services.AddScoped<ItemService>();
 
-builder.Services.AddDbContext<SqlContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("CatalogConnection"),
-        providerOptions => providerOptions.EnableRetryOnFailure()));
-
-builder.Services.AddSingleton<CatalogRepository>();
-builder.Services.AddSingleton<CatalogService>();
-
-builder.Services.AddSingleton<DeteccionRepository>();
-builder.Services.AddSingleton<DetecDuplicateService>();
-
+// Servicios que no usan EF pueden ser Singleton
 builder.Services.AddSingleton<SessionManager>();
+builder.Services.AddScoped<ClusterService>();
 
-builder.Services.AddSingleton<ClusterService>();
-
-builder.Services.AddSingleton<CsvService>();
-
-builder.Services.AddSingleton<AuditService>();
-
+// Si CsvService o AuditService usan EF o CatalogService → Scoped
+builder.Services.AddScoped<CsvService>();
+builder.Services.AddScoped<AuditService>();
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Error", createScopeForErrors: true);
-    // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
 }
 
 app.UseHttpsRedirection();
-
 app.UseStaticFiles();
 app.UseAntiforgery();
 

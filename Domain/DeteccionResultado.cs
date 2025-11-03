@@ -2,6 +2,8 @@ namespace Domain;
 
 public class DeteccionResultado
 {
+    public int Id { get; set; }  
+
     public Catalog Catalogo { get; set; }
     public Item Item1 { get; set; }
     public Item Item2 { get; set; }

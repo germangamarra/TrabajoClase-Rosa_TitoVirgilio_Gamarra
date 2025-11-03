@@ -4,34 +4,39 @@ namespace Repository;
 
 public class DeteccionRepository
 {
-    private readonly List<DeteccionResultado> _detecciones = new();
-
+    private SqlContext _context;
     public void SaveDetection(DeteccionResultado result)
     {
-        bool yaExiste = _detecciones.Any(d =>
+        bool yaExiste = _context.DeteccionResultados.Any(d =>
             (d.Item1.Id == result.Item1.Id && d.Item2.Id == result.Item2.Id) ||
             (d.Item1.Id == result.Item2.Id && d.Item2.Id == result.Item1.Id));
 
         if (!yaExiste)
-            _detecciones.Add(result);
+            _context.DeteccionResultados.Add(result);
+        _context.SaveChanges();
+
     }
 
     public List<DeteccionResultado> GetAllDetects()
     {
-        return _detecciones;
+        return _context.DeteccionResultados.ToList();
     }
 
     public bool SearchIdInDetections(int id)
     {
-        return _detecciones.Any(d => d.Item1.Id == id || d.Item2.Id == id);
+        return _context.DeteccionResultados.Any(d => d.Item1.Id == id || d.Item2.Id == id);
     }
     public void DeleteDetection(DeteccionResultado result)
     {
-        _detecciones.Remove(result);
+        _context.DeteccionResultados.Remove(result);
+        _context.SaveChanges();
+
     }
 
     public void CleanDetect()
     {
-        _detecciones.Clear();
+        _context.DeteccionResultados.RemoveRange(_context.DeteccionResultados);
+        _context.SaveChanges();
+
     }
 }

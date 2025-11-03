@@ -2,6 +2,8 @@ namespace Domain;
 
 public class Catalog
 {
+    public int Id { get; set; }
+
     private string _title;
     private string _description;
     private List<Item> _items = new List<Item>();
@@ -50,7 +52,8 @@ private void validateTitle(string value)
         
    
     }
-    
+    protected Catalog() { }
+
     
     public Catalog(string titulo, string descripcion)
     {
