@@ -1,4 +1,3 @@
-using System.Collections.Immutable;
 using System.Text.RegularExpressions;
 using Domain;
 using Repository;
@@ -8,12 +7,11 @@ namespace Services;
 
 public class CatalogService
 {
-    
     private readonly AuditService _auditService;
     private readonly SessionManager _sessionManager;
     private CatalogRepository _catalogRepository;
     private int _internalSequence = 1;
-    
+
     public CatalogService(CatalogRepository catalogRepository, AuditService auditService, SessionManager sessionManager)
     {
         _catalogRepository = catalogRepository;
@@ -21,15 +19,32 @@ public class CatalogService
         _sessionManager = sessionManager;
     }
     
-    public void AddItemToCatalog(string title, string brand, string model, string description, string category, string catalog)
+    public void AddItemToCatalog(
+        string title,
+        string brand,
+        string model,
+        string description,
+        string category,
+        string catalog,
+        double price,
+        int stock,
+        string? imageBase64 
+    )
     {
         if (!IsAlphaNumeric(title) || !IsAlphaNumeric(description))
-        {
             throw new ArgumentException("El título y la descripción deben ser alfanuméricos.");
-        }
 
+        if (price <= 0)
+            throw new ArgumentException("El precio debe ser mayor que 0.");
+
+        if (stock < 0)
+            throw new ArgumentException("El stock debe ser mayor o igual que 0.");
+
+        if (!IsNullOrBase64(imageBase64))
+            throw new ArgumentException("La imagen debe estar en formato Base64.");
 
         Catalog c = _catalogRepository.FindByTitle(catalog);
+
         var item = new Item
         {
             Title = title,
@@ -39,70 +54,71 @@ public class CatalogService
             Category = category,
             Catalog = c,
             NonCanon = false,
-            InCluster = false
+            InCluster = false,
+            Price = price,
+            Stock = stock,
+            Image = imageBase64
         };
+
         c.AddItem(item);
+
         _auditService.Register(
             _sessionManager.GetCurrentUserEmail(),
             "Alta de ítem",
             $"Se agregó el ítem '{title}' al catálogo '{catalog}'."
         );
     }
+
     public string CreateCatalog(string title, string description)
     {
-
-        if (Exists(title))
-            return "e1";
-
-        if (!IsAlphaNumeric(title) || !IsAlphaNumeric(description))
-            return "e2";
+        if (Exists(title)) return "e1";
+        if (!IsAlphaNumeric(title) || !IsAlphaNumeric(description)) return "e2";
 
         var catalog = new Catalog(title, description);
         _catalogRepository.Add(catalog);
-        return "correcto"; 
+        return "correcto";
     }
-
 
     private bool IsAlphaNumeric(string input)
     {
-      
-        if (string.IsNullOrWhiteSpace(input))
-            return false;
-        
+        if (string.IsNullOrWhiteSpace(input)) return false;
         return Regex.IsMatch(input, @"^[a-zA-Z0-9áéíóúÁÉÍÓÚñÑ ]+$");
     }
 
-    
+    private bool IsNullOrBase64(string? s)
+    {
+        if (string.IsNullOrEmpty(s)) return true;
+        try { Convert.FromBase64String(s); return true; }
+        catch { return false; }
+    }
+
     public List<CatalogDTO> GetAllCatalogs()
-    { 
+    {
         List<Catalog> list = _catalogRepository.GetCatalog();
         List<CatalogDTO> catalogDtos = new List<CatalogDTO>();
+
         foreach (var c in list)
         {
-            foreach (var itemDto in GetAllItemsFromCatalog(c))
-            {
-
-            }
+            // for each to keep side-effects if needed
+            foreach (var _ in GetAllItemsFromCatalog(c)) { }
 
             CatalogDTO dto = new CatalogDTO
             {
                 Title = c.Title,
                 Description = c.Description
-
             };
             catalogDtos.Add(dto);
-        
         }
 
         return catalogDtos;
     }
-   
+
     public void AddCatalog(string title, string description)
     {
         Catalog c = new Catalog(title, description);
         _catalogRepository.Add(c);
     }
-    
+
     public void DeleteCatalog(string title)
     {
         var catalog = _catalogRepository.FindByTitle(title);
@@ -111,13 +127,15 @@ public class CatalogService
             _catalogRepository.DeleteCatalog(catalog);
         }
     }
-    
+
     public CatalogDTO GetCatalogByTitle(string title)
     {
         Catalog c = _catalogRepository.FindByTitle(title);
-        CatalogDTO dto = new CatalogDTO();
-        dto.Title = c.Title;
-        dto.Description = c.Description;
+        CatalogDTO dto = new CatalogDTO
+        {
+            Title = c.Title,
+            Description = c.Description
+        };
         GetAllItemsFromCatalog(c);
         dto.Clusters = GetCatalogClustersByTitle(title);
         return dto;
@@ -134,86 +152,103 @@ public class CatalogService
     }
 
     public List<ClusterDTO> GetCatalogClustersByTitle(string selectedTitle)
-{
-   
-    Catalog catalog = _catalogRepository.FindByTitle(selectedTitle);
-
-    if (catalog == null)
-        return new List<ClusterDTO>(); 
-    
-    List<ClusterDTO> clusterDtos = new List<ClusterDTO>();
-
-    foreach (var cluster in catalog.Clusters)
     {
-        var clusterDto = new ClusterDTO
+        Catalog catalog = _catalogRepository.FindByTitle(selectedTitle);
+        if (catalog == null) return new List<ClusterDTO>();
+
+        List<ClusterDTO> clusterDtos = new List<ClusterDTO>();
+
+        foreach (var cluster in catalog.Clusters)
         {
-            _canonical = new ItemDTO
+            var clusterDto = new ClusterDTO
             {
-                id = cluster.CanonicalItem?.Id ?? 0,
-                Title = cluster.CanonicalItem?.Title,
-                Brand = cluster.CanonicalItem?.Brand,
-                Model = cluster.CanonicalItem?.Model,
-                Description = cluster.CanonicalItem?.Description,
-                Category = cluster.CanonicalItem?.Category,
-                NonCanon = cluster.CanonicalItem?.NonCanon ?? false,
-                InCluster = cluster.CanonicalItem?.InCluster ?? false,
-                Catalog = new CatalogDTO
+                _canonical = new ItemDTO
                 {
-                    Title = catalog.Title,
-                    Description = catalog.Description
-                }
-            },
-            _items = cluster.ClusterItems.Select(i => new ItemDTO
-            {
-                id = i.Id,
-                Title = i.Title,
-                Brand = i.Brand,
-                Model = i.Model,
-                Description = i.Description,
-                Category = i.Category,
-                NonCanon = i.NonCanon,
-                InCluster = i.InCluster,
-                Catalog = new CatalogDTO
-                {
-                    Title = catalog.Title,
-                    Description = catalog.Description
-                }
-            }).ToList()
-        };
+                    id = cluster.CanonicalItem?.Id ?? 0,
+                    Title = cluster.CanonicalItem?.Title,
+                    Brand = cluster.CanonicalItem?.Brand,
+                    Model = cluster.CanonicalItem?.Model,
+                    Description = cluster.CanonicalItem?.Description,
+                    Category = cluster.CanonicalItem?.Category,
+                    NonCanon = cluster.CanonicalItem?.NonCanon ?? false,
+                    InCluster = cluster.CanonicalItem?.InCluster ?? false,
+                    Image = cluster.CanonicalItem?.Image,
+                    Price = cluster.CanonicalItem?.Price ?? 0,
+                    Stock = cluster.CanonicalItem?.Stock ?? 0,
 
-        clusterDtos.Add(clusterDto);
+                    Catalog = new CatalogDTO
+                    {
+                        Title = catalog.Title,
+                        Description = catalog.Description
+                    }
+                },
+                _items = cluster.ClusterItems.Select(i => new ItemDTO
+                {
+                    id = i.Id,
+                    Title = i.Title,
+                    Brand = i.Brand,
+                    Model = i.Model,
+                    Description = i.Description,
+                    Category = i.Category,
+                    NonCanon = i.NonCanon,
+                    InCluster = i.InCluster,
+                    Image = i.Image,
+                    Price = i.Price,
+                    Stock = i.Stock,
+
+                    Catalog = new CatalogDTO
+                    {
+                        Title = catalog.Title,
+                        Description = catalog.Description
+                    }
+                }).ToList()
+            };
+
+            clusterDtos.Add(clusterDto);
+        }
+
+        return clusterDtos;
     }
-
-    return clusterDtos;
-}
 
     public List<ItemDTO> GetAllItemsFromCatalog(CatalogDTO catalogo)
     {
         Catalog c = _catalogRepository.FindByTitle(catalogo.Title);
-        List<ItemDTO> itemsDTO = c.Items.Select(i=> new ItemDTO(i)).ToList();
+        List<ItemDTO> itemsDTO = c.Items.Select(i => new ItemDTO(i)).ToList();
         return itemsDTO;
     }
+
     public List<ItemDTO> GetAllItemsFromCatalog(Catalog catalogo)
     {
         List<Item> items = catalogo.Items;
         List<ItemDTO> itemsDto = new List<ItemDTO>();
+
         foreach (var item in items)
         {
             ItemDTO itemDto = new ItemDTO
             {
+                id = item.Id,
                 Title = item.Title,
                 Brand = item.Brand,
                 Model = item.Model,
                 Description = item.Description,
-                Category = item.Category
+                Category = item.Category,
+                Image = item.Image,
+                Price = item.Price,
+                Stock = item.Stock,
+
+                Catalog = new CatalogDTO
+                {
+                    Title = catalogo.Title,
+                    Description = catalogo.Description
+                },
+                InCluster = item.InCluster,
+                NonCanon = item.NonCanon
             };
             itemsDto.Add(itemDto);
-            
         }
         return itemsDto;
     }
-    
- 
+
     public int GetNextItemId(List<int>? takenIds = null)
     {
         var allExistingIds = _catalogRepository.GetCatalog()
@@ -229,72 +264,72 @@ public class CatalogService
         _internalSequence = next + 1;
         return next;
     }
-    
+
     public void UpdateItem(ItemDTO item)
     {
         var existing = _catalogRepository.GetCatalog()
             .SelectMany(c => c.Items)
             .FirstOrDefault(i => i.Id == item.id);
 
+        if (existing == null) return;
         
-        if (existing == null)
-            return;
-        
+        if (!IsAlphaNumeric(item.Title) || !IsAlphaNumeric(item.Description))
+            throw new ArgumentException("El título y la descripción deben ser alfanuméricos.");
+        if (item.Price <= 0)
+            throw new ArgumentException("El precio debe ser mayor que 0.");
+        if (item.Stock < 0)
+            throw new ArgumentException("El stock debe ser mayor o igual que 0.");
+        if (!IsNullOrBase64(item.Image))
+            throw new ArgumentException("La imagen debe estar en formato Base64.");
+
         existing.Title = item.Title;
         existing.Model = item.Model;
         existing.Brand = item.Brand;
         existing.Category = item.Category;
         existing.Description = item.Description;
+        existing.Price = item.Price;
+        existing.Stock = item.Stock;
+        existing.Image = item.Image;
 
         _auditService.Register(
             _sessionManager.GetCurrentUserEmail(),
             "Edición de ítem",
             $"Se editó el ítem '{existing.Title}' del catálogo '{item.Catalog.Title}'."
         );
-        
-        
     }
 
     public void DeleteItem(ItemDTO itemDto)
     {
-       
-            var catalog = GetCatalogByTitleEntity(itemDto.Catalog.Title);
-          
-            
-            var item = catalog.Items.FirstOrDefault(i => i.Id == itemDto.id);
+        var catalog = GetCatalogByTitleEntity(itemDto.Catalog.Title);
+        var item = catalog.Items.FirstOrDefault(i => i.Id == itemDto.id);
 
-
-            if (item != null)
+        if (item != null)
+        {
+            catalog.Items.Remove(item);
+            foreach (var cluster in catalog.Clusters)
             {
-                catalog.Items.Remove(item);
-                foreach (var cluster in catalog.Clusters)
+                if (cluster.ClusterItems.Contains(item))
                 {
-                    if (cluster.ClusterItems.Contains(item))
+                    cluster.RemoveItemFromCluster(item);
+                    if (cluster.ClusterItems.Count <= 1)
                     {
-                        cluster.RemoveItemFromCluster(item);
-                        if (cluster.ClusterItems.Count <= 1)
-                        {
-                            cluster.CanonicalItem.InCluster = false;
-                            cluster.CanonicalItem.NonCanon = false;
-                            catalog.Clusters.Remove(cluster);
-                            _auditService.Register(
-                                _sessionManager.GetCurrentUserEmail(),
-                                "Cluster eliminado",
-                                $"Cluster eliminado automáticamente del catálogo '{catalog.Title}' al quedar con {cluster.ClusterItems.Count} ítem(s). Canonical: '{cluster.CanonicalItem?.Title ?? "N/A"}'"
-                            );
-                        }
+                        cluster.CanonicalItem.InCluster = false;
+                        cluster.CanonicalItem.NonCanon = false;
+                        catalog.Clusters.Remove(cluster);
+                        _auditService.Register(
+                            _sessionManager.GetCurrentUserEmail(),
+                            "Cluster eliminado",
+                            $"Cluster eliminado automáticamente del catálogo '{catalog.Title}' al quedar con {cluster.ClusterItems.Count} ítem(s). Canonical: '{cluster.CanonicalItem?.Title ?? "N/A"}'"
+                        );
                     }
-
                 }
-
-                _auditService.Register(
-                    _sessionManager.GetCurrentUserEmail(),
-                    "Eliminación de ítem",
-                    $"Se eliminó el ítem '{item.Title}' del catálogo '{catalog.Title}'."
-                );
             }
 
+            _auditService.Register(
+                _sessionManager.GetCurrentUserEmail(),
+                "Eliminación de ítem",
+                $"Se eliminó el ítem '{item.Title}' del catálogo '{catalog.Title}'."
+            );
+        }
     }
-    
-
 }
