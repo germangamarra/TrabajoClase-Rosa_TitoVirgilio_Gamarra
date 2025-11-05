@@ -5,7 +5,6 @@ using Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Registrar servicios y DbContext ANTES de Build
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 
