@@ -332,4 +332,9 @@ public class CatalogService
             );
         }
     }
+
+    public void AddItemToCatalog(string title, string brand, string model, string description, string category, string catalog)
+    {
+        throw new NotImplementedException();
+    }
 }
