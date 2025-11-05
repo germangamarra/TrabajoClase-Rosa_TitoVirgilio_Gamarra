@@ -14,7 +14,6 @@ public class UserRepository
        {
            _context = context ?? throw new ArgumentNullException(nameof(context));
    
-           // Crear un admin por defecto si no existe ninguno
            if (!_context.Users.Any(u => u.Role == Role.Admin))
            {
                var admin = new User("Admin", "Admin", "admin@admin.com", DateTime.Now, "Admin2025!", Role.Admin);
@@ -23,10 +22,7 @@ public class UserRepository
            }
        }
 
-       public UserRepository()
-       {
-           throw new NotImplementedException();
-       }
+  
        
        public void Add(User user)
     {

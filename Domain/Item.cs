@@ -1,9 +1,10 @@
+using System.ComponentModel.DataAnnotations.Schema;
+
 namespace Domain;
 
 public class Item
 {
     private string _title;
-    private static int _counter = 0;
     private const int MaxTitleLength = 120;
     private const int MaxBrandLength = 60;
     private const int MaxModelLength = 60;
@@ -11,6 +12,16 @@ public class Item
     private const int MaxCategoryLength = 40;
     
     public int Id { get; set; }
+    
+    public int CatalogId { get; set; }
+
+
+    public Item() { }
+
+    protected Item(int id, string title)
+    {
+        throw new NotImplementedException();
+    }
 
     public string Title
     {
@@ -104,6 +115,7 @@ private void ValidateCategory(string value)
     
     
     private Catalog _catalog;
+    
     public Catalog Catalog
     { get => _catalog;
         set
@@ -129,9 +141,5 @@ private void ValidateCategory(string value)
             throw new ArgumentException("El catálogo es obligatorio.");
     }
     
-    public Item()
-    {
-        Id = ++_counter;
-        
-    }
+
 }

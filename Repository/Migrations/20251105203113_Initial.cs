@@ -63,32 +63,32 @@ namespace Repository.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "Item",
+                name: "Items",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
+                    CatalogId = table.Column<int>(type: "int", nullable: false),
                     Title = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     Brand = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     Model = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     Description = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     Category = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    CatalogId = table.Column<int>(type: "int", nullable: false),
                     NonCanon = table.Column<bool>(type: "bit", nullable: false),
                     InCluster = table.Column<bool>(type: "bit", nullable: false),
                     ClusterId = table.Column<int>(type: "int", nullable: true)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_Item", x => x.Id);
+                    table.PrimaryKey("PK_Items", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_Item_Catalogs_CatalogId",
+                        name: "FK_Items_Catalogs_CatalogId",
                         column: x => x.CatalogId,
                         principalTable: "Catalogs",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
-                        name: "FK_Item_Cluster_ClusterId",
+                        name: "FK_Items_Cluster_ClusterId",
                         column: x => x.ClusterId,
                         principalTable: "Cluster",
                         principalColumn: "Id");
@@ -120,15 +120,15 @@ namespace Repository.Migrations
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
-                        name: "FK_DeteccionResultados_Item_Item1Id",
+                        name: "FK_DeteccionResultados_Items_Item1Id",
                         column: x => x.Item1Id,
-                        principalTable: "Item",
+                        principalTable: "Items",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
                     table.ForeignKey(
-                        name: "FK_DeteccionResultados_Item_Item2Id",
+                        name: "FK_DeteccionResultados_Items_Item2Id",
                         column: x => x.Item2Id,
-                        principalTable: "Item",
+                        principalTable: "Items",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Restrict);
                 });
@@ -159,20 +159,20 @@ namespace Repository.Migrations
                 column: "Item2Id");
 
             migrationBuilder.CreateIndex(
-                name: "IX_Item_CatalogId",
-                table: "Item",
+                name: "IX_Items_CatalogId",
+                table: "Items",
                 column: "CatalogId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_Item_ClusterId",
-                table: "Item",
+                name: "IX_Items_ClusterId",
+                table: "Items",
                 column: "ClusterId");
 
             migrationBuilder.AddForeignKey(
-                name: "FK_Cluster_Item_CanonicalItemId",
+                name: "FK_Cluster_Items_CanonicalItemId",
                 table: "Cluster",
                 column: "CanonicalItemId",
-                principalTable: "Item",
+                principalTable: "Items",
                 principalColumn: "Id");
         }
 
@@ -184,11 +184,11 @@ namespace Repository.Migrations
                 table: "Cluster");
 
             migrationBuilder.DropForeignKey(
-                name: "FK_Item_Catalogs_CatalogId",
-                table: "Item");
+                name: "FK_Items_Catalogs_CatalogId",
+                table: "Items");
 
             migrationBuilder.DropForeignKey(
-                name: "FK_Cluster_Item_CanonicalItemId",
+                name: "FK_Cluster_Items_CanonicalItemId",
                 table: "Cluster");
 
             migrationBuilder.DropTable(
@@ -201,7 +201,7 @@ namespace Repository.Migrations
                 name: "Catalogs");
 
             migrationBuilder.DropTable(
-                name: "Item");
+                name: "Items");
 
             migrationBuilder.DropTable(
                 name: "Cluster");

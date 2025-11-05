@@ -13,10 +13,7 @@ public class DeteccionRepository
         _context = context;
     }
 
-    public DeteccionRepository()
-    {
-        throw new NotImplementedException();
-    }
+    
 
     public void SaveDetection(DeteccionResultado result)
     {

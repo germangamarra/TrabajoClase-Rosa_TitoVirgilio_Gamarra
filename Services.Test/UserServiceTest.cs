@@ -6,11 +6,21 @@ using Repository;
 [TestClass]
 public class UserServiceTest
 {
+    private UserRepository repoUser = null!;
+    private UserService service = null!;  
+    
+    [TestInitialize]
+    public void Setup()
+    {
+        var sqlContext = Repository.Tests.ContextFactory.SqlContextFactory.CreateInMemoryContext();
+        repoUser = new UserRepository(sqlContext);
+    }
+    
+    
     [TestMethod]
     public void CreateUser_WhenValidUser_ShouldAddToRepository()
-    {
-        var repo = new UserRepository();
-        var service = new UserService(repo);
+    { 
+        var service = new UserService(repoUser);
         string name = "Juan";
         string surname = "Pérez";
         string email = "juanperez@mail.com";
@@ -27,21 +37,21 @@ public class UserServiceTest
     [TestMethod]
     public void CreateUser_WhenInvalidData_ShouldThrow_AndNotAddToRepository()
     {
-        var repository = new UserRepository();
-        var service = new UserService(repository);
+       
+        var service = new UserService(repoUser);
 
 
         Assert.ThrowsException<ArgumentException>(() =>
             service.CreateUser("", "Perez", "juan@mail.com", DateTime.Now, "pass", true));
 
-        Assert.AreEqual(1, repository.GetUsers().Count);
+        Assert.AreEqual(1, repoUser.GetUsers().Count);
     }
 
     [TestMethod]
     public void GetUser_WhenEmailIsValid_ShouldReturnUser()
     {
-        var repository = new UserRepository();
-        var service = new UserService(repository);
+   
+        var service = new UserService(repoUser);
         string name = "Juan";
         string surname = "Pérez";
         string email = "juanperez@mail.com";
@@ -56,8 +66,7 @@ public class UserServiceTest
     [TestMethod]
     public void GetUser_WhenEmailAndPasswordAreValid_ShouldReturnTrue()
     {
-        var repository = new UserRepository();
-        var service = new UserService(repository);
+        var service = new UserService(repoUser);
         string name = "Juan";
         string surname = "Pérez";
         string email = "email@email.com";
@@ -72,8 +81,7 @@ public class UserServiceTest
     [TestMethod]
     public void GetUser_WhenEmailIsValidAndPasswordIsInvalid_ShouldReturnFalse()
     {
-        var repository = new UserRepository();
-        var service = new UserService(repository);
+        var service = new UserService(repoUser);
         string name = "Juan";
         string surname = "Pérez";
         string email = "email@email.com";
@@ -88,16 +96,14 @@ public class UserServiceTest
     [TestMethod]
     public void GetUser_WhenEmailAndPasswordAreInvalid_ShouldReturnFalse()
     {
-        var repository = new UserRepository();
-        var service = new UserService(repository);
+        var service = new UserService(repoUser);
         Assert.AreEqual(service.UserValid("email@email.com", "Pepe2025"), false);
     }
 
     [TestMethod]
     public void updateUser_WhenValidData_ShouldUpdateInRepository()
     {
-        var repository = new UserRepository();
-        var service = new UserService(repository);
+        var service = new UserService(repoUser);
         string name = "Juan";
         string surname = "Pérez";
         string email = "email@email.com";

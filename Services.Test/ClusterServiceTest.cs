@@ -4,6 +4,7 @@ using Repository;
 using Domain;
 using Services.DTOs;
 using System.Reflection;
+using Repository.Tests.ContextFactory;
 
 namespace Services.Test
 {
@@ -16,11 +17,13 @@ namespace Services.Test
         private CatalogDTO _catalogDto = null!;
         private AuditService _audit = null!;
         private SessionManager _session = null!;
+        private SqlContext sqlContext;
 
         [TestInitialize]
         public void Setup()
         {
-            _catalogRepo = new CatalogRepository();
+            sqlContext = SqlContextFactory.CreateInMemoryContext();
+            _catalogRepo = new CatalogRepository(sqlContext);
             _service = new ClusterService(_catalogRepo);
 
             _catalog = new Catalog("Electrónica", "Productos tecnológicos");

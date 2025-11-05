@@ -1,5 +1,6 @@
 using Repository;
 using Domain;
+using Repository.Tests.ContextFactory;
 using Services.DTOs;
 
 namespace Services.Test
@@ -13,12 +14,14 @@ namespace Services.Test
         private DetecDuplicateService _duplicateService = null!;
         private AuditService _auditService = null!;
         private SessionManager _session = null!;
-
+        private SqlContext sqlContext;
+        
         [TestInitialize]
         public void Setup()
         {
-            _catalogRepo = new CatalogRepository();
-            _duplicateService = new DetecDuplicateService(new DeteccionRepository(), _catalogRepo);
+            sqlContext = SqlContextFactory.CreateInMemoryContext();
+            _catalogRepo = new CatalogRepository(sqlContext);
+            _duplicateService = new DetecDuplicateService(new DeteccionRepository(sqlContext), _catalogRepo);
             _auditService = new AuditService();
             _session = new SessionManager();
 

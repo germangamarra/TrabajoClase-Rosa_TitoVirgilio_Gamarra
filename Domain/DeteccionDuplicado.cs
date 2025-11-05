@@ -3,7 +3,7 @@ using System.Text.RegularExpressions;
 
 public class DeteccionDuplicado
 {
-
+    public DeteccionDuplicado() { }
     double T_alert = 0.60; //Posible duplicado
     double T_dup = 0.75; //Duplicado sugerido
 

@@ -42,6 +42,7 @@ public class CatalogService
             InCluster = false
         };
         c.AddItem(item);
+        _catalogRepository.Update(c); 
         _auditService.Register(
             _sessionManager.GetCurrentUserEmail(),
             "Alta de ítem",

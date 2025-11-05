@@ -1,5 +1,6 @@
 using System.Text;
 using Repository;
+using Repository.Tests.ContextFactory;
 using Services;
 
 namespace Services.Test;
@@ -10,11 +11,13 @@ public class CsvServiceTest
     
  private CatalogService _catalogService;
         private CsvService _csvService;
+        private SqlContext sqlContext;
 
         [TestInitialize]
         public void Setup()
         {
-            _catalogService = new CatalogService(new CatalogRepository(), new AuditService(), new SessionManager());
+            sqlContext = SqlContextFactory.CreateInMemoryContext();
+            _catalogService = new CatalogService(new CatalogRepository(sqlContext), new AuditService(), new SessionManager());
             _csvService = new CsvService(_catalogService);
         }
 

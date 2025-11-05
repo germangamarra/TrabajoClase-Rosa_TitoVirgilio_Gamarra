@@ -16,6 +16,20 @@ public class DeteccionResultado
     public int Modelo_Eq { get; set; }
     public double Score { get; set; }
 
+    public DeteccionResultado() { }
+    
+    protected DeteccionResultado(DeteccionResultado other)
+    {
+        Catalogo = other.Catalogo;
+        Item1 = other.Item1;
+        Item2 = other.Item2;
+        J_Titulo = other.J_Titulo;
+        J_Desc = other.J_Desc;
+        Marca_Eq = other.Marca_Eq;
+        Modelo_Eq = other.Modelo_Eq;
+        Score = other.Score;
+    }
+    
     public string Clasificacion
     {
         get

@@ -7,11 +7,16 @@ public class SqlContext : DbContext
 {
     public DbSet<User> Users { get; set; }
     public DbSet<Catalog> Catalogs { get; set; }
+    
+    public DbSet<Item> Items { get; set; } 
     public DbSet<DeteccionResultado> DeteccionResultados { get; set; }
     
     public SqlContext(DbContextOptions<SqlContext> options) : base(options)
     {
+       
     }
+   
+
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

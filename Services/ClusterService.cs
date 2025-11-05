@@ -36,6 +36,7 @@ public class ClusterService
 
     
         clus.RemoveItemFromCluster(member);
+        _catalogRepo.SaveChanges();
     }
     
     public Cluster CreateCluster(CatalogDTO catalog)
@@ -45,6 +46,8 @@ public class ClusterService
         Catalog c = _catalogRepo.FindByTitle(catalog.Title);
         var cluster = new Cluster(c);
         c.Clusters.Add(cluster);
+        _catalogRepo.Update(c); 
+        
         return cluster;
     }
 
@@ -60,6 +63,7 @@ public class ClusterService
         Cluster clus = _catalogRepo.FindClusterByCanonicalItemId(cluster._canonical.id);
         Catalog c = _catalogRepo.FindByTitle(catalog.Title);
         c.Clusters.Add(clus);
+        _catalogRepo.Update(c); 
     }
     
  
@@ -82,6 +86,7 @@ public class ClusterService
             throw new ArgumentException("No se encontró el clúster a eliminar.");
         
         c.Clusters.Remove(clus);
+        _catalogRepo.SaveChanges();
     }
    
 
@@ -108,6 +113,7 @@ public class ClusterService
         var mergedCluster = Cluster.MergeWith(clusterA, clusterB);
 
         clusterA.Catalog.Clusters.Remove(clusterB);
+        _catalogRepo.Update(clusterA.Catalog); 
 
         return new ClusterDTO
         {
@@ -165,6 +171,8 @@ public class ClusterService
                 $"Ítem '{itemToRemove.Title}' (Id:{itemToRemove.Id}) eliminado del cluster en catálogo '{catalog.Title}'. Quedan {cluster.ClusterItems.Count} ítems."
             );
         }
+        _catalogRepo.SaveChanges(); 
+
     }
 
 }

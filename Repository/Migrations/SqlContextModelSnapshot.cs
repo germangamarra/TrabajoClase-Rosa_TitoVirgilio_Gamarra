@@ -159,7 +159,7 @@ namespace Repository.Migrations
 
                     b.HasIndex("ClusterId");
 
-                    b.ToTable("Item");
+                    b.ToTable("Items");
                 });
 
             modelBuilder.Entity("Domain.User", b =>

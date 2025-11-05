@@ -1,4 +1,5 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using Repository.Tests.ContextFactory;
 
 namespace Repository.Tests;
 using Repository;
@@ -7,11 +8,33 @@ using Domain;
 [TestClass]
 public class UserRepositoryTest
 {
+    private UserRepository repo;
+    private SqlContext sqlContext;
 
+    [TestInitialize]
+    public void Setup()
+    {
+        sqlContext = SqlContextFactory.CreateInMemoryContext(); 
+        repo = new UserRepository(sqlContext);    }
+
+    [TestCleanup]
+    public void Cleanup()
+    {
+       
+        try
+        {
+            ((dynamic)repo).Clear();
+        }
+        catch
+        {
+            // Ignorar si no existe Clear\(\)
+        }
+
+        repo = null;
+    }
     [TestMethod]
     public void User_ShouldAddCorrectly()
     {
-        var repository = new UserRepository();
 
         var user = new User(
             "Juan",
@@ -22,15 +45,14 @@ public class UserRepositoryTest
             Role.Admin
         );
 
-        repository.Add(user);
+        repo.Add(user);
 
-        CollectionAssert.Contains(repository.GetUsers(), user);
+        CollectionAssert.Contains(repo.GetUsers(), user);
     }
 
     [TestMethod]
     public void UserFind_ShouldReturnCorrectUser()
     {
-        var repository = new UserRepository();
 
         var user = new User(
             "Juan",
@@ -41,9 +63,9 @@ public class UserRepositoryTest
             Role.Admin
         );
 
-        repository.Add(user);
+        repo.Add(user);
 
-        var foundUser = repository.Find("juan@correo.com");
+        var foundUser = repo.Find("juan@correo.com");
 
         Assert.IsNotNull(foundUser);
         Assert.AreEqual(user.Email, foundUser.Email);
@@ -54,7 +76,6 @@ public class UserRepositoryTest
     [TestMethod]
     public void UserDelete_ShouldRemoveUser()
     {
-        var repository = new UserRepository();
         var user = new User(
             "Juan",
             "Pérez",
@@ -63,16 +84,15 @@ public class UserRepositoryTest
             "Password1!",
             Role.Admin
         );
-        repository.Add(user);
-        repository.DeleteUser("juan@correo.com");
-        CollectionAssert.DoesNotContain(repository.GetUsers(), user);
+        repo.Add(user);
+        repo.DeleteUser("juan@correo.com");
+        CollectionAssert.DoesNotContain(repo.GetUsers(), user);
         
     }
 
     [TestMethod]
     public void repeatedEmail_ShouldNotAddUser()
     {
-        var repository = new UserRepository();
 
         var user1 = new User(
             "Juan",
@@ -90,11 +110,11 @@ public class UserRepositoryTest
             "Password2@",
             Role.Editor
         );
-        repository.Add(user1);
+        repo.Add(user1);
        
         var ex = Assert.ThrowsException<ArgumentException>(() =>
         {
-            repository.Add(user2);
+            repo.Add(user2);
         });
         Assert.AreEqual("Email already exists", ex.Message);
     }
@@ -102,7 +122,6 @@ public class UserRepositoryTest
     [TestMethod]
     public void DeleteUser_LastAdmin_ShouldThrowException()
     {
-        var repo = new UserRepository();
         var admin = repo.Find("admin@admin.com");
     
         var ex = Assert.ThrowsException<ArgumentException>(() =>
@@ -116,7 +135,6 @@ public class UserRepositoryTest
     [TestMethod]
     public void UpdateUser_EmailAlreadyExists_ShouldThrowException()
     {
-        var repo = new UserRepository();
         var u1 = new User("Juan","P","juan@mail.com", DateTime.Now.AddYears(-20), "Abc123!@", Role.Admin);
         var u2 = new User("Pedro","G","pedro@mail.com", DateTime.Now.AddYears(-25), "Xyz123!@", Role.Editor);
         repo.Add(u1);
@@ -134,7 +152,6 @@ public class UserRepositoryTest
     [TestMethod]
     public void UpdateUser_LastAdminChangingRole_ShouldThrowException()
     {
-        var repo = new UserRepository();
 
         // Agregar el admin que vamos a testear antes de eliminar el por defecto
         var admin = new User("Admin","A","admin2@admin.com", DateTime.Now, "Abc123!@", Role.Admin);
@@ -157,7 +174,6 @@ public class UserRepositoryTest
     [TestMethod]
     public void UpdateUser_PasswordNotChanged_ShouldKeepOriginal()
     {
-        var repo = new UserRepository();
         var user = new User("Juan","P","juan2@mail.com", DateTime.Now.AddYears(-20), "Original1!", Role.Admin);
         repo.Add(user);
 
@@ -170,7 +186,6 @@ public class UserRepositoryTest
     [TestMethod]
     public void CountAdmins_ShouldReturnCorrectNumber()
     {
-        var repo = new UserRepository();
         Assert.AreEqual(1, repo.CountAdmins()); // admin original
 
         var admin2 = new User("Admin2","B","admin2@mail.com", DateTime.Now, "Pass123!@", Role.Admin);

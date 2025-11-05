@@ -1,6 +1,7 @@
 using System.Text;
 using Domain;
 using Repository;
+using Repository.Tests.ContextFactory;
 using Services.DTOs;
 
 namespace Services.Test
@@ -12,14 +13,16 @@ namespace Services.Test
         private CatalogService _service;
         private AuditService _auditService;
         private SessionManager _sessionManager;
+        private SqlContext sqlContext;
 
         [TestInitialize]
         public void Setup()
         {
-            _repoCatalog = new CatalogRepository();
-            _auditService = new AuditService();
-            _sessionManager = new SessionManager();
-            _service = new CatalogService(_repoCatalog, _auditService, _sessionManager);
+        sqlContext = SqlContextFactory.CreateInMemoryContext();
+        _repoCatalog = new CatalogRepository(sqlContext);
+        _auditService = new AuditService();
+        _sessionManager = new SessionManager();
+        _service = new CatalogService(_repoCatalog, _auditService, _sessionManager);
 
             var catalog = new Catalog("Electrónica", "Productos tecnológicos");
             var item = new Item
@@ -313,17 +316,17 @@ namespace Services.Test
         public async Task ImportCsvAsync_NoSolapaIdsConExistentes()
         {
             // Preparar repositorio y servicios simulados
-            var repo = new CatalogRepository();
+           
             var audit = new AuditService();
             var session = new SessionManager();
-            var catalogService = new CatalogService(repo, audit, session);
+            var catalogService = new CatalogService(_repoCatalog,audit, session);
             var csvService = new CsvService(catalogService);
 
             // Crear catálogo e ítems existentes
             var catalog = new Catalog("Electrónica", "Catálogo de prueba");
             catalog.Items.Add(new Item { Id = 1, Title = "TV", Catalog = catalog });
             catalog.Items.Add(new Item { Id = 2, Title = "Radio", Catalog = catalog });
-            repo.Add(catalog);
+            _repoCatalog.Add(catalog);
 
             // CSV con IDs 2 (duplicado) y vacío (debe asignar incremental)
             var csv = "id,titulo,marca,modelo,descripcion,categoria,catalogo\n" +

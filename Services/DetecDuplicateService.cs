@@ -25,7 +25,7 @@ public class DetecDuplicateService
         var resultsRet = new List<DeteccionResultadoDTO>();
         foreach (var catalogo in catalogos)
         {
-            var items = catalogo.Items;
+            var items = _catalogRepo.GetItemsByCatalogId(catalogo.Id);
             for (int i = 0; i < items.Count; i++)
             {
                 for (int j = i + 1; j < items.Count; j++)
@@ -142,6 +142,8 @@ public class DetecDuplicateService
                 itemBEntity.NonCanon = false;
                 itemAEntity.NonCanon = true;
             }
+            _catalogRepo.SaveChanges();
+
         }
         else
         {
@@ -162,6 +164,7 @@ public class DetecDuplicateService
             }
 
             c.Clusters.Add(newCluster);
+            _catalogRepo.SaveChanges(); 
         }
     }
     

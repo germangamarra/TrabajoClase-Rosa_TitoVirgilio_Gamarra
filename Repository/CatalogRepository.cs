@@ -5,18 +5,16 @@ namespace Repository;
 
 public class CatalogRepository
 {
-    private SqlContext _context;
+    private readonly SqlContext _context;
     
     public CatalogRepository(SqlContext context)
     {
         _context = context ?? throw new ArgumentNullException(nameof(context));
     }
-
-    public CatalogRepository()
+    public void SaveChanges()
     {
-        throw new NotImplementedException();
+        _context.SaveChanges();
     }
-
     public List<Catalog> GetCatalog()
     {
         return _context.Catalogs
@@ -72,8 +70,20 @@ public class CatalogRepository
         }
         return null;
     }
+    
+    public void Update(Catalog catalog)
+    {
+        _context.Catalogs.Update(catalog);
+        _context.SaveChanges();
+    }
 
-
+    public List<Item> GetItemsByCatalogId(int catalogId, bool asNoTracking = false)
+    {
+        var query = _context.Items.Where(i => i.CatalogId == catalogId);
+        if (asNoTracking) query = query.AsNoTracking();
+        return query.ToList();
+    }
+    
 }
 
 
