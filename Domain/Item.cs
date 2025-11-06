@@ -17,9 +17,6 @@ public class Item
     
     public int CatalogId { get; set; }
 
-
-    public Item() { }
-
     protected Item(int id, string title)
     {
         throw new NotImplementedException();
@@ -41,6 +38,10 @@ public class Item
 
         if (value.Length > MaxTitleLength)
             throw new ArgumentException("El título debe tener entre 1 y 120 caracteres.");
+        
+       
+        
+
     }
 
 
@@ -143,5 +144,46 @@ private void ValidateCategory(string value)
             throw new ArgumentException("El catálogo es obligatorio.");
     }
     
+    public Item()
+    {
+    }
+    
+    public double Price
+    {
+        get => _price;
+        set
+        {
+            if (value <= 0)
+                throw new ArgumentException("El precio debe ser mayor que 0.");
+            _price = value;
+        }
+    }
+    private double _price;
 
+    public int Stock
+    {
+        get => _stock;
+        set
+        {
+            if (value < 0)
+                throw new ArgumentException("El stock debe ser mayor o igual que 0.");
+            _stock = value;
+        }
+    }
+    private int _stock;
+
+    public string? Image
+    {
+        get => _image;
+        set
+        {
+            if (!string.IsNullOrEmpty(value))
+            {
+                try { Convert.FromBase64String(value); }
+                catch { throw new ArgumentException("La imagen debe estar en formato Base64."); }
+            }
+            _image = value;
+        }
+    }
+    private string? _image;
 }

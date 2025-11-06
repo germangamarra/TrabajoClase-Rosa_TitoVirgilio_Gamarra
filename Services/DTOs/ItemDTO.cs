@@ -12,6 +12,12 @@ public class ItemDTO
     public bool InCluster { get; set; }
     public int id { get; set; }
     
+    public string? Image { get; set; }  
+    
+    public double Price { get; set; }    
+    
+    public int Stock { get; set; }       
+    
     public ItemDTO(Item i)
     {
         Title = i.Title;
@@ -23,7 +29,11 @@ public class ItemDTO
         NonCanon = i.NonCanon;
         InCluster = i.InCluster;
         id = i.Id;
+        Image = i.Image;
+        Price = i.Price;
+        Stock = i.Stock;
     }
+
     
     public ItemDTO()
     {
