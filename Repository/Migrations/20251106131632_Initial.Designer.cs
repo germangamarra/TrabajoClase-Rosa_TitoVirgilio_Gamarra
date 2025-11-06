@@ -12,7 +12,7 @@ using Repository;
 namespace Repository.Migrations
 {
     [DbContext(typeof(SqlContext))]
-    [Migration("20251105203113_Initial")]
+    [Migration("20251106131632_Initial")]
     partial class Initial
     {
         /// <inheritdoc />
@@ -216,19 +216,19 @@ namespace Repository.Migrations
             modelBuilder.Entity("Domain.DeteccionResultado", b =>
                 {
                     b.HasOne("Domain.Catalog", "Catalogo")
-                        .WithMany()
+                        .WithMany("DeteccionResultados")
                         .HasForeignKey("CatalogoId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("Domain.Item", "Item1")
-                        .WithMany()
+                        .WithMany("DeteccionesComoItem1")
                         .HasForeignKey("Item1Id")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("Domain.Item", "Item2")
-                        .WithMany()
+                        .WithMany("DeteccionesComoItem2")
                         .HasForeignKey("Item2Id")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
@@ -259,12 +259,21 @@ namespace Repository.Migrations
                 {
                     b.Navigation("Clusters");
 
+                    b.Navigation("DeteccionResultados");
+
                     b.Navigation("Items");
                 });
 
             modelBuilder.Entity("Domain.Cluster", b =>
                 {
                     b.Navigation("ClusterItems");
+                });
+
+            modelBuilder.Entity("Domain.Item", b =>
+                {
+                    b.Navigation("DeteccionesComoItem1");
+
+                    b.Navigation("DeteccionesComoItem2");
                 });
 #pragma warning restore 612, 618
         }

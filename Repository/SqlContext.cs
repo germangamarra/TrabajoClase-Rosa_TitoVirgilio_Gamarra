@@ -18,29 +18,30 @@ public class SqlContext : DbContext
    
 
 
+    // csharp
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        // 🔹 Relación con Catalog
         modelBuilder.Entity<DeteccionResultado>()
             .HasOne(dr => dr.Catalogo)
-            .WithMany()
+            .WithMany(c => c.DeteccionResultados)
+            .HasForeignKey(dr => dr.CatalogoId)
             .OnDelete(DeleteBehavior.Restrict);
 
-        // 🔹 Relación con Item1
         modelBuilder.Entity<DeteccionResultado>()
             .HasOne(dr => dr.Item1)
-            .WithMany()
+            .WithMany(i => i.DeteccionesComoItem1)
+            .HasForeignKey(dr => dr.Item1Id)
             .OnDelete(DeleteBehavior.Restrict);
 
-        // 🔹 Relación con Item2
         modelBuilder.Entity<DeteccionResultado>()
             .HasOne(dr => dr.Item2)
-            .WithMany()
+            .WithMany(i => i.DeteccionesComoItem2)
+            .HasForeignKey(dr => dr.Item2Id)
             .OnDelete(DeleteBehavior.Restrict);
-        
-        base.OnModelCreating(modelBuilder); 
 
+        base.OnModelCreating(modelBuilder);
     }
+
     
  
 }

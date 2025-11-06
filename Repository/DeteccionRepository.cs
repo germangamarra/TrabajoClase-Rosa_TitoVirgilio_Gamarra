@@ -5,29 +5,33 @@ namespace Repository;
 
 public class DeteccionRepository
 {
-    private SqlContext _context;
-    
-    
-    public DeteccionRepository(SqlContext context)
-    {
-        _context = context;
-    }
+    private readonly SqlContext _context;
+
+    public DeteccionRepository(SqlContext context) => _context = context;
 
     
 
     public void SaveDetection(DeteccionResultado result)
     {
-        // Asegurar que las entidades referenciadas están atacheadas
-        _context.Attach(result.Item1);
-        _context.Attach(result.Item2);
-        _context.Attach(result.Catalogo);
+        if (result == null) throw new ArgumentNullException(nameof(result));
 
+        // Asegurar FKs si vienen con entidades pobladas
+        if (result.Item1 != null && result.Item1Id == 0) result.Item1Id = result.Item1.Id;
+        if (result.Item2 != null && result.Item2Id == 0) result.Item2Id = result.Item2.Id;
+        if (result.Catalogo != null && result.CatalogoId == 0) result.CatalogoId = result.Catalogo.Id;
+
+        // Comprobar existencia usando FKs (considerar orden inverso)
         bool yaExiste = _context.DeteccionResultados.Any(d =>
-            (d.Item1.Id == result.Item1.Id && d.Item2.Id == result.Item2.Id) ||
-            (d.Item1.Id == result.Item2.Id && d.Item2.Id == result.Item1.Id));
+            (d.Item1Id == result.Item1Id && d.Item2Id == result.Item2Id) ||
+            (d.Item1Id == result.Item2Id && d.Item2Id == result.Item1Id));
 
         if (!yaExiste)
         {
+            // Evitar insertar entidades relacionadas por accidente
+            result.Item1 = null;
+            result.Item2 = null;
+            result.Catalogo = null;
+
             _context.DeteccionResultados.Add(result);
             _context.SaveChanges();
         }
@@ -35,7 +39,11 @@ public class DeteccionRepository
 
     public List<DeteccionResultado> GetAllDetects()
     {
-        return _context.DeteccionResultados.ToList();
+        return _context.DeteccionResultados
+            .Include(d => d.Item1)
+            .Include(d => d.Item2)
+            .Include(d => d.Catalogo)
+            .ToList();
     }
 
     public bool SearchIdInDetections(int id)
