@@ -76,6 +76,9 @@ namespace Repository.Migrations
                     Category = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     NonCanon = table.Column<bool>(type: "bit", nullable: false),
                     InCluster = table.Column<bool>(type: "bit", nullable: false),
+                    Price = table.Column<double>(type: "float", nullable: false),
+                    Stock = table.Column<int>(type: "int", nullable: false),
+                    Image = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     ClusterId = table.Column<int>(type: "int", nullable: true)
                 },
                 constraints: table =>

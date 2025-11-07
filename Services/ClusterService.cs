@@ -144,7 +144,7 @@ public class ClusterService
                 "RemoveItemFromCluster - sin catálogo",
                 $"Intento de remover ítem {itemToRemove.Id} que no pertenece a ningún catálogo"
             );
-            return;
+            return; 
         }
 
         var cluster = catalog.Clusters.FirstOrDefault(c => c.ClusterItems.Contains(itemToRemove));
