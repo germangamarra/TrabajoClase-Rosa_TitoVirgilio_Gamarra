@@ -1,11 +1,14 @@
 @page "/Deteccion"
+
 @using Services
 @using Services.DTOs
+
 @inject CatalogService Catalogs
 @inject AuditService AuditService
 @inject SessionManager Session
 @inject ClusterService ClusterService
 @inject DetecDuplicateService DuplicateService
+@inject NavigationManager Navigation
 
 <h3 class="text-center my-4">Detección de Duplicados</h3>
 
@@ -20,18 +23,18 @@ else
     <div class="container">
         <table class="table table-striped table-hover align-middle shadow-sm">
             <thead class="table-dark">
-            <tr>
-                <th>Catálogo</th>
-                <th>Ítem 1</th>
-                <th>Ítem 2</th>
-                <th>J_Título</th>
-                <th>J_Desc</th>
-                <th>Marca_Eq</th>
-                <th>Modelo_Eq</th>
-                <th>Score</th>
-                <th>Resultado</th>
-                <th>Acciones</th>
-            </tr>
+                <tr>
+                    <th>Catálogo</th>
+                    <th>Ítem 1</th>
+                    <th>Ítem 2</th>
+                    <th>J_Título</th>
+                    <th>J_Desc</th>
+                    <th>Marca_Eq</th>
+                    <th>Modelo_Eq</th>
+                    <th>Score</th>
+                    <th>Resultado</th>
+                    <th>Acciones</th>
+                </tr>
             </thead>
             <tbody>
             @foreach (var r in _resultados)
@@ -52,99 +55,108 @@ else
                     </td>
                     <td>
                         <button class="btn btn-success btn-sm me-1" @onclick="() => AbrirPopupConfirmar(r)">Confirmar</button>
-
                         <button class="btn btn-danger btn-sm me-1" @onclick="() => MarcarComoNoDuplicado(r)">No es duplicado</button>
-
                         <button class="btn btn-outline-primary btn-sm"
                                 @onclick="() => NavegarAComparar(r.Catalog.Title, r.Item1.id, r.Item2.id)">
                             Comparar
                         </button>
-
                     </td>
                 </tr>
             }
             </tbody>
         </table>
     </div>
+}
 
-    //-----------------------------------------------------
-    @if (mostrarPopup)
-    {
-        <div class="modal fade show d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.5);">
-            <div class="modal-dialog modal-lg modal-dialog-centered">
-                <div class="modal-content">
-                    <div class="modal-header bg-dark text-white">
-                        <h5 class="modal-title">Confirmar Fusión de Duplicados</h5>
-                        <button type="button" class="btn-close btn-close-white" @onclick="CerrarPopup"></button>
-                    </div>
-                    <div class="modal-body">
-                        <p>Se fusionarán los siguientes ítems en un canónico:</p>
-                        <ul>
-                            <li><b>@_itemSeleccionado?.Item1.Title</b></li>
-                            <li><b>@_itemSeleccionado?.Item2.Title</b></li>
-                        </ul>
+@if (mostrarPopup)
+{
+    <div class="modal fade show d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.5);">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header bg-dark text-white">
+                    <h5 class="modal-title">Confirmar Fusión de Duplicados</h5>
+                    <button type="button" class="btn-close btn-close-white" @onclick="CerrarPopup"></button>
+                </div>
 
-                        <hr/>
+                <div class="modal-body">
+                    <p>Se fusionarán los siguientes ítems en un canónico:</p>
+                    <ul>
+                        <li><b>@_itemSeleccionado?.Item1.Title</b></li>
+                        <li><b>@_itemSeleccionado?.Item2.Title</b></li>
+                    </ul>
 
-                        <div class="mb-3">
-                            <label class="form-label"><b>Seleccionar imagen para el canónico:</b></label>
-                            <div class="d-flex gap-3">
-                                @if (!string.IsNullOrEmpty(_itemSeleccionado?.Item1.Image))
-                                {
-                                    <img src="data:image/png;base64,@_itemSeleccionado.Item1.Image" width="80" height="80"
-                                         class="border rounded @(imagenSeleccionada == _itemSeleccionado.Item1.Image ? "border-primary border-3" : "")"
-                                         style="cursor:pointer"
-                                         @onclick="() => imagenSeleccionada = _itemSeleccionado.Item1.Image"/>
-                                }
-                                @if (!string.IsNullOrEmpty(_itemSeleccionado?.Item2.Image))
-                                {
-                                    <img src="data:image/png;base64,@_itemSeleccionado.Item2.Image" width="80" height="80"
-                                         class="border rounded @(imagenSeleccionada == _itemSeleccionado.Item2.Image ? "border-primary border-3" : "")"
-                                         style="cursor:pointer"
-                                         @onclick="() => imagenSeleccionada = _itemSeleccionado.Item2.Image"/>
-                                }
-                                <button class="btn btn-outline-secondary" @onclick="() => imagenSeleccionada = null">Sin imagen</button>
-                            </div>
+                    <hr />
+
+                    <div class="mb-3">
+                        <label class="form-label"><b>Seleccionar imagen para el canónico:</b></label>
+
+                        <div class="d-flex flex-wrap gap-3 align-items-start">
+
+                            @if (!string.IsNullOrEmpty(_itemSeleccionado?.Item1?.Image))
+                            {
+                                <button type="button"
+                                        class="btn p-0 border rounded @(opcionImagen == SelectedImageOption.Item1 ? "border-primary border-3" : "border-2")"
+                                        @onclick="() => SeleccionarImagen(SelectedImageOption.Item1)">
+                                    <img src="@BuildImgSrc(_itemSeleccionado.Item1.Image)" width="96" height="96" class="rounded" />
+                                </button>
+                            }
+
+                            @if (!string.IsNullOrEmpty(_itemSeleccionado?.Item2?.Image))
+                            {
+                                <button type="button"
+                                        class="btn p-0 border rounded @(opcionImagen == SelectedImageOption.Item2 ? "border-primary border-3" : "border-2")"
+                                        @onclick="() => SeleccionarImagen(SelectedImageOption.Item2)">
+                                    <img src="@BuildImgSrc(_itemSeleccionado.Item2.Image)" width="96" height="96" class="rounded" />
+                                </button>
+                            }
+
+                            <button type="button"
+                                    class="btn btn-outline-secondary @(opcionImagen == SelectedImageOption.None ? "active" : "")"
+                                    @onclick="() => SeleccionarImagen(SelectedImageOption.None)">
+                                Sin imagen
+                            </button>
                         </div>
 
-                        <div class="row">
-                            <div class="col-md-6">
-                                <label class="form-label"><b>Precio del canónico:</b></label>
-                                <input type="number" step="0.01" class="form-control" @bind="precioCanonico" min="0.01"/>
-                            </div>
-                            <div class="col-md-6">
-                                <label class="form-label"><b>Umbral mínimo de stock:</b></label>
-                                <input type="number" class="form-control" @bind="umbralStock" min="0"/>
-                            </div>
+                        @if (string.IsNullOrEmpty(_itemSeleccionado?.Item1?.Image) && string.IsNullOrEmpty(_itemSeleccionado?.Item2?.Image))
+                        {
+                            <small class="text-muted d-block mt-2">Los ítems no tienen imágenes. Se mantendrá “Sin imagen”.</small>
+                        }
+                    </div>
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label"><b>Precio del canónico:</b></label>
+                            <input type="number" step="0.01" class="form-control" @bind="precioCanonico" min="0.01" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label"><b>Umbral mínimo de stock:</b></label>
+                            <input type="number" class="form-control" @bind="umbralStock" min="0" />
                         </div>
                     </div>
-                    <div class="modal-footer">
-                        <button class="btn btn-secondary" @onclick="CerrarPopup">Atrás</button>
-                        <button class="btn btn-success" @onclick="ConfirmarFusion">Confirmar Fusión</button>
-                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" @onclick="CerrarPopup">Atrás</button>
+                    <button class="btn btn-success" @onclick="ConfirmarFusion">Confirmar Fusión</button>
                 </div>
             </div>
         </div>
-    }
-//-----------------------------------------------------
+    </div>
+}
+
 @code {
     private List<DeteccionResultadoDTO> _resultados = new();
 
     private int umbralStock = 1;
     private double precioCanonico = 1.0;
-    private string? imagenSeleccionada;
+    private SelectedImageOption opcionImagen = SelectedImageOption.None;
+
     private bool mostrarPopup = false;
     private DeteccionResultadoDTO? _itemSeleccionado;
 
-
-
-
-    [Inject] NavigationManager Navigation { get; set; }
-
-
     protected override void OnInitialized()
     {
-        _resultados.Clear(); // Limpia la lista antes de agregar nuevos resultados
+        _resultados.Clear();
         Catalogs.GetAllCatalogs();
         _resultados = DuplicateService.DetectDuplicatesInSystem();
     }
@@ -155,7 +167,7 @@ else
     private void AbrirPopupConfirmar(DeteccionResultadoDTO resultado)
     {
         _itemSeleccionado = resultado;
-        imagenSeleccionada = null;
+        opcionImagen = SelectedImageOption.None;
         precioCanonico = 1;
         umbralStock = 0;
         mostrarPopup = true;
@@ -174,20 +186,28 @@ else
 
         try
         {
-            // Lógica de fusión real (con imagen, precio y umbral)
+            string? imagenParaGuardar = opcionImagen switch
+            {
+                SelectedImageOption.Item1 => StripPrefix(_itemSeleccionado.Item1.Image),
+                SelectedImageOption.Item2 => StripPrefix(_itemSeleccionado.Item2.Image),
+                _ => null
+            };
+
             ClusterService.AddItemToDuplicateCluster(
                 _itemSeleccionado.Item1,
                 _itemSeleccionado.Item2,
                 _itemSeleccionado.Catalog,
                 umbralStock,
                 precioCanonico,
-                imagenSeleccionada
+                imagenParaGuardar
             );
+
             string usuario = Session.GetCurrentUserName();
             string detalle =
                 $"Confirmado duplicado entre '{_itemSeleccionado.Item1.Title}' y '{_itemSeleccionado.Item2.Title}' " +
                 $"en catálogo '{_itemSeleccionado.Catalog.Title}'. " +
-                $"Imagen: {(imagenSeleccionada != null ? "asignada" : "sin imagen")}, Precio: {precioCanonico}, Umbral: {umbralStock}";
+                $"Imagen: {(imagenParaGuardar != null ? "asignada" : "sin imagen")}, " +
+                $"Precio: {precioCanonico}, Umbral: {umbralStock}";
             AuditService.Register(usuario, "Confirmación de duplicado", detalle);
 
             _resultados.Remove(_itemSeleccionado);
@@ -201,12 +221,6 @@ else
         }
     }
 
-    //--------------------------------------------------
-
-
-
-
-
     private void MarcarComoNoDuplicado(DeteccionResultadoDTO resultado)
     {
         try
@@ -214,9 +228,9 @@ else
             _resultados.Remove(resultado);
             DuplicateService.DeleteDetection(resultado);
 
-
             string usuario = Session.GetCurrentUserName();
-            string detalle = $"Descartado como duplicado: '{resultado.Item1.Title}' y '{resultado.Item2.Title}' en catálogo '{resultado.Catalog.Title}'";
+            string detalle =
+                $"Descartado como duplicado: '{resultado.Item1.Title}' y '{resultado.Item2.Title}' en catálogo '{resultado.Catalog.Title}'";
             AuditService.Register(usuario, "Descarte de duplicado", detalle);
         }
         catch (Exception ex)
@@ -225,6 +239,39 @@ else
         }
     }
 
-}
+    // ---------- Helpers ----------
+    private string BuildImgSrc(string? raw)
+    {
+        if (string.IsNullOrWhiteSpace(raw))
+            return string.Empty;
 
+        var val = raw.Trim();
+        if (val.StartsWith("data:", StringComparison.OrdinalIgnoreCase))
+            return val;
+
+        return $"data:image/png;base64,{val}";
+    }
+
+    private string? StripPrefix(string? img)
+    {
+        if (string.IsNullOrWhiteSpace(img)) return null;
+        var val = img.Trim();
+        if (val.StartsWith("data:", StringComparison.OrdinalIgnoreCase))
+        {
+            var idx = val.IndexOf("base64,", StringComparison.OrdinalIgnoreCase);
+            if (idx >= 0 && idx + 7 < val.Length)
+                return val[(idx + 7)..];
+        }
+        return val;
+    }
+
+    private void SeleccionarImagen(SelectedImageOption opt)
+        => opcionImagen = opt;
+
+    private enum SelectedImageOption
+    {
+        None = 0,
+        Item1 = 1,
+        Item2 = 2
+    }
 }

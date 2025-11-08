@@ -65,7 +65,11 @@ public class DetecDuplicateService
                             Description = itemA.Description,
                             Category = itemA.Category,
                             NonCanon = itemA.NonCanon,
-                            InCluster = itemA.InCluster
+                            InCluster = itemA.InCluster,
+                            Image = itemA.Image,
+                            Price = itemA.Price,
+                            Stock = itemA.Stock,
+                                
                         },
                         Item2 = new ItemDTO
                         {
@@ -76,7 +80,10 @@ public class DetecDuplicateService
                             Description = itemB.Description,
                             Category = itemB.Category,
                             NonCanon = itemB.NonCanon,
-                            InCluster = itemB.InCluster
+                            InCluster = itemB.InCluster,
+                            Image = itemB.Image,
+                            Price = itemB.Price,
+                            Stock = itemB.Stock,
                         },
                         J_Title = titulo,
                         J_Desc = desc,
