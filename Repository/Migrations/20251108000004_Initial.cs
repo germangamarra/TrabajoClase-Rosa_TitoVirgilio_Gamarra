@@ -50,6 +50,8 @@ namespace Repository.Migrations
                     Id = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
                     CanonicalItemId = table.Column<int>(type: "int", nullable: true),
+                    StockTotal = table.Column<int>(type: "int", nullable: false),
+                    UmbralCluster = table.Column<int>(type: "int", nullable: false),
                     CatalogId = table.Column<int>(type: "int", nullable: true)
                 },
                 constraints: table =>

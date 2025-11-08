@@ -20,93 +20,193 @@ else
     <div class="container">
         <table class="table table-striped table-hover align-middle shadow-sm">
             <thead class="table-dark">
-                <tr>
-                    <th>Catálogo</th>
-                    <th>Ítem 1</th>
-                    <th>Ítem 2</th>
-                    <th>J_Título</th>
-                    <th>J_Desc</th>
-                    <th>Marca_Eq</th>
-                    <th>Modelo_Eq</th>
-                    <th>Score</th>
-                    <th>Resultado</th>
-                    <th>Acciones</th>
-                </tr>
+            <tr>
+                <th>Catálogo</th>
+                <th>Ítem 1</th>
+                <th>Ítem 2</th>
+                <th>J_Título</th>
+                <th>J_Desc</th>
+                <th>Marca_Eq</th>
+                <th>Modelo_Eq</th>
+                <th>Score</th>
+                <th>Resultado</th>
+                <th>Acciones</th>
+            </tr>
             </thead>
             <tbody>
-                @foreach (var r in _resultados)
-                {
-                    <tr>
-                        <td>@r.Catalog.Title</td>
-                        <td>@r.Item1.Title</td>
-                        <td>@r.Item2.Title</td>
-                        <td>@r.J_Title.ToString("0.00")</td>
-                        <td>@r.J_Desc.ToString("0.00")</td>
-                        <td>@r.Brand_Eq</td>
-                        <td>@r.Model_Eq</td>
-                        <td class="fw-bold">@r.Score.ToString("0.00")</td>
-                        <td>
-                            <span class="badge @(r.Score >= 0.6 ? "bg-warning text-dark" : "bg-secondary")">
-                                @r.Clasification
-                            </span>
-                        </td>
-                        <td>
-                            <button class="btn btn-success btn-sm me-1" @onclick="() => ConfirmarDuplicado(r)">Confirmar</button>
+            @foreach (var r in _resultados)
+            {
+                <tr>
+                    <td>@r.Catalog.Title</td>
+                    <td>@r.Item1.Title</td>
+                    <td>@r.Item2.Title</td>
+                    <td>@r.J_Title.ToString("0.00")</td>
+                    <td>@r.J_Desc.ToString("0.00")</td>
+                    <td>@r.Brand_Eq</td>
+                    <td>@r.Model_Eq</td>
+                    <td class="fw-bold">@r.Score.ToString("0.00")</td>
+                    <td>
+                        <span class="badge @(r.Score >= 0.6 ? "bg-warning text-dark" : "bg-secondary")">
+                            @r.Clasification
+                        </span>
+                    </td>
+                    <td>
+                        <button class="btn btn-success btn-sm me-1" @onclick="() => AbrirPopupConfirmar(r)">Confirmar</button>
 
-                            <button class="btn btn-danger btn-sm me-1" @onclick="() => MarcarComoNoDuplicado(r)">No es duplicado</button>
+                        <button class="btn btn-danger btn-sm me-1" @onclick="() => MarcarComoNoDuplicado(r)">No es duplicado</button>
 
-                            <button class="btn btn-outline-primary btn-sm"
-                                    @onclick="() => NavegarAComparar(r.Catalog.Title, r.Item1.id, r.Item2.id)">
-                                Comparar
-                            </button>
+                        <button class="btn btn-outline-primary btn-sm"
+                                @onclick="() => NavegarAComparar(r.Catalog.Title, r.Item1.id, r.Item2.id)">
+                            Comparar
+                        </button>
 
-                        </td>
-                    </tr>
-                }
+                    </td>
+                </tr>
+            }
             </tbody>
         </table>
     </div>
-}
 
+    //-----------------------------------------------------
+    @if (mostrarPopup)
+    {
+        <div class="modal fade show d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.5);">
+            <div class="modal-dialog modal-lg modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header bg-dark text-white">
+                        <h5 class="modal-title">Confirmar Fusión de Duplicados</h5>
+                        <button type="button" class="btn-close btn-close-white" @onclick="CerrarPopup"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p>Se fusionarán los siguientes ítems en un canónico:</p>
+                        <ul>
+                            <li><b>@_itemSeleccionado?.Item1.Title</b></li>
+                            <li><b>@_itemSeleccionado?.Item2.Title</b></li>
+                        </ul>
+
+                        <hr/>
+
+                        <div class="mb-3">
+                            <label class="form-label"><b>Seleccionar imagen para el canónico:</b></label>
+                            <div class="d-flex gap-3">
+                                @if (!string.IsNullOrEmpty(_itemSeleccionado?.Item1.Image))
+                                {
+                                    <img src="data:image/png;base64,@_itemSeleccionado.Item1.Image" width="80" height="80"
+                                         class="border rounded @(imagenSeleccionada == _itemSeleccionado.Item1.Image ? "border-primary border-3" : "")"
+                                         style="cursor:pointer"
+                                         @onclick="() => imagenSeleccionada = _itemSeleccionado.Item1.Image"/>
+                                }
+                                @if (!string.IsNullOrEmpty(_itemSeleccionado?.Item2.Image))
+                                {
+                                    <img src="data:image/png;base64,@_itemSeleccionado.Item2.Image" width="80" height="80"
+                                         class="border rounded @(imagenSeleccionada == _itemSeleccionado.Item2.Image ? "border-primary border-3" : "")"
+                                         style="cursor:pointer"
+                                         @onclick="() => imagenSeleccionada = _itemSeleccionado.Item2.Image"/>
+                                }
+                                <button class="btn btn-outline-secondary" @onclick="() => imagenSeleccionada = null">Sin imagen</button>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <label class="form-label"><b>Precio del canónico:</b></label>
+                                <input type="number" step="0.01" class="form-control" @bind="precioCanonico" min="0.01"/>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label"><b>Umbral mínimo de stock:</b></label>
+                                <input type="number" class="form-control" @bind="umbralStock" min="0"/>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button class="btn btn-secondary" @onclick="CerrarPopup">Atrás</button>
+                        <button class="btn btn-success" @onclick="ConfirmarFusion">Confirmar Fusión</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+//-----------------------------------------------------
 @code {
     private List<DeteccionResultadoDTO> _resultados = new();
-    
+
+    private int umbralStock = 1;
+    private double precioCanonico = 1.0;
+    private string? imagenSeleccionada;
+    private bool mostrarPopup = false;
+    private DeteccionResultadoDTO? _itemSeleccionado;
+
+
+
+
     [Inject] NavigationManager Navigation { get; set; }
 
-    private void NavegarAComparar(string catalogTitle, int id1, int id2)
-    {
-        Navigation.NavigateTo($"/CompararItems/{catalogTitle}/{id1}/{id2}");
-    }
 
     protected override void OnInitialized()
     {
         _resultados.Clear(); // Limpia la lista antes de agregar nuevos resultados
-        var catalogos = Catalogs.GetAllCatalogs();
+        Catalogs.GetAllCatalogs();
         _resultados = DuplicateService.DetectDuplicatesInSystem();
     }
-    
-    private void ConfirmarDuplicado(DeteccionResultadoDTO resultado)
+
+    private void NavegarAComparar(string catalogTitle, int id1, int id2)
+        => Navigation.NavigateTo($"/CompararItems/{catalogTitle}/{id1}/{id2}");
+
+    private void AbrirPopupConfirmar(DeteccionResultadoDTO resultado)
     {
+        _itemSeleccionado = resultado;
+        imagenSeleccionada = null;
+        precioCanonico = 1;
+        umbralStock = 0;
+        mostrarPopup = true;
+    }
+
+    private void CerrarPopup()
+    {
+        mostrarPopup = false;
+        _itemSeleccionado = null;
+    }
+
+    private void ConfirmarFusion()
+    {
+        if (_itemSeleccionado == null)
+            return;
+
         try
         {
-            DuplicateService.AddItemToDuplicateCluster(resultado.Item1, resultado.Item2, resultado.Catalog);
-
-            
+            // Lógica de fusión real (con imagen, precio y umbral)
+            ClusterService.AddItemToDuplicateCluster(
+                _itemSeleccionado.Item1,
+                _itemSeleccionado.Item2,
+                _itemSeleccionado.Catalog,
+                umbralStock,
+                precioCanonico,
+                imagenSeleccionada
+            );
             string usuario = Session.GetCurrentUserName();
-            string detalle = $"Confirmado duplicado entre '{resultado.Item1.Title}' y '{resultado.Item2.Title}' en catálogo '{resultado.Catalog.Title}'";
+            string detalle =
+                $"Confirmado duplicado entre '{_itemSeleccionado.Item1.Title}' y '{_itemSeleccionado.Item2.Title}' " +
+                $"en catálogo '{_itemSeleccionado.Catalog.Title}'. " +
+                $"Imagen: {(imagenSeleccionada != null ? "asignada" : "sin imagen")}, Precio: {precioCanonico}, Umbral: {umbralStock}";
             AuditService.Register(usuario, "Confirmación de duplicado", detalle);
 
-            _resultados.Remove(resultado);
-            _resultados.Clear();
+            _resultados.Remove(_itemSeleccionado);
             _resultados = DuplicateService.DetectDuplicatesInSystem();
-            
+
+            mostrarPopup = false;
         }
         catch (Exception ex)
         {
             Console.WriteLine($"Error al confirmar duplicado: {ex.Message}");
         }
     }
-    
+
+    //--------------------------------------------------
+
+
+
+
+
     private void MarcarComoNoDuplicado(DeteccionResultadoDTO resultado)
     {
         try
@@ -114,7 +214,7 @@ else
             _resultados.Remove(resultado);
             DuplicateService.DeleteDetection(resultado);
 
-          
+
             string usuario = Session.GetCurrentUserName();
             string detalle = $"Descartado como duplicado: '{resultado.Item1.Title}' y '{resultado.Item2.Title}' en catálogo '{resultado.Catalog.Title}'";
             AuditService.Register(usuario, "Descarte de duplicado", detalle);
@@ -124,4 +224,7 @@ else
             Console.WriteLine($"Error al descartar duplicado: {ex.Message}");
         }
     }
+
+}
+
 }

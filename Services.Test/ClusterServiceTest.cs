@@ -367,6 +367,95 @@ namespace Services.Test
         }
         
         
+        [TestMethod]
+        public void AddItemToDuplicateCluster_ShouldAddItemsCorrectly()
+        {
+            // Arrange
+            var itemA = new Item { Id = 50, Title = "Auriculares", Brand = "Sony", Model = "WH1000", Description = "Inalámbricos", Category = "Audio", Catalog = _catalog };
+            var itemB = new Item { Id = 51, Title = "Auriculares Sony", Brand = "Sony", Model = "WH1000", Description = "Inalámbricos", Category = "Audio", Catalog = _catalog };
+            _catalog.AddItem(itemA);
+            _catalog.AddItem(itemB);
+
+            var itemADTO = new ItemDTO { id = 50 };
+            var itemBDTO = new ItemDTO { id = 51 };
+            var catalogDTO = new CatalogDTO { Title = _catalog.Title };
+
+            // Act
+            _service.AddItemToDuplicateCluster(itemADTO, itemBDTO, catalogDTO);
+
+            // Assert
+            var cluster = _catalog.Clusters.FirstOrDefault();
+            Assert.IsNotNull(cluster, "Cluster was not created.");
+            Assert.IsTrue(cluster.ClusterItems.Contains(itemA));
+            Assert.IsTrue(cluster.ClusterItems.Contains(itemB));
+            Assert.IsTrue(itemA.InCluster && itemB.InCluster);
+        }
+
+        [TestMethod]
+        public void AddItemToDuplicateCluster_ItemDoesNotExist_ShouldThrowException()
+        {
+            // Arrange
+            var itemADTO = new ItemDTO { id = 999 };
+            var itemBDTO = new ItemDTO { id = 51 };
+            var catalogDTO = new CatalogDTO { Title = _catalog.Title };
+
+            // Act & Assert
+            Assert.ThrowsException<ArgumentException>(() =>
+                _service.AddItemToDuplicateCluster(itemADTO, itemBDTO, catalogDTO));
+        }
+
+        [TestMethod]
+        public void AddItemToDuplicateCluster_ItemAlreadyInCluster_ShouldUpdateExistingCluster()
+        {
+            // Arrange
+            var itemA = new Item { Id = 60, Title = "Parlante", Brand = "JBL", Model = "Flip", Description = "Bluetooth", Category = "Audio", Catalog = _catalog };
+            var itemB = new Item { Id = 61, Title = "Parlante JBL", Brand = "JBL", Model = "Flip", Description = "Bluetooth", Category = "Audio", Catalog = _catalog };
+            _catalog.AddItem(itemA);
+            _catalog.AddItem(itemB);
+
+            var cluster = new Cluster(_catalog);
+            cluster.AddItemToCluster(itemA, cluster);
+            _catalog.Clusters.Add(cluster);
+
+            var itemADTO = new ItemDTO { id = 60 };
+            var itemBDTO = new ItemDTO { id = 61 };
+            var catalogDTO = new CatalogDTO { Title = _catalog.Title };
+
+            // Act
+            _service.AddItemToDuplicateCluster(itemADTO, itemBDTO, catalogDTO);
+
+            // Assert
+            Assert.IsTrue(cluster.ClusterItems.Contains(itemB), "Item B was not added to existing cluster.");
+            Assert.IsTrue(itemA.InCluster && itemB.InCluster, "InCluster flags were not updated correctly.");
+            Assert.AreEqual(cluster.CanonicalItem == itemA, !itemA.NonCanon, "NonCanon flag for itemA incorrect.");
+            Assert.AreEqual(cluster.CanonicalItem == itemA, itemB.NonCanon, "NonCanon flag for itemB incorrect.");
+        }
+
+        [TestMethod]
+        public void AddItemToDuplicateCluster_ExistingCluster_ItemANotCanonical_FlagsCorrect()
+        {
+            // Arrange
+            var itemA = new Item { Id = 70, Title = "Tablet", Brand = "Samsung", Model = "TabA", Description = "Android", Category = "Tablets", Catalog = _catalog };
+            var itemB = new Item { Id = 71, Title = "Tablet Samsung", Brand = "Samsung", Model = "TabA", Description = "Android", Category = "Tablets", Catalog = _catalog };
+            _catalog.AddItem(itemA);
+            _catalog.AddItem(itemB);
+
+            var cluster = new Cluster(_catalog);
+            cluster.AddItemToCluster(itemA, cluster);
+            cluster.CanonicalItem = itemB; // force canonical to itemB
+            _catalog.Clusters.Add(cluster);
+
+            var itemADTO = new ItemDTO { id = 70 };
+            var itemBDTO = new ItemDTO { id = 71 };
+            var catalogDTO = new CatalogDTO { Title = _catalog.Title };
+
+            // Act
+            _service.AddItemToDuplicateCluster(itemADTO, itemBDTO, catalogDTO);
+
+            // Assert
+            Assert.IsFalse(itemB.NonCanon);
+            Assert.IsTrue(itemA.NonCanon);
+        }
     
     }
 }

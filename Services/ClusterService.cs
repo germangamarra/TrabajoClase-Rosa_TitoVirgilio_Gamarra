@@ -171,8 +171,103 @@ public class ClusterService
                 $"Ítem '{itemToRemove.Title}' (Id:{itemToRemove.Id}) eliminado del cluster en catálogo '{catalog.Title}'. Quedan {cluster.ClusterItems.Count} ítems."
             );
         }
+
+        UpdateStockTotal(cluster);
         _catalogRepo.SaveChanges(); 
 
     }
 
+    public void AddItemToDuplicateCluster(ItemDTO itemA, ItemDTO itemB, CatalogDTO catalog,int umbral, double PriceCanon,String image)
+    {
+        Catalog c = _catalogRepo.FindByTitle(catalog.Title);
+        Item itemAEntity = c.Items.FirstOrDefault(i => i.Id == itemA.id);
+        Item itemBEntity = c.Items.FirstOrDefault(i => i.Id == itemB.id);
+        
+        if (itemAEntity == null || itemBEntity == null)
+        {
+            throw new ArgumentException("Uno o ambos ítems no existen en el catálogo.");
+        }
+        var clusterA = c.Clusters.FirstOrDefault(c => c.ClusterItems.Contains(itemAEntity));
+        
+        if (clusterA != null)
+        {
+            clusterA.AddItemToCluster(itemBEntity, clusterA);
+            itemAEntity.InCluster = true;
+            itemBEntity.InCluster = true;
+            if (clusterA.CanonicalItem == itemAEntity)
+            {
+                itemBEntity.NonCanon = true;
+                itemAEntity.NonCanon = false;
+            }
+            else
+            {
+                itemBEntity.NonCanon = false;
+                itemAEntity.NonCanon = true;
+            }
+            UpdateStockTotal(clusterA);
+            clusterA.CanonicalItem.Image = image;
+            AddUmbralToCluster(clusterA, umbral);
+            AddPriceToCanonicalItem(clusterA, PriceCanon);
+            _catalogRepo.SaveChanges();
+
+        }
+        else
+        {
+            var newCluster = new Cluster(c);
+            itemAEntity.InCluster = true;
+            itemBEntity.InCluster = true;
+            newCluster.AddItemToCluster(itemAEntity, newCluster);
+            newCluster.AddItemToCluster(itemBEntity, newCluster);
+            if (newCluster.CanonicalItem == itemAEntity)
+            {
+                itemBEntity.NonCanon = true;
+                itemAEntity.NonCanon = false;
+            }
+            else
+            {
+                itemBEntity.NonCanon = false;
+                itemAEntity.NonCanon = true;
+            }
+
+            c.Clusters.Add(newCluster);
+            newCluster.CanonicalItem.Image = image;
+            AddUmbralToCluster(newCluster, umbral);
+            AddPriceToCanonicalItem(newCluster, PriceCanon);
+            UpdateStockTotal(newCluster);
+            _catalogRepo.SaveChanges(); 
+        }
+    }
+    
+    public void UpdateStockTotal(Cluster cluster)
+    {
+        int newStock = 0;
+        foreach (Item item in cluster.ClusterItems)
+        {
+            newStock += item.Stock;
+        }
+        cluster.StockTotal = newStock;
+        _catalogRepo.SaveChanges();
+    }
+
+    public int AddUmbralToCluster(Cluster cluster, int umbral)
+    {
+        if (umbral < 0)
+            throw new ArgumentException("El umbral no puede ser negativo.");
+        cluster.UmbralCluster = umbral;
+        _catalogRepo.SaveChanges();
+        return cluster.UmbralCluster;
+    }
+
+    public void AddPriceToCanonicalItem(Cluster cluster, double PriceCanon)
+    {
+        cluster.CanonicalItem.Price = PriceCanon;
+        foreach (Item item in cluster.ClusterItems)
+        {
+            if (item.Id != cluster.CanonicalItem.Id)
+            {
+                item.Price = PriceCanon;
+            }
+        }
+        _catalogRepo.SaveChanges();
+    }
 }

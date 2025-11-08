@@ -2,13 +2,33 @@ namespace Domain
 {
     public class Cluster(Catalog catalog)
     {
-        public int Id { get; set; } 
+        public int Id { get; set; }
 
         public List<Item> ClusterItems { get; init; } = new();
         public Catalog Catalog { get; } = catalog;
         public Item? CanonicalItem { get; set; }
         
-        protected Cluster() : this(default!) { }
+
+        protected Cluster() : this(default!)
+        {
+        }
+
+        private int _stockTotal;
+
+        public int StockTotal
+        {
+            get => _stockTotal;
+            set
+            {
+                if (value < 0)
+                    throw new ArgumentException("El stock total no puede ser negativo.");
+                _stockTotal = value;
+            }
+        }
+
+        private int _umbralCluster;
+
+        public int UmbralCluster { get; set; }
 
 
         private Item? CalculateCanonicalItem()

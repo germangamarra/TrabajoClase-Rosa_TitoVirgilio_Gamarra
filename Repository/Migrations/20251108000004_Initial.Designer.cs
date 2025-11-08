@@ -12,7 +12,7 @@ using Repository;
 namespace Repository.Migrations
 {
     [DbContext(typeof(SqlContext))]
-    [Migration("20251107210653_Initial")]
+    [Migration("20251108000004_Initial")]
     partial class Initial
     {
         /// <inheritdoc />
@@ -58,6 +58,12 @@ namespace Repository.Migrations
                         .HasColumnType("int");
 
                     b.Property<int?>("CatalogId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("StockTotal")
+                        .HasColumnType("int");
+
+                    b.Property<int>("UmbralCluster")
                         .HasColumnType("int");
 
                     b.HasKey("Id");

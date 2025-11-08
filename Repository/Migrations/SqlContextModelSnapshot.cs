@@ -57,6 +57,12 @@ namespace Repository.Migrations
                     b.Property<int?>("CatalogId")
                         .HasColumnType("int");
 
+                    b.Property<int>("StockTotal")
+                        .HasColumnType("int");
+
+                    b.Property<int>("UmbralCluster")
+                        .HasColumnType("int");
+
                     b.HasKey("Id");
 
                     b.HasIndex("CanonicalItemId");

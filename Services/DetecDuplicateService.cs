@@ -115,60 +115,9 @@ public class DetecDuplicateService
         return _repo.SearchIdInDetections(id);
     }
     
-    public void AddItemToDuplicateCluster(ItemDTO itemA, ItemDTO itemB, CatalogDTO catalog)
-    {
-        Catalog c = _catalogRepo.FindByTitle(catalog.Title);
-        Item itemAEntity = c.Items.FirstOrDefault(i => i.Id == itemA.id);
-        Item itemBEntity = c.Items.FirstOrDefault(i => i.Id == itemB.id);
-        
-        if (itemAEntity == null || itemBEntity == null)
-        {
-            throw new ArgumentException("Uno o ambos ítems no existen en el catálogo.");
-        }
-        var clusterA = c.Clusters.FirstOrDefault(c => c.ClusterItems.Contains(itemAEntity));
-        
-        if (clusterA != null)
-        {
-            clusterA.AddItemToCluster(itemBEntity, clusterA);
-            itemAEntity.InCluster = true;
-            itemBEntity.InCluster = true;
-            if (clusterA.CanonicalItem == itemAEntity)
-            {
-                itemBEntity.NonCanon = true;
-                itemAEntity.NonCanon = false;
-            }
-            else
-            {
-                itemBEntity.NonCanon = false;
-                itemAEntity.NonCanon = true;
-            }
-            _catalogRepo.SaveChanges();
-
-        }
-        else
-        {
-            var newCluster = new Cluster(c);
-            itemAEntity.InCluster = true;
-            itemBEntity.InCluster = true;
-            newCluster.AddItemToCluster(itemAEntity, newCluster);
-            newCluster.AddItemToCluster(itemBEntity, newCluster);
-            if (newCluster.CanonicalItem == itemAEntity)
-            {
-                itemBEntity.NonCanon = true;
-                itemAEntity.NonCanon = false;
-            }
-            else
-            {
-                itemBEntity.NonCanon = false;
-                itemAEntity.NonCanon = true;
-            }
-
-            c.Clusters.Add(newCluster);
-            _catalogRepo.SaveChanges(); 
-        }
-    }
+  
     
-    
+ 
 
     
     
