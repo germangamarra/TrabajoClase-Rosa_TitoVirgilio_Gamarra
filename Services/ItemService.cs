@@ -15,8 +15,7 @@ public class ItemService
         _auditService = auditService;
         _catalogRepository = catalogRepository;
     }
- 
-    
+
     public List<ItemDTO> GetAllItems(CatalogDTO catalogDto)
     {
         if (catalogDto == null)

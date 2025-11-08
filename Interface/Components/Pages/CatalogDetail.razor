@@ -56,7 +56,7 @@ else
                 @foreach (var it in FilteredItems)
                 {
                     <tr>
-                        <!-- IMAGEN -->
+                       
                         <td>
                             @if (_editingItem == it)
                             {
@@ -222,8 +222,16 @@ else
     {
         decodedTitle = Uri.UnescapeDataString(title ?? string.Empty);
         _catalog = Catalogs.GetCatalogByTitle(decodedTitle);
-        _items = Catalogs.GetAllItemsFromCatalog(_catalog);
-        categories = _items.Select(i => i.Category).Distinct().ToList();
+        _items = new List<ItemDTO>(Catalogs.GetAllItemsFromCatalog(_catalog));
+        categories = _items
+            .Where(i => !string.IsNullOrWhiteSpace(i.Category))
+            .Select(i => i.Category)
+            .Distinct()
+            .ToList();
+
+        _error = string.Empty;
+
+        InvokeAsync(StateHasChanged);
     }
 
     protected override void OnParametersSet()
@@ -318,12 +326,27 @@ else
         {
             if (_editingItem == null) return;
 
-           
-            if (_editingPrice <= 0) { _error = "El precio debe ser mayor que 0."; return; }
-            if (_editingStock < 0) { _error = "El stock debe ser mayor o igual que 0."; return; }
-            if (!string.IsNullOrEmpty(_errorImage)) { _error = _errorImage; return; }
+            if (string.IsNullOrWhiteSpace(_editingTitle))
+            {
+                _error = "El título no puede estar vacío.";
+                return;
+            }
+            if (_editingPrice <= 0)
+            {
+                _error = "El precio debe ser mayor que 0.";
+                return;
+            }
+            if (_editingStock < 0)
+            {
+                _error = "El stock debe ser mayor o igual que 0.";
+                return;
+            }
+            if (!string.IsNullOrEmpty(_errorImage))
+            {
+                _error = _errorImage;
+                return;
+            }
 
-          
             item.Title = _editingTitle;
             item.Model = _editingModel;
             item.Brand = _editingBrand;
@@ -333,21 +356,34 @@ else
             item.Stock = _editingStock;
             item.Image = string.IsNullOrEmpty(_editingImageBase64) ? null : _editingImageBase64;
 
-            _editingItem = null;
+            // 🔹 Esto es clave:
+            item.Catalog = _catalog;
 
             Catalogs.UpdateItem(item);
+            RefreshList();
 
-           
-            _items = Catalogs.GetAllItemsFromCatalog(_catalog);
-            categories = _items.Select(i => i.Category).Distinct().ToList();
-
+            _editingItem = null;
             _error = string.Empty;
-            StateHasChanged();
+            _errorImage = string.Empty;
         }
         catch (Exception ex)
         {
             _error = $"Error al guardar el ítem: {ex.Message}";
         }
+    }
+
+
+    private void RefreshList()
+    {
+        _catalog = Catalogs.GetCatalogByTitle(decodedTitle);
+        _items = new List<ItemDTO>(Catalogs.GetAllItemsFromCatalog(_catalog));
+        categories = _items
+            .Where(i => !string.IsNullOrWhiteSpace(i.Category))
+            .Select(i => i.Category)
+            .Distinct()
+            .ToList();
+
+        StateHasChanged();
     }
 
     public void DeleteItem(ItemDTO item)

@@ -9,6 +9,7 @@ namespace Services;
 public class CatalogService
 {
     private readonly AuditService _auditService;
+    private readonly ItemService _itemService;
     private readonly SessionManager _sessionManager;
     private CatalogRepository _catalogRepository;
     private int _internalSequence = 1;
@@ -122,6 +123,43 @@ public class CatalogService
 
         return catalogDtos;
     }
+    
+    public void UpdateItem(ItemDTO dto)
+    {
+        if (dto == null)
+            throw new ArgumentNullException(nameof(dto), "El ítem no puede ser nulo.");
+        if (dto.Catalog == null)
+            throw new ArgumentNullException(nameof(dto.Catalog), "El catálogo del ítem no puede ser nulo.");
+
+        // Buscar el catálogo real
+        Catalog catalog = _catalogRepository.FindByTitle(dto.Catalog.Title)
+                          ?? throw new ArgumentException($"No se encontró el catálogo '{dto.Catalog.Title}'.");
+
+        // Buscar el ítem dentro del catálogo
+        Item item = catalog.Items.FirstOrDefault(i => i.Id == dto.id)
+                    ?? throw new ArgumentException($"No se encontró el ítem con ID {dto.id} en el catálogo '{catalog.Title}'.");
+
+        // Actualizar campos básicos
+        item.Title = dto.Title;
+        item.Brand = dto.Brand;
+        item.Model = dto.Model;
+        item.Description = dto.Description;
+        item.Category = dto.Category;
+        item.Price = dto.Price;
+        item.Stock = dto.Stock;
+        item.Image = dto.Image;
+
+        // Persistir cambios
+        _catalogRepository.Update(catalog);
+
+        // Registrar auditoría si la tenés disponible
+        _auditService?.Register(
+            "Sistema",
+            "Actualización de ítem",
+            $"Ítem '{item.Title}' actualizado en catálogo '{catalog.Title}'."
+        );
+    }
+
 
     public void AddCatalog(string title, string description)
     {
@@ -273,39 +311,7 @@ public class CatalogService
         return next;
     }
 
-    public void UpdateItem(ItemDTO item)
-    {
-        var existing = _catalogRepository.GetCatalog()
-            .SelectMany(c => c.Items)
-            .FirstOrDefault(i => i.Id == item.id);
-
-        if (existing == null) return;
-
-        if (!IsAlphaNumeric(item.Title) || !IsAlphaNumeric(item.Description))
-            throw new ArgumentException("El título y la descripción deben ser alfanuméricos.");
-        if (item.Price <= 0)
-            throw new ArgumentException("El precio debe ser mayor que 0.");
-        if (item.Stock < 0)
-            throw new ArgumentException("El stock debe ser mayor o igual que 0.");
-        if (!IsNullOrBase64(item.Image))
-            throw new ArgumentException("La imagen debe estar en formato Base64.");
-
-        existing.Title = item.Title;
-        existing.Model = item.Model;
-        existing.Brand = item.Brand;
-        existing.Category = item.Category;
-        existing.Description = item.Description;
-        existing.Price = item.Price;
-        existing.Stock = item.Stock;
-        existing.Image = item.Image;
-
-        _auditService.Register(
-            _sessionManager.GetCurrentUserEmail(),
-            "Edición de ítem",
-            $"Se editó el ítem '{existing.Title}' del catálogo '{item.Catalog.Title}'."
-        );
-    }
-
+    
     public void DeleteItem(ItemDTO itemDto)
     {
         var catalog = GetCatalogByTitleEntity(itemDto.Catalog.Title);

@@ -46,8 +46,8 @@ public class Item
 
 
     
-    private string _brand;  
-    public string Brand
+    private string? _brand;  
+    public string? Brand
     {
         get => _brand;
         set
@@ -64,8 +64,8 @@ public class Item
     }
     
     
-    private string _model;
-    public string Model
+    private string? _model;
+    public string? Model
     {
         get => _model;
         set
@@ -102,8 +102,8 @@ private string _description;
     }
  
     
-    private string _category;
-    public string Category 
+    private string? _category;
+    public string? Category 
     { get => _category;
         set
         {
