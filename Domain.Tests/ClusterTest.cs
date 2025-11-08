@@ -77,49 +77,37 @@ public class ClusterTest
 
 
     [TestMethod]
-    public void MergeWith_ShouldCombineItemsFromBothClusters()
+    public void MergeCluster_ShouldApplyCanonicalRulesCorrectly()
     {
-        {
-            var clusterA = new Cluster(_catalog);
-            var clusterB = new Cluster(_catalog);
+        var cluster = new Cluster(_catalog);
+        cluster.AddItemToCluster(_item1, cluster);
+        cluster.AddItemToCluster(_item2, cluster);
+        cluster.AddItemToCluster(_item3, cluster);
 
-            clusterA.AddItemToCluster(_item1, clusterA);
-            clusterA.AddItemToCluster(_item2, clusterA);
-            clusterB.AddItemToCluster(_item3, clusterB);
+        cluster.CanonicalItem = cluster
+            .ClusterItems
+            .OrderByDescending(i => i.Description?.Length ?? 0)
+            .ThenByDescending(i => i.Title?.Length ?? 0)
+            .ThenBy(i => i.Id)
+            .FirstOrDefault();
 
-            var merged = Cluster.MergeWith(clusterA, clusterB);
+        cluster.MergeCanonicalFields();
 
-            Assert.AreEqual(3, merged.ClusterItems.Count);
-            CollectionAssert.Contains(merged.ClusterItems, _item1);
-            CollectionAssert.Contains(merged.ClusterItems, _item2);
-            CollectionAssert.Contains(merged.ClusterItems, _item3);
-        }
+        Assert.IsNotNull(cluster.CanonicalItem);
+        Assert.AreEqual("Advanced Apple phone", cluster.CanonicalItem.Description);
+        Assert.IsFalse(string.IsNullOrWhiteSpace(cluster.CanonicalItem.Brand));
     }
-    
-    [TestMethod]
-    public void MergeWith_ShouldNotDuplicateItemsAlreadyPresent()
-    {
-        var clusterA = new Cluster(_catalog);
-        var clusterB = new Cluster(_catalog);
 
-        clusterA.AddItemToCluster(_item1, clusterA);
-        clusterB.AddItemToCluster(_item1,clusterB); 
-
-        var merged = Cluster.MergeWith(clusterA, clusterB);
-
-        Assert.AreEqual(1, merged.ClusterItems.Count);
-        CollectionAssert.Contains(merged.ClusterItems, _item1);
-    }
 
     
     [TestMethod]
     public void CanonicalItem_ShouldUpdateWhenAddingLongerDescriptionItem()
     {
         var cluster = new Cluster(_catalog);
-        cluster.AddItemToCluster(_item1, cluster); // descripción corta
+        cluster.AddItemToCluster(_item1, cluster); 
         var initialCanonical = cluster.CanonicalItem;
     
-        cluster.AddItemToCluster(_item3, cluster); // descripción más larga
+        cluster.AddItemToCluster(_item3, cluster); 
     
         Assert.AreEqual(_item3, cluster.CanonicalItem);
         Assert.AreNotEqual(initialCanonical, cluster.CanonicalItem);

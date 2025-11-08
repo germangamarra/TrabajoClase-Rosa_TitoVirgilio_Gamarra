@@ -157,7 +157,12 @@
 
     private void SaveEdit(CatalogDTO catalog)
     {
-        
+        if (string.IsNullOrWhiteSpace(_editingTitle))
+        {
+            _error = "El título no puede estar vacío.";
+            return;
+        }
+
         if (_editingTitle != catalog.Title && Catalogs.Exists(_editingTitle))
         {
             _error = "Ya existe un catálogo con ese título.";
