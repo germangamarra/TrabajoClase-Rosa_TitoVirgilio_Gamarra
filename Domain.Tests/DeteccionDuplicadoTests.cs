@@ -42,6 +42,17 @@ namespace Domain.Tests
             CollectionAssert.Contains(toks, "15");
             CollectionAssert.Contains(toks, "6");
         }
+        
+        [TestMethod]
+        public void TokenizeText_Stemming_Makes_Nuevo_And_Nueva_Equivalent()
+        {
+            var a = _dup.TokenizeText(_dup.NormaliceText("Notebook HP nueva"));
+            var b = _dup.TokenizeText(_dup.NormaliceText("Notebook HP nuevo"));
+            
+            CollectionAssert.AreEquivalent(a, b);
+        }
+
+        
 
 
 
