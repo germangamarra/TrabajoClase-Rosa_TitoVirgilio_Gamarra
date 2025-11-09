@@ -69,6 +69,12 @@ namespace Domain.Tests
             Assert.AreEqual(1, eq);
         }
 
+        [TestMethod]
+        public void ModelSimilarity_Exact_Normalized_Equality()
+        {
+            var eq = _dup.ModelSimilarity("GTX 1650", "gtx 1650");
+            Assert.AreEqual(1, eq);
+        }
 
 
 
