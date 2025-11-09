@@ -82,6 +82,14 @@ namespace Domain.Tests
             var score = _dup.ScoreItems(1.0, 0.5, 1, 0);
             Assert.AreEqual(0.725, score, 1e-9);
         }
+        [TestMethod]
+        public void Umbrales_Returns_Correct_Label()
+        {
+            Assert.AreEqual("Posible duplicado", _dup.Umbrales(0.60));   
+            Assert.AreEqual("Duplicado sugerido", _dup.Umbrales(0.75));  
+            Assert.IsNull(_dup.Umbrales(0.59));                          
+        }
+
 
 
 
