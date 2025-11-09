@@ -6,4 +6,10 @@
         <Nullable>enable</Nullable>
     </PropertyGroup>
 
+    <ItemGroup>
+      <PackageReference Include="Catalyst.Models.Spanish" Version="1.0.30952" />
+      <PackageReference Include="Lucene.Net.Analysis.Common" Version="4.8.0-beta00016" />
+      <PackageReference Include="Mosaik.Core" Version="25.10.62118" />
+    </ItemGroup>
+
 </Project>
