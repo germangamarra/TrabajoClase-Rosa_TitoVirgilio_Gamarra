@@ -111,6 +111,28 @@ namespace Domain.Tests
             Assert.AreEqual("Duplicado sugerido", res.Item3, "Debería superar el umbral alto.");
             Assert.IsTrue(res.Item8 >= 0.75, $"Score esperado >= 0.75, real: {res.Item8}");
         }
+        
+        [TestMethod]
+        public void DeteccionDuplicados_E2E_No_Duplicado()
+        {
+            Item i1 = new Item();
+            i1.Title = "Notebook HP Envy 15.6 Nueva en caja";
+            i1.Description = "Core i5, 8GB RAM, SSD 256GB";
+            i1.Brand = "HP";
+            i1.Model = "Envy 15";
+            
+            Item i2 = new Item();
+            i2.Title = "Licuadora Philips 600W";
+            i2.Description = "Vaso de vidrio, 1.5L";
+            i2.Brand = "Philips";
+            i2.Model = "HR2100";
+
+            var res = _dup.DeteccionDuplicados(i1, i2);
+
+            Assert.IsNull(res.Item3, "No debería clasificarse como duplicado");
+            Assert.IsTrue(res.Item8 < 0.60, $"Score esperado < 0.60, real: {res.Item8}");
+        }
+
     }
     
         
