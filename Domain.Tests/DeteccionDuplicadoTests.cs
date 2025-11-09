@@ -51,6 +51,17 @@ namespace Domain.Tests
             
             CollectionAssert.AreEquivalent(a, b);
         }
+        
+        [TestMethod]
+        public void JaccardSimilarity_Basic_Computation_IsCorrect()
+        {
+            var A = new List<string> { "a", "b" };
+            var B = new List<string> { "a", "b", "c" };
+
+            var j = _dup.JaccardSimilarity(A, B);
+            Assert.AreEqual(2.0 / 3.0, j, 1e-9);
+        }
+
 
         
 
