@@ -76,6 +76,13 @@ namespace Domain.Tests
             Assert.AreEqual(1, eq);
         }
 
+        [TestMethod]
+        public void ScoreItems_Weights_Are_Applied()
+        {
+            var score = _dup.ScoreItems(1.0, 0.5, 1, 0);
+            Assert.AreEqual(0.725, score, 1e-9);
+        }
+
 
 
         
