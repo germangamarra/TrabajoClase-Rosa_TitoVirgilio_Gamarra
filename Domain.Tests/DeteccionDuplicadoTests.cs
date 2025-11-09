@@ -18,5 +18,24 @@ namespace Domain.Tests
             var norm = _dup.NormaliceText(raw);
             Assert.AreEqual("notebook hp nueva 15 6", norm);
         }
+        
+        [TestMethod]
+        public void TokenizeText_Removes_Stopwords_And_Punctuation()
+        {
+            var text = "La notebook de HP en caja";
+            var toks = _dup.TokenizeText(_dup.NormaliceText(text));
+            
+            CollectionAssert.DoesNotContain(toks, "la");
+            CollectionAssert.DoesNotContain(toks, "de");
+            CollectionAssert.DoesNotContain(toks, "en");
+            
+            CollectionAssert.Contains(toks, "notebook");
+            CollectionAssert.Contains(toks, "hp");
+            CollectionAssert.Contains(toks, "caja");
+        }
+
+
     }
+    
+        
 }
