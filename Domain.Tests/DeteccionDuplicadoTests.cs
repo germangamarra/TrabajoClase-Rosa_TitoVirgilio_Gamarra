@@ -33,6 +33,17 @@ namespace Domain.Tests
             CollectionAssert.Contains(toks, "hp");
             CollectionAssert.Contains(toks, "caja");
         }
+        
+        [TestMethod]
+        public void TokenizeText_Splits_Numbers_15_6()
+        {
+            var text = "HP Envy 15.6 en caja";
+            var toks = _dup.TokenizeText(_dup.NormaliceText(text));
+            CollectionAssert.Contains(toks, "15");
+            CollectionAssert.Contains(toks, "6");
+        }
+
+
 
 
     }
