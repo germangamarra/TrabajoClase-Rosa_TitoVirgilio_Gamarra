@@ -61,6 +61,15 @@ namespace Domain.Tests
             var j = _dup.JaccardSimilarity(A, B);
             Assert.AreEqual(2.0 / 3.0, j, 1e-9);
         }
+        
+        [TestMethod]
+        public void BrandSimilarity_Matches_Ignoring_Case_And_Accents()
+        {
+            var eq = _dup.BrandSimilarity("Héwlett-Packard", "hewlett packard");
+            Assert.AreEqual(1, eq);
+        }
+
+
 
 
         
