@@ -5,7 +5,8 @@ using Lucene.Net.Analysis.Standard;
 using Lucene.Net.Analysis.Es;                 
 using Lucene.Net.Analysis.TokenAttributes;    
 using Lucene.Net.Analysis.Util;               
-using Lucene.Net.Util;                        
+using Lucene.Net.Util;  
+using Lucene.Net.Tartarus.Snowball.Ext;
 
 namespace Domain
 {
@@ -13,7 +14,6 @@ namespace Domain
     {
         
         private static readonly CharArraySet StopWordsES = SpanishAnalyzer.DefaultStopSet;
-        private static readonly SpanishLightStemmer Stemmer = new SpanishLightStemmer();
 
         public DeteccionDuplicado() { }
 
@@ -65,19 +65,16 @@ namespace Domain
             {
                 string word = termAttr.ToString().ToLowerInvariant();
 
-             
                 if (!Regex.IsMatch(word, @"[a-z0-9]")) continue;
-
-           
                 if (StopWordsES.Contains(word)) continue;
 
-            
                 string stemmed = word;
                 if (!char.IsDigit(word[0]))
                 {
-                    var chars = word.ToCharArray();
-                    int newLen = Stemmer.Stem(chars, chars.Length);
-                    stemmed = new string(chars, 0, newLen);
+                    var sb = new SpanishStemmer();  
+                    sb.SetCurrent(word);
+                    if (sb.Stem())
+                        stemmed = sb.Current;
                 }
 
                 if (char.IsDigit(stemmed[0]) || stemmed.Length > 1)
@@ -87,6 +84,7 @@ namespace Domain
             tokenStream.End();
             return tokens;
         }
+
 
         
         public double JaccardSimilarity(List<string> tokensA , List<string> tokensB)

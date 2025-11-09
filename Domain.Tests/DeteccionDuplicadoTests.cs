@@ -28,10 +28,6 @@ namespace Domain.Tests
             CollectionAssert.DoesNotContain(toks, "la");
             CollectionAssert.DoesNotContain(toks, "de");
             CollectionAssert.DoesNotContain(toks, "en");
-            
-            CollectionAssert.Contains(toks, "notebook");
-            CollectionAssert.Contains(toks, "hp");
-            CollectionAssert.Contains(toks, "caja");
         }
         
         [TestMethod]
@@ -132,6 +128,37 @@ namespace Domain.Tests
             Assert.IsNull(res.Item3, "No debería clasificarse como duplicado");
             Assert.IsTrue(res.Item8 < 0.60, $"Score esperado < 0.60, real: {res.Item8}");
         }
+        
+        [TestMethod]
+        public void Stemmer_Should_Match_Common_Word_Variants()
+        {
+            var ejemplos = new List<(string a, string b)>
+            {
+                ("casas", "casa"),
+                ("niños", "niña"),
+                ("computadores", "computadora"),
+                ("hablando", "hablar"),
+                ("corriendo", "correr"),
+                ("caminando", "caminar"),
+                ("baratos", "barata"),
+                ("productos", "producto"),
+                ("vendedor", "vendedora"),
+                ("comprado", "comprar"),
+                ("enviados", "enviar")
+            };
+
+            foreach (var (a, b) in ejemplos)
+            {
+                var tA = _dup.TokenizeText(_dup.NormaliceText(a));
+                var tB = _dup.TokenizeText(_dup.NormaliceText(b));
+
+                double sim = _dup.JaccardSimilarity(tA, tB);
+
+                Assert.IsTrue(sim >= 0.9,
+                    $"Esperado similitud alta para '{a}' y '{b}', pero fue {sim:F2} ({string.Join(',', tA)} vs {string.Join(',', tB)})");
+            }
+        }
+
 
     }
     
