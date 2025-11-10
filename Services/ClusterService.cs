@@ -109,11 +109,6 @@ public class ClusterService
 
         if (catalog == null)
         {
-            _auditService.Register(
-                _sessionManager.GetCurrentUserName(),
-                "RemoveItemFromCluster - sin catálogo",
-                $"Intento de remover ítem {itemToRemove.Id} que no pertenece a ningún catálogo"
-            );
             return; 
         }
 
@@ -127,19 +122,10 @@ public class ClusterService
         if (cluster.ClusterItems.Count <= 1)
         {
             catalog.Clusters.Remove(cluster);
-            _auditService.Register(
-                currentUser,
-                "Cluster eliminado",
-                $"Cluster eliminado automáticamente del catálogo '{catalog.Title}' al quedar con {cluster.ClusterItems.Count} ítem(s). Canonical: '{cluster.CanonicalItem?.Title ?? "N/A"}'"
-            );
         }
         else
         {
-            _auditService.Register(
-                currentUser,
-                "Ítem eliminado de cluster",
-                $"Ítem '{itemToRemove.Title}' (Id:{itemToRemove.Id}) eliminado del cluster en catálogo '{catalog.Title}'. Quedan {cluster.ClusterItems.Count} ítems."
-            );
+            
         }
 
         UpdateStockTotal(cluster);
@@ -149,7 +135,7 @@ public class ClusterService
 
    public void AddItemToDuplicateCluster(ItemDTO itemA, ItemDTO itemB, CatalogDTO catalog, int umbral, double PriceCanon, string image)
 {
-    // 🔹 (sin cambios) buscar catálogo e ítems
+  
     Catalog c = _catalogRepo.FindByTitle(catalog.Title);
     Item itemAEntity = c.Items.FirstOrDefault(i => i.Id == itemA.id);
     Item itemBEntity = c.Items.FirstOrDefault(i => i.Id == itemB.id);
@@ -157,19 +143,15 @@ public class ClusterService
     if (itemAEntity == null || itemBEntity == null)
         throw new ArgumentException("Uno o ambos ítems no existen en el catálogo.");
 
-    // ✅ CAMBIO 1 → nombre más claro
-    // antes: var clusterA = c.Clusters.FirstOrDefault(...)
-    // ahora:
     var existingCluster = c.Clusters.FirstOrDefault(cl => cl.ClusterItems.Contains(itemAEntity));
         
     if (existingCluster != null)
     {
-        // 🔹 (igual) si ya existe clúster para itemA
+    
         existingCluster.AddItemToCluster(itemBEntity, existingCluster);
         itemAEntity.InCluster = true;
         itemBEntity.InCluster = true;
-
-        // 🔹 (igual) seteo de NonCanon
+        
         if (existingCluster.CanonicalItem == itemAEntity)
         {
             itemBEntity.NonCanon = true;
@@ -181,11 +163,7 @@ public class ClusterService
             itemAEntity.NonCanon = true;
         }
 
-        // ❌ CAMBIO 2 → Eliminado el recalculo del canónico
-        // antes: existingCluster.CanonicalItem ??= ...
-        // ahora: no se toca el canónico existente
-
-        // 🔹 (igual) aplicar campos adicionales
+      
         existingCluster.CanonicalItem.Image = image;
         AddUmbralToCluster(existingCluster, umbral);
         AddPriceToCanonicalItem(existingCluster, PriceCanon);
@@ -195,7 +173,7 @@ public class ClusterService
     }
     else
     {
-        // ✅ CAMBIO 3 → crear nuevo clúster y calcular canónico solo aquí
+     
         var newCluster = new Cluster(c);
 
         itemAEntity.InCluster = true;
@@ -204,7 +182,7 @@ public class ClusterService
         newCluster.AddItemToCluster(itemAEntity, newCluster);
         newCluster.AddItemToCluster(itemBEntity, newCluster);
 
-        // 🧠 CAMBIO 4 → cálculo del canónico solo al crear el cluster
+        
         newCluster.CanonicalItem = newCluster
             .ClusterItems
             .OrderByDescending(i => i.Description?.Length ?? 0)
@@ -212,7 +190,7 @@ public class ClusterService
             .ThenBy(i => i.Id)
             .First();
 
-        // (igual) flags de canonicidad
+   
         if (newCluster.CanonicalItem == itemAEntity)
         {
             itemBEntity.NonCanon = true;
@@ -224,7 +202,7 @@ public class ClusterService
             itemAEntity.NonCanon = true;
         }
 
-        // (igual) campos nuevos del canónico
+     
         newCluster.CanonicalItem.Image = image;
         AddUmbralToCluster(newCluster, umbral);
         AddPriceToCanonicalItem(newCluster, PriceCanon);

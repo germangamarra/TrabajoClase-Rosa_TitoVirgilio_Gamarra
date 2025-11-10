@@ -3,6 +3,8 @@
 @using Services.DTOs
 @inject CatalogService Catalogs
 @inject DetecDuplicateService DetService
+@inject AuditService Audit
+@inject SessionManager sessionManager
 @inject NavigationManager Nav
 
 <h3 class="mb-3">Catálogo: @decodedTitle</h3>
@@ -355,11 +357,14 @@ else
             item.Price = _editingPrice;
             item.Stock = _editingStock;
             item.Image = string.IsNullOrEmpty(_editingImageBase64) ? null : _editingImageBase64;
-
-            // 🔹 Esto es clave:
             item.Catalog = _catalog;
-
             Catalogs.UpdateItem(item);
+            Audit.Register(
+                "Sistema",
+                "Actualización de ítem",
+                $"Ítem '{item.Title}' actualizado en catálogo '{_catalog.Title}'."
+            );
+            
             RefreshList();
 
             _editingItem = null;
@@ -390,7 +395,18 @@ else
     {
         try
         {
-            Catalogs.DeleteItem(item);
+            bool clusterDeleted = Catalogs.DeleteItem(item);
+            Audit.Register(
+                sessionManager.GetCurrentUserEmail(),
+                "Eliminación de ítem",
+                $"Se eliminó el ítem '{item.Title}' del catálogo '{_catalog.Title}'."
+            );
+            if(clusterDeleted)
+            Audit.Register(
+                sessionManager.GetCurrentUserEmail(),
+                "Cluster eliminado",
+                $"El cluster asociado al ítem '{item.Title}' fue eliminado al quedar sin ítems."
+            );
             _items = Catalogs.GetAllItemsFromCatalog(_catalog);
             StateHasChanged();
         }
