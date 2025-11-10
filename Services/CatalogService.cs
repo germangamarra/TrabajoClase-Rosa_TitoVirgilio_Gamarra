@@ -316,36 +316,55 @@ public class CatalogService
     {
         var catalog = GetCatalogByTitleEntity(itemDto.Catalog.Title);
         var item = catalog.Items.FirstOrDefault(i => i.Id == itemDto.id);
+        if (item == null) return;
 
-        if (item != null)
+        // Eliminar el ítem del catálogo
+        catalog.Items.Remove(item);
+
+        // Usar una copia para iterar y evitar modificar la colección mientras se recorre
+        var clustersToRemove = new List<Cluster>();
+        foreach (var cluster in catalog.Clusters.ToList())
         {
-            catalog.Items.Remove(item);
-            foreach (var cluster in catalog.Clusters)
+            if (cluster.ClusterItems.Contains(item))
             {
-                if (cluster.ClusterItems.Contains(item))
+                cluster.RemoveItemFromCluster(item);
+
+                if (cluster.ClusterItems.Count <= 1)
                 {
-                    cluster.RemoveItemFromCluster(item);
-                    if (cluster.ClusterItems.Count <= 1)
+                    if (cluster.CanonicalItem != null)
                     {
                         cluster.CanonicalItem.InCluster = false;
                         cluster.CanonicalItem.NonCanon = false;
-                        catalog.Clusters.Remove(cluster);
-                        _auditService.Register(
-                            _sessionManager.GetCurrentUserEmail(),
-                            "Cluster eliminado",
-                            $"Cluster eliminado automáticamente del catálogo '{catalog.Title}' al quedar con {cluster.ClusterItems.Count} ítem(s). Canonical: '{cluster.CanonicalItem?.Title ?? "N/A"}'"
-                        );
                     }
-                }
 
-                _auditService.Register(
-                    _sessionManager.GetCurrentUserEmail(),
-                    "Eliminación de ítem",
-                    $"Se eliminó el ítem '{item.Title}' del catálogo '{catalog.Title}'."
-                );
+                    clustersToRemove.Add(cluster);
+
+                    _auditService.Register(
+                        _sessionManager.GetCurrentUserEmail(),
+                        "Cluster eliminado",
+                        $"Cluster eliminado automáticamente del catálogo '{catalog.Title}' al quedar con {cluster.ClusterItems.Count} ítem(s). Canonical: '{cluster.CanonicalItem?.Title ?? "N/A"}'"
+                    );
+                }
             }
         }
+
+        // Eliminar los clusters recolectados fuera del foreach
+        foreach (var rm in clustersToRemove)
+        {
+            catalog.Clusters.Remove(rm);
+        }
+
+        // Auditoría de eliminación de ítem (una vez)
+        _auditService.Register(
+            _sessionManager.GetCurrentUserEmail(),
+            "Eliminación de ítem",
+            $"Se eliminó el ítem '{item.Title}' del catálogo '{catalog.Title}'."
+        );
+
+        // Persistir cambios en el repositorio si aplica
+        _catalogRepository.Update(catalog);
     }
+
 
 
     public void AddItemToCatalog(string title, string brand, string model, string description, string category, string catalog)
