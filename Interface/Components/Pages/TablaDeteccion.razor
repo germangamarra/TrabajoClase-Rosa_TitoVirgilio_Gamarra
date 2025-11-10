@@ -2,7 +2,6 @@
 
 @using Services
 @using Services.DTOs
-
 @inject CatalogService Catalogs
 @inject AuditService AuditService
 @inject SessionManager Session
@@ -110,6 +109,22 @@ else
                                 </button>
                             }
 
+                            <!-- Nueva opción: subir imagen personalizada -->
+                            <div class="d-flex flex-column align-items-start">
+                                @if (!string.IsNullOrEmpty(_imagenBase64))
+                                {
+                                    <img src="data:image/*;base64,@_imagenBase64"
+                                         width="96" height="96" class="rounded mb-2" />
+                                    <button class="btn btn-sm btn-outline-danger" @onclick="ClearUploadedImage">
+                                        Quitar imagen
+                                    </button>
+                                }
+                                else
+                                {
+                                    <InputFile OnChange="OnImagenSeleccionada" accept="image/*" />
+                                }
+                            </div>
+
                             <button type="button"
                                     class="btn btn-outline-secondary @(opcionImagen == SelectedImageOption.None ? "active" : "")"
                                     @onclick="() => SeleccionarImagen(SelectedImageOption.None)">
@@ -117,9 +132,14 @@ else
                             </button>
                         </div>
 
+                        @if (!string.IsNullOrEmpty(_errorImagen))
+                        {
+                            <div class="text-danger small mt-2">@_errorImagen</div>
+                        }
+
                         @if (string.IsNullOrEmpty(_itemSeleccionado?.Item1?.Image) && string.IsNullOrEmpty(_itemSeleccionado?.Item2?.Image))
                         {
-                            <small class="text-muted d-block mt-2">Los ítems no tienen imágenes. Se mantendrá “Sin imagen”.</small>
+                            <small class="text-muted d-block mt-2">Los ítems no tienen imágenes. Podés subir una manualmente.</small>
                         }
                     </div>
 
@@ -154,6 +174,11 @@ else
     private bool mostrarPopup = false;
     private DeteccionResultadoDTO? _itemSeleccionado;
 
+    // Imagen personalizada
+    private string? _imagenBase64 = string.Empty;
+    private string _errorImagen = string.Empty;
+    private const long MaxImageBytes = 5 * 1024 * 1024;
+
     protected override void OnInitialized()
     {
         _resultados.Clear();
@@ -171,12 +196,50 @@ else
         precioCanonico = 1;
         umbralStock = 0;
         mostrarPopup = true;
+        _imagenBase64 = string.Empty;
+        _errorImagen = string.Empty;
     }
 
     private void CerrarPopup()
     {
         mostrarPopup = false;
         _itemSeleccionado = null;
+        _imagenBase64 = string.Empty;
+        _errorImagen = string.Empty;
+    }
+
+    private async Task OnImagenSeleccionada(InputFileChangeEventArgs e)
+    {
+        try
+        {
+            _errorImagen = string.Empty;
+            var file = e.File;
+            if (file is null) return;
+
+            if (file.Size > MaxImageBytes)
+            {
+                _errorImagen = "La imagen supera el tamaño máximo de 5 MB.";
+                return;
+            }
+
+            using var stream = file.OpenReadStream(MaxImageBytes);
+            using var ms = new MemoryStream();
+            await stream.CopyToAsync(ms);
+            _imagenBase64 = Convert.ToBase64String(ms.ToArray());
+
+            opcionImagen = SelectedImageOption.None; // prioriza imagen subida
+        }
+        catch (Exception ex)
+        {
+            _errorImagen = $"Error al procesar la imagen: {ex.Message}";
+            _imagenBase64 = string.Empty;
+        }
+    }
+
+    private void ClearUploadedImage()
+    {
+        _imagenBase64 = string.Empty;
+        _errorImagen = string.Empty;
     }
 
     private void ConfirmarFusion()
@@ -186,12 +249,22 @@ else
 
         try
         {
-            string? imagenParaGuardar = opcionImagen switch
+            string? imagenParaGuardar = null;
+
+            // Si el usuario subió una imagen nueva, tiene prioridad
+            if (!string.IsNullOrEmpty(_imagenBase64))
             {
-                SelectedImageOption.Item1 => StripPrefix(_itemSeleccionado.Item1.Image),
-                SelectedImageOption.Item2 => StripPrefix(_itemSeleccionado.Item2.Image),
-                _ => null
-            };
+                imagenParaGuardar = _imagenBase64;
+            }
+            else
+            {
+                imagenParaGuardar = opcionImagen switch
+                {
+                    SelectedImageOption.Item1 => StripPrefix(_itemSeleccionado.Item1.Image),
+                    SelectedImageOption.Item2 => StripPrefix(_itemSeleccionado.Item2.Image),
+                    _ => null
+                };
+            }
 
             ClusterService.AddItemToDuplicateCluster(
                 _itemSeleccionado.Item1,
@@ -266,7 +339,14 @@ else
     }
 
     private void SeleccionarImagen(SelectedImageOption opt)
-        => opcionImagen = opt;
+    {
+        if (opcionImagen == opt)
+            opcionImagen = SelectedImageOption.None;
+        else
+            opcionImagen = opt;
+
+        StateHasChanged();
+    }
 
     private enum SelectedImageOption
     {

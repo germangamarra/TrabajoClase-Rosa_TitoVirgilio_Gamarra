@@ -147,29 +147,32 @@ public class ClusterService
 
     }
 
-   public void AddItemToDuplicateCluster(ItemDTO itemA, ItemDTO itemB, CatalogDTO catalog, int umbral, double PriceCanon, string image)
+   public void AddItemToDuplicateCluster(
+    ItemDTO itemA,
+    ItemDTO itemB,
+    CatalogDTO catalog,
+    int umbral,
+    double PriceCanon,
+    string? image)
 {
-    // 🔹 (sin cambios) buscar catálogo e ítems
     Catalog c = _catalogRepo.FindByTitle(catalog.Title);
     Item itemAEntity = c.Items.FirstOrDefault(i => i.Id == itemA.id);
     Item itemBEntity = c.Items.FirstOrDefault(i => i.Id == itemB.id);
-        
+
     if (itemAEntity == null || itemBEntity == null)
         throw new ArgumentException("Uno o ambos ítems no existen en el catálogo.");
 
-    // ✅ CAMBIO 1 → nombre más claro
-    // antes: var clusterA = c.Clusters.FirstOrDefault(...)
-    // ahora:
+    // Buscar si ya existe un clúster que contenga a itemA
     var existingCluster = c.Clusters.FirstOrDefault(cl => cl.ClusterItems.Contains(itemAEntity));
-        
+
     if (existingCluster != null)
     {
-        // 🔹 (igual) si ya existe clúster para itemA
+       
         existingCluster.AddItemToCluster(itemBEntity, existingCluster);
         itemAEntity.InCluster = true;
         itemBEntity.InCluster = true;
 
-        // 🔹 (igual) seteo de NonCanon
+ 
         if (existingCluster.CanonicalItem == itemAEntity)
         {
             itemBEntity.NonCanon = true;
@@ -181,12 +184,19 @@ public class ClusterService
             itemAEntity.NonCanon = true;
         }
 
-        // ❌ CAMBIO 2 → Eliminado el recalculo del canónico
-        // antes: existingCluster.CanonicalItem ??= ...
-        // ahora: no se toca el canónico existente
+        if (!string.IsNullOrEmpty(image))
+        {
+            var cleanImage = image;
+            if (image.StartsWith("data:", StringComparison.OrdinalIgnoreCase))
+            {
+                var idx = image.IndexOf("base64,", StringComparison.OrdinalIgnoreCase);
+                if (idx >= 0 && idx + 7 < image.Length)
+                    cleanImage = image[(idx + 7)..];
+            }
 
-        // 🔹 (igual) aplicar campos adicionales
-        existingCluster.CanonicalItem.Image = image;
+            existingCluster.CanonicalItem.Image = cleanImage;
+        }
+
         AddUmbralToCluster(existingCluster, umbral);
         AddPriceToCanonicalItem(existingCluster, PriceCanon);
         UpdateStockTotal(existingCluster);
@@ -195,7 +205,6 @@ public class ClusterService
     }
     else
     {
-        // ✅ CAMBIO 3 → crear nuevo clúster y calcular canónico solo aquí
         var newCluster = new Cluster(c);
 
         itemAEntity.InCluster = true;
@@ -204,7 +213,6 @@ public class ClusterService
         newCluster.AddItemToCluster(itemAEntity, newCluster);
         newCluster.AddItemToCluster(itemBEntity, newCluster);
 
-        // 🧠 CAMBIO 4 → cálculo del canónico solo al crear el cluster
         newCluster.CanonicalItem = newCluster
             .ClusterItems
             .OrderByDescending(i => i.Description?.Length ?? 0)
@@ -212,7 +220,7 @@ public class ClusterService
             .ThenBy(i => i.Id)
             .First();
 
-        // (igual) flags de canonicidad
+       
         if (newCluster.CanonicalItem == itemAEntity)
         {
             itemBEntity.NonCanon = true;
@@ -224,8 +232,19 @@ public class ClusterService
             itemAEntity.NonCanon = true;
         }
 
-        // (igual) campos nuevos del canónico
-        newCluster.CanonicalItem.Image = image;
+        if (!string.IsNullOrEmpty(image))
+        {
+            var cleanImage = image;
+            if (image.StartsWith("data:", StringComparison.OrdinalIgnoreCase))
+            {
+                var idx = image.IndexOf("base64,", StringComparison.OrdinalIgnoreCase);
+                if (idx >= 0 && idx + 7 < image.Length)
+                    cleanImage = image[(idx + 7)..];
+            }
+
+            newCluster.CanonicalItem.Image = cleanImage;
+        }
+
         AddUmbralToCluster(newCluster, umbral);
         AddPriceToCanonicalItem(newCluster, PriceCanon);
         UpdateStockTotal(newCluster);
@@ -234,6 +253,7 @@ public class ClusterService
         _catalogRepo.SaveChanges();
     }
 }
+
 
     
     public void UpdateStockTotal(Cluster cluster)

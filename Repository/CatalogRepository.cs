@@ -29,8 +29,9 @@ public class CatalogRepository
 
     public void Add(Catalog catalog)
     {
+        if (catalog == null) throw new ArgumentNullException(nameof(catalog));
+
         _context.Catalogs.Add(catalog);
-        _context.SaveChanges();
     }
 
     public Catalog? FindByTitle(string title)

@@ -9,7 +9,6 @@ namespace Services;
 public class CatalogService
 {
     private readonly AuditService _auditService;
-    private readonly ItemService _itemService;
     private readonly SessionManager _sessionManager;
     private CatalogRepository _catalogRepository;
     private int _internalSequence = 1;
@@ -76,10 +75,14 @@ public class CatalogService
 
     public string CreateCatalog(string title, string description)
     {
-        if (Exists(title)) return "e1";
-        if (!IsAlphaNumeric(title) || !IsAlphaNumeric(description)) return "e2";
+        var normalizedTitle = title.Trim();
+        var normalizedDescription = string.IsNullOrWhiteSpace(description) ? string.Empty : description.Trim();
 
-        var catalog = new Catalog(title, description);
+        if (Exists(normalizedTitle)) return "e1";
+        if (!IsAlphaNumeric(normalizedTitle) || (!string.IsNullOrEmpty(normalizedDescription) && !IsAlphaNumeric(normalizedDescription)))
+            return "e2";
+
+        var catalog = new Catalog(normalizedTitle, normalizedDescription);
         _catalogRepository.Add(catalog);
         return "correcto";
     }
@@ -160,12 +163,17 @@ public class CatalogService
         );
     }
 
+ 
 
     public void AddCatalog(string title, string description)
     {
+        if (string.IsNullOrWhiteSpace(title))
+            throw new ArgumentException("El título no puede estar vacío.", nameof(title));
+
         Catalog c = new Catalog(title, description);
         _catalogRepository.Add(c);
     }
+
 
     public void DeleteCatalog(string title)
     {
