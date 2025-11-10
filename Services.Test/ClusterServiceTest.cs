@@ -35,9 +35,9 @@ namespace Services.Test
                 Clusters = new List<ClusterDTO>()
             };
 
-            _audit = new AuditService();
-            _session = new SessionManager();
-            _session.Login(new UserDTO { Name = "Ana", Surname = "García", Email = "ana@mail.com", Role = true });
+            //_audit = new AuditService();}
+            //_session = new SessionManager();
+            //_session.Login(new UserDTO { Name = "Ana", Surname = "García", Email = "ana@mail.com", Role = true });
 
             InjectPrivate(_service, "_auditService", _audit);
             InjectPrivate(_service, "_sessionManager", _session);

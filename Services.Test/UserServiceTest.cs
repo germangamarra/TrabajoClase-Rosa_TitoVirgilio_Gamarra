@@ -16,7 +16,6 @@ public class UserServiceTest
         repoUser = new UserRepository(sqlContext);
     }
     
-    
     [TestMethod]
     public void CreateUser_WhenValidUser_ShouldAddToRepository()
     { 
@@ -27,22 +26,22 @@ public class UserServiceTest
         var date = new DateTime(2000, 12, 31);
         string password = "Ort2025!";
 
-        service.CreateUser(name, surname, email, date, password, true);
+        // Cambiado: antes pasabas true, ahora un Role
+        service.CreateUser(name, surname, email, date, password, Role.Admin);
 
         var users = service.GetAllUsers();
         Assert.AreEqual(2, users.Count);
         Assert.AreEqual("Juan", users[1].Name);
+        Assert.AreEqual(Role.Admin, users[1].Role);
     }
 
     [TestMethod]
     public void CreateUser_WhenInvalidData_ShouldThrow_AndNotAddToRepository()
     {
-       
         var service = new UserService(repoUser);
 
-
         Assert.ThrowsException<ArgumentException>(() =>
-            service.CreateUser("", "Perez", "juan@mail.com", DateTime.Now, "pass", true));
+            service.CreateUser("", "Perez", "juan@mail.com", DateTime.Now, "pass", Role.Admin));
 
         Assert.AreEqual(1, repoUser.GetUsers().Count);
     }
@@ -50,7 +49,6 @@ public class UserServiceTest
     [TestMethod]
     public void GetUser_WhenEmailIsValid_ShouldReturnUser()
     {
-   
         var service = new UserService(repoUser);
         string name = "Juan";
         string surname = "Pérez";
@@ -58,9 +56,9 @@ public class UserServiceTest
         var date = new DateTime(2000, 12, 31);
         string password = "Ort2025!";
 
-        service.CreateUser(name, surname, email, date, password, true);
+        service.CreateUser(name, surname, email, date, password, Role.Admin);
 
-        Assert.AreEqual((service.GetUser(email)).Email, email);
+        Assert.AreEqual(service.GetUser(email).Email, email);
     }
 
     [TestMethod]
@@ -73,7 +71,7 @@ public class UserServiceTest
         var date = new DateTime(2000, 12, 31);
         string password = "Ort2025!";
 
-        service.CreateUser(name, surname, email, date, password, true);
+        service.CreateUser(name, surname, email, date, password, Role.Revisor);
 
         Assert.AreEqual(service.UserValid(email, password), true);
     }
@@ -88,7 +86,7 @@ public class UserServiceTest
         var date = new DateTime(2000, 12, 31);
         string password = "Ort2025!";
 
-        service.CreateUser(name, surname, email, date, password, true);
+        service.CreateUser(name, surname, email, date, password, Role.Revisor);
 
         Assert.AreEqual(service.UserValid(email, "Pepe2025"), false);
     }
@@ -101,7 +99,7 @@ public class UserServiceTest
     }
 
     [TestMethod]
-    public void updateUser_WhenValidData_ShouldUpdateInRepository()
+    public void UpdateUser_WhenValidData_ShouldUpdateInRepository()
     {
         var service = new UserService(repoUser);
         string name = "Juan";
@@ -110,10 +108,9 @@ public class UserServiceTest
         var date = new DateTime(2000, 12, 31);
         string password = "Ort2025!";
 
+        service.CreateUser(name, surname, email, date, password, Role.Revisor);
         
-        service.CreateUser(name, surname, email, date, password, true);
-        
-        service.UpdateUser("Pepe", surname, email, date,password,true, email);
+        service.UpdateUser("Pepe", surname, email, date, password, Role.Revisor, email);
         Assert.AreEqual(service.GetUser(email).Name, "Pepe");
     }
 }

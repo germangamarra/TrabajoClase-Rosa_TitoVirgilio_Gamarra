@@ -1,5 +1,6 @@
 namespace Services.Test;
 using Services;
+using Domain;
 using Services.DTOs;
 
 
@@ -10,7 +11,7 @@ public class SessionManagerTests
         string name = "Juan",
         string surname = "Pérez",
         string email = "juan.perez@mail.com",
-        bool role = false)
+        Role role = Role.Revisor)
     {
         return new UserDTO
         {
@@ -38,27 +39,27 @@ public class SessionManagerTests
     {
         
         var sm = new SessionManager();
-        var admin = MakeUser(role: true);
+        var admin = MakeUser(role: Role.Admin);
         
         sm.Login(admin);
         
         Assert.IsTrue(sm.IsAdmin());
        
-        Assert.AreEqual(sm.IsAdmin(), sm.GetRole());
+        Assert.AreEqual("Admin", sm.GetRoleName());
     }
     [TestMethod]
     public void Login_WithRegularUser_ShouldSetIsAdminFalse()
     {
  
         var sm = new SessionManager();
-        var user = MakeUser(role: false);
+        var user = MakeUser(role: Role.Revisor);
 
  
         sm.Login(user);
 
        
         Assert.IsFalse(sm.IsAdmin());
-        Assert.AreEqual(sm.IsAdmin(), sm.GetRole());
+        Assert.AreEqual("Admin", sm.GetRoleName());
     }
     [TestMethod]
     public void Logout_ShouldClearSessionAndReturnDefaults()
@@ -96,7 +97,7 @@ public class SessionManagerTests
     {
         
         var sm = new SessionManager();
-        var user = MakeUser(name: "Ana", surname: "García", email: "ana@mail.com", role: false);
+        var user = MakeUser(name: "Ana", surname: "García", email: "ana@mail.com", role: Role.Revisor);
 
         
         sm.Login(user);
