@@ -67,7 +67,7 @@ public class UserRepository
 
         bool sameEmail = string.Equals(oldEmail, user.Email, StringComparison.OrdinalIgnoreCase);
 
-        if (existingUser.Role == Role.Admin && user.Role == Role.Editor && CountAdmins() == 1)
+        if (existingUser.Role == Role.Admin && user.Role == Role.Revisor && CountAdmins() == 1)
             throw new ArgumentException("There should be at least one admin.");
 
         if (!sameEmail)

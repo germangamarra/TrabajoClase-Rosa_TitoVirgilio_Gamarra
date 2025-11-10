@@ -76,6 +76,10 @@ public class CatalogService
 
     public string CreateCatalog(string title, string description)
     {
+        if (_sessionManager.IsOperario())
+            throw new UnauthorizedAccessException("Los operarios no pueden crear catálogos.");
+        
+        
         if (Exists(title)) return "e1";
         if (!IsAlphaNumeric(title) || !IsAlphaNumeric(description)) return "e2";
 
@@ -126,6 +130,9 @@ public class CatalogService
     
     public void UpdateItem(ItemDTO dto)
     {
+        if (_sessionManager.IsOperario())
+            throw new UnauthorizedAccessException("Los operarios no pueden editar ítems .");
+        
         if (dto == null)
             throw new ArgumentNullException(nameof(dto), "El ítem no puede ser nulo.");
         if (dto.Catalog == null)
@@ -169,6 +176,9 @@ public class CatalogService
 
     public void DeleteCatalog(string title)
     {
+        if (_sessionManager.IsOperario())
+            throw new UnauthorizedAccessException("Los operarios no pueden eliminar catálogos.");
+        
         var catalog = _catalogRepository.FindByTitle(title);
         if (catalog != null)
         {
@@ -314,6 +324,8 @@ public class CatalogService
     
     public void DeleteItem(ItemDTO itemDto)
     {
+        if (_sessionManager.IsOperario())
+            throw new UnauthorizedAccessException("Los operarios no pueden eliminar ítems.");
         var catalog = GetCatalogByTitleEntity(itemDto.Catalog.Title);
         var item = catalog.Items.FirstOrDefault(i => i.Id == itemDto.id);
 

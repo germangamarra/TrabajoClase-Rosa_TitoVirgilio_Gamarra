@@ -8,6 +8,7 @@ public class ItemService
     
     private readonly CatalogRepository _catalogRepository;
     private readonly AuditService _auditService;
+    private readonly SessionManager _sessionManager;
 
 
     public ItemService(DetecDuplicateService duplicateService, AuditService auditService, SessionManager session, CatalogRepository catalogRepository)
@@ -24,7 +25,11 @@ public class ItemService
         Catalog catalog = _catalogRepository.FindByTitle(catalogDto.Title);
         if (catalog == null)
             throw new ArgumentException("El catálogo no existe.");
+    
+        var items = catalog.Items.AsQueryable();
 
+        if (_sessionManager.IsOperario())
+            items = items.Where(i => !i.NonCanon);
         return catalog.Items.Select(i => new ItemDTO
         {
             id = i.Id,
