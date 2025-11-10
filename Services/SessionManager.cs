@@ -1,15 +1,19 @@
 using Domain;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 using Services.DTOs;
 
 namespace Services;
 
 public class SessionManager
 {
-    private UserDTO? _currentUser;
-
+    
+    private UserDTO _currentUser;
+    
+    
     public void Login(UserDTO user)
     {
         _currentUser = user ?? throw new ArgumentNullException(nameof(user));
+    
     }
 
     public void Logout()

@@ -19,7 +19,7 @@ builder.Services.AddScoped<CatalogService>();
 builder.Services.AddScoped<DeteccionRepository>();
 builder.Services.AddScoped<DetecDuplicateService>();
 builder.Services.AddScoped<ItemService>();
-builder.Services.AddScoped<SessionManager>();
+builder.Services.AddSingleton<SessionManager>();
 builder.Services.AddScoped<ClusterService>();
 builder.Services.AddScoped<CsvService>();
 builder.Services.AddScoped<AuditService>();

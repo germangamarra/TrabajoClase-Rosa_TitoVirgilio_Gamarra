@@ -112,9 +112,13 @@
                     </div>
 
                     <div class="col-md-6 d-flex align-items-end">
-                        <div class="form-check">
-                            <input id="chkAdmin" class="form-check-input" type="checkbox" @bind="_role" />
-                            <label for="chkAdmin" class="form-check-label">Administrador</label>
+                        <div class="form-group mt-2">
+                            <label for="roleSelect">Rol</label>
+                            <select id="roleSelect" class="form-select" @bind="_role">
+                                <option value="@Role.Admin">Administrador</option>
+                                <option value="@Role.Revisor">Revisor</option>
+                                <option value="@Role.Operario">Operario</option>
+                            </select>
                         </div>
                     </div>
                 </div>
