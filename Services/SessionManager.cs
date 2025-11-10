@@ -1,14 +1,19 @@
+using Domain;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 using Services.DTOs;
 
 namespace Services;
 
 public class SessionManager
 {
-    private UserDTO? _currentUser;
-
+    
+    private UserDTO _currentUser;
+    
+    
     public void Login(UserDTO user)
     {
         _currentUser = user ?? throw new ArgumentNullException(nameof(user));
+    
     }
 
     public void Logout()
@@ -23,12 +28,24 @@ public class SessionManager
     
     public bool IsAdmin()
     {
-        return _currentUser != null && _currentUser.Role;
+        return _currentUser != null && _currentUser.Role == Role.Admin;
     }
 
-    public bool GetRole()
+    public bool IsRevisor()
     {
-        return IsAdmin();
+        return _currentUser != null && _currentUser.Role == Role.Revisor;
+    }
+
+    public bool IsOperario()
+    {
+        return _currentUser != null && _currentUser.Role == Role.Operario;
+    }
+
+
+
+    public string GetRoleName()
+    {
+        return _currentUser?.Role.ToString() ?? "Desconocido";
     }
 
     

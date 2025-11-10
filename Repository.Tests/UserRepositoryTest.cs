@@ -108,7 +108,7 @@ public class UserRepositoryTest
             "juan@juan.com",
             new DateTime(1995, 5, 5),
             "Password2@",
-            Role.Editor
+            Role.Revisor
         );
         repo.Add(user1);
        
@@ -136,7 +136,7 @@ public class UserRepositoryTest
     public void UpdateUser_EmailAlreadyExists_ShouldThrowException()
     {
         var u1 = new User("Juan","P","juan@mail.com", DateTime.Now.AddYears(-20), "Abc123!@", Role.Admin);
-        var u2 = new User("Pedro","G","pedro@mail.com", DateTime.Now.AddYears(-25), "Xyz123!@", Role.Editor);
+        var u2 = new User("Pedro","G","pedro@mail.com", DateTime.Now.AddYears(-25), "Xyz123!@", Role.Revisor);
         repo.Add(u1);
         repo.Add(u2);
 
@@ -161,7 +161,7 @@ public class UserRepositoryTest
         var defaultAdmin = repo.Find("admin@admin.com");
         repo.DeleteUser(defaultAdmin.Email);
 
-        var updatedAdmin = new User("Admin","A","admin2@admin.com", DateTime.Now, "ContraseñaNoCambio123!__", Role.Editor);
+        var updatedAdmin = new User("Admin","A","admin2@admin.com", DateTime.Now, "ContraseñaNoCambio123!__", Role.Revisor);
 
         var ex = Assert.ThrowsException<ArgumentException>(() =>
         {

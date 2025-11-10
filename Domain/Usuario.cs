@@ -5,7 +5,8 @@ namespace Domain;
 public enum Role
 {
     Admin,
-    Editor
+    Revisor,
+    Operario
 }
 public class User
 {

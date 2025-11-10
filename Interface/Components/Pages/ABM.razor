@@ -1,4 +1,5 @@
 @page "/ABM"
+@using Domain
 @using Services
 @using Services.DTOs
 @inject UserService Users 
@@ -48,9 +49,15 @@
                                 <td>@user.Surname</td>
                                 <td>@user.Email</td>
                                 <td>
-                                    <span class="badge @(user.Role ? "bg-primary" : "bg-secondary")">
-                                        @(user.Role  ? "Administrador" : "Revisor")
+                                    <span class="badge
+                                        @(user.Role == Role.Admin ? "bg-primary" :
+                                        user.Role == Role.Revisor ? "bg-success" :
+                                        "bg-warning")">
+                                        @(user.Role == Role.Admin ? "Administrador" :
+                                        user.Role == Role.Revisor ? "Revisor" :
+                                        "Operario")
                                     </span>
+
                                 </td>
                                 <td class="text-center">
                                     <button type="button" class="btn btn-primary btn-sm" @onclick="() => OnUpdate(user.Email)">Actualizar</button>
@@ -105,9 +112,13 @@
                     </div>
 
                     <div class="col-md-6 d-flex align-items-end">
-                        <div class="form-check">
-                            <input id="chkAdmin" class="form-check-input" type="checkbox" @bind="_role" />
-                            <label for="chkAdmin" class="form-check-label">Administrador</label>
+                        <div class="form-group mt-2">
+                            <label for="roleSelect">Rol</label>
+                            <select id="roleSelect" class="form-select" @bind="_role">
+                                <option value="@Role.Admin">Administrador</option>
+                                <option value="@Role.Revisor">Revisor</option>
+                                <option value="@Role.Operario">Operario</option>
+                            </select>
                         </div>
                     </div>
                 </div>
@@ -190,7 +201,7 @@
     private string _surname = string.Empty;
     private string _email = string.Empty;
     private string _password = string.Empty;
-    private bool _role;
+    private Role _role = Role.Admin;
     private DateTime _date = DateTime.Today;
     private string errorMsg;
     private bool showEditModal = false;
@@ -198,13 +209,13 @@
     private string e_surname = string.Empty;
     private string e_email = string.Empty;     
     private string e_password = string.Empty;  
-    private bool e_role;
+    private Role e_role;
     private DateTime e_date = DateTime.Today;
     private string errorEditMsg;
     private UserDTO _editingUser; 
     protected override void OnInitialized()
     {
-        if (!Session.GetRole())
+        if (!Session.IsAdmin())
         {
             Nav.NavigateTo("/home", true);
             return;
@@ -234,7 +245,7 @@
         _surname = string.Empty;
         _email = string.Empty;
         _password = string.Empty;
-        _role = false;
+        _role = Role.Admin;
         _date = DateTime.Today;
 
         showAddModal = true;
@@ -260,7 +271,8 @@
             _userList = Users.GetAllUsers();
 
             string usuarioActual = Session.GetCurrentUserName();
-            string detalle = $"Alta de usuario '{_name} {_surname}' con email '{_email.ToLower()}' y rol '{(_role ? "Admin" : "Editor")}'";
+            string detalle = $"Alta de usuario '{_name} {_surname}' con email '{_email.ToLower()}' y rol '{_role.ToString()}'";
+
             AuditService.Register(usuarioActual, "Alta de usuario", detalle);
 
             CloseAddModal();
@@ -319,7 +331,7 @@
 
          
             string usercurrent = Session.GetCurrentUserName();
-            string detail = $"Edición de usuario '{e_name} {e_surname}' email actualizado a '{e_email.ToLower()}' y rol '{(e_role ? "Admin" : "Editor")}'";
+            string detail = $"Edición de usuario '{e_name} {e_surname}' email actualizado a '{e_email.ToLower()}' y rol '{_role.ToString()}'";
             AuditService.Register(usercurrent, "Edición de usuario", detail);
 
             CloseEditModal();
