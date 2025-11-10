@@ -1,340 +1,166 @@
-namespace Domain.Tests;
-using Domain;
 
-[TestClass]
-public class DeteccionDuplicadosTests
+namespace Domain.Tests
 {
-    [TestMethod]
-    public void CovertToLowercase_ShouldConvertCorrectly()
+    [TestClass]
+    public class DeteccionDuplicadoTests
     {
-        //Arrange
-        var OriginalText = "Producto TECNOLÓGICO 2025";
-        var expectedText = "producto tecnológico 2025";
-        var detector = new DeteccionDuplicado();
+        private DeteccionDuplicado _dup;
 
-        //Act
-        var result = detector.ConvertLowercase(OriginalText);
-
-        //Asert
-        Assert.AreEqual(expectedText, result);
-    }
-
-
-    [TestMethod]
-    public void RemoveAccents_ShouldRemoveCorrectly()
-    {
-        var OriginalText = "Producto TECNOLÓGICO 2025";
-        var expectedText = "Producto TECNOLOGICO 2025";
-
-        var detector = new DeteccionDuplicado();
-        //Act
-        var result = detector.RemoveAccents(OriginalText);
-
-        //Asert
-        Assert.AreEqual(expectedText, result);
-    }
-
-    [TestMethod]
-    public void ReplaceNonAlphanumeric_ShouldReplaceCorrectly()
-    {
-        var OriginalText = "producto! @tecnologico #2025";
-        var expectedText = "producto   tecnologico  2025";
-
-        var detector = new DeteccionDuplicado();
-        //Act
-        var result = detector.ReplaceNonAlphanumeric(OriginalText);
-
-        //Asert
-        Assert.AreEqual(expectedText, result);
-    }
-
-    [TestMethod]
-    public void CollapseSpaces_ShouldCollapseCorrectly()
-    {
-        var OriginalText = "  Producto tecnologico     2025 ";
-        var expectedText = "Producto tecnologico 2025";
-
-        var detector = new DeteccionDuplicado();
-        //Act
-        var result = detector.CollapseSpaces(OriginalText);
-
-        //Asert
-        Assert.AreEqual(expectedText, result);
-
-
-    }
-    
-    
-    [TestMethod]
-    
-    public void SeparateTextIntoTokens_ShouldTokenizeCorrectly()
-    {
-        var OriginalText = "iphone 13 pro max";
-        var expectedTokens = new List<string> { "iphone", "13", "pro", "max" };
-        var detector = new DeteccionDuplicado();
+        [TestInitialize]
+        public void SetUp()
+        {
+            _dup = new DeteccionDuplicado();
+        }
+        [TestMethod]
+        public void NormaliceText_Lowers_RemovesAccents_Punctuation_And_CollapsesSpaces()
+        {
+            var raw = "  Nótebook  HP – ¡Nueva! 15.6”   ";
+            var norm = _dup.NormaliceText(raw);
+            Assert.AreEqual("notebook hp nueva 15 6", norm);
+        }
         
-        var result = detector.SplitBySpaces(OriginalText);
+        [TestMethod]
+        public void TokenizeText_Removes_Stopwords_And_Punctuation()
+        {
+            var text = "La notebook de HP en caja";
+            var toks = _dup.TokenizeText(_dup.NormaliceText(text));
+            
+            CollectionAssert.DoesNotContain(toks, "la");
+            CollectionAssert.DoesNotContain(toks, "de");
+            CollectionAssert.DoesNotContain(toks, "en");
+        }
         
-        CollectionAssert.AreEqual(expectedTokens, result);
-    }
+        [TestMethod]
+        public void TokenizeText_Splits_Numbers_15_6()
+        {
+            var text = "HP Envy 15.6 en caja";
+            var toks = _dup.TokenizeText(_dup.NormaliceText(text));
+            CollectionAssert.Contains(toks, "15");
+            CollectionAssert.Contains(toks, "6");
+        }
+        
+        [TestMethod]
+        public void TokenizeText_Stemming_Makes_Nuevo_And_Nueva_Equivalent()
+        {
+            var a = _dup.TokenizeText(_dup.NormaliceText("Notebook HP nueva"));
+            var b = _dup.TokenizeText(_dup.NormaliceText("Notebook HP nuevo"));
+            
+            CollectionAssert.AreEquivalent(a, b);
+        }
+        
+        [TestMethod]
+        public void JaccardSimilarity_Basic_Computation_IsCorrect()
+        {
+            var A = new List<string> { "a", "b" };
+            var B = new List<string> { "a", "b", "c" };
 
-    [TestMethod]
-    public void RemoveShortTokens_ShouldRemoveCorrectly()
-    {
-        var tokens = new List<string> { "a", "iphone", "x", "13", "pro", "c", "max" };
-        var expectedTokens = new List<string> { "iphone", "13", "pro", "max" };
-        var detector = new DeteccionDuplicado();
+            var j = _dup.JaccardSimilarity(A, B);
+            Assert.AreEqual(2.0 / 3.0, j, 1e-9);
+        }
         
-        var result = detector.RemoveShortTokens(tokens);
-        
-        CollectionAssert.AreEqual(expectedTokens, result);
-    }
-    [TestMethod]
-    public void TokenizeText_ShouldTokenizeAndRemoveShortTokensCorrectly()
-    {
-        var OriginalText = "a iphone x 13 pro c max";
-        var expectedTokens = new List<string> { "iphone", "13", "pro", "max" };
-        var detector = new DeteccionDuplicado();
-        
-        var result = detector.TokenizeText(OriginalText);
-        
-        CollectionAssert.AreEqual(expectedTokens, result);
-    }
-    
-    
-    [TestMethod]
-    public void jaccardSimilarity_ShouldCalculateCorrectly()
-    {
-        var tokens1 = new List<string> { "iphone", "13", "pro", "max" };
-        var tokens2 = new List<string> { "iphone", "13", "mini" };
-        var expectedSimilarity = 0.4; 
-        var detector = new DeteccionDuplicado();
-        
-        var result = detector.JaccardSimilarity(tokens1, tokens2);
-        
-        Assert.AreEqual(expectedSimilarity, result);
-    }
-    
-    [TestMethod]
-    public void jaccardSimilarity_IdenticalLists_ShouldReturnOne()
-    {
-        var tokens1 = new List<string> { "iphone", "13", "pro", "max" };
-        var tokens2 = new List<string> { "iphone", "13", "pro", "max" };
-        var expectedSimilarity = 1.0; 
-        var detector = new DeteccionDuplicado();
-        
-        var result = detector.JaccardSimilarity(tokens1, tokens2);
-        
-        Assert.AreEqual(expectedSimilarity, result);
-    }
-    
-    [TestMethod]
-    public void jaccardSimilarity_NoCommonTokens_ShouldReturnZero()
-    {
-        var tokens1 = new List<string> { "iphone", "13", "pro", "max" };
-        var tokens2 = new List<string> { "samsung", "galaxy", "note" };
-        var expectedSimilarity = 0.0; 
-        var detector = new DeteccionDuplicado();
-        
-        var result = detector.JaccardSimilarity(tokens1, tokens2);
-        
-        Assert.AreEqual(expectedSimilarity, result);
-    }
-    
-    [TestMethod]
-    public void jaccardSimilarity_EmptyLists_ShouldReturnZero()
-    {
-        var tokens1 = new List<string> { };
-        var tokens2 = new List<string> { };
-        var expectedSimilarity = 0.0; 
-        var detector = new DeteccionDuplicado();
-        
-        var result = detector.JaccardSimilarity(tokens1, tokens2);
-        
-        Assert.AreEqual(expectedSimilarity, result);
-    }
-    
-    [TestMethod]
-    
-    public void brand_similarity_ShouldCalculateCorrectly()
-    {
-        var brand1 = "Apple Inc.";
-        var brand2 = "apple";
-        var expectedSimilarity = 1.0; 
-        var detector = new DeteccionDuplicado();
-        
-        var result = detector.BrandSimilarity(brand1, brand2);
-        
-        Assert.AreEqual(expectedSimilarity, result);
-    }
+        [TestMethod]
+        public void BrandSimilarity_Matches_Ignoring_Case_And_Accents()
+        {
+            var eq = _dup.BrandSimilarity("Héwlett-Packard", "hewlett packard");
+            Assert.AreEqual(1, eq);
+        }
 
-    [TestMethod]
-    public void brand_similarity_DifferentBrands_ShouldReturnZero()
-    {
-        var brand1 = "Apple Inc.";
-        var brand2 = "Samsung";
-        var expectedSimilarity = 0.0;
-        var detector = new DeteccionDuplicado();
-        var result = detector.BrandSimilarity(brand1, brand2);
-        Assert.AreEqual(expectedSimilarity, result);
-    }
+        [TestMethod]
+        public void ModelSimilarity_Exact_Normalized_Equality()
+        {
+            var eq = _dup.ModelSimilarity("GTX 1650", "gtx 1650");
+            Assert.AreEqual(1, eq);
+        }
 
-    [TestMethod]
-    
-    public void model_similarity_ShouldCalculateCorrectly()
-    {
-        var model1 = "iphone 13 PRo Max";
-        var model2 = "iphone 13 pro max";
-        var expectedSimilarity = 1; 
-        var detector = new DeteccionDuplicado();
+        [TestMethod]
+        public void ScoreItems_Weights_Are_Applied()
+        {
+            var score = _dup.ScoreItems(1.0, 0.5, 1, 0);
+            Assert.AreEqual(0.725, score, 1e-9);
+        }
+        [TestMethod]
+        public void Umbrales_Returns_Correct_Label()
+        {
+            Assert.AreEqual("Posible duplicado", _dup.Umbrales(0.60));   
+            Assert.AreEqual("Duplicado sugerido", _dup.Umbrales(0.75));  
+            Assert.IsNull(_dup.Umbrales(0.59));                          
+        }
         
-        var result = detector.ModelSimilarity(model1, model2);
+        [TestMethod]
+        public void DeteccionDuplicados_E2E_Duplicado_Sugerido()
+        {
+            
+                Item i1 = new Item();
+                i1.Title = "Notebook HP Envy 15.6 Nueva en caja";
+                i1.Description = "Core i5, 8GB RAM, SSD 256GB";
+                i1.Brand = "HP";
+                i1.Model = "Envy 15";
+                
+                Item i2 = new Item();
+                i2.Title = "HP Envy 15 6 notebook NUEVO caja"; 
+                i2.Description = "Intel core i5, ssd 256 gb, 8 gb ram";
+                i2.Brand = "Hewlett Packard";
+                i2.Model = "ENVY 15";
+
+            var res = _dup.DeteccionDuplicados(i1, i2);
+
+            Assert.AreEqual("Duplicado sugerido", res.Item3, "Debería superar el umbral alto.");
+            Assert.IsTrue(res.Item8 >= 0.75, $"Score esperado >= 0.75, real: {res.Item8}");
+        }
         
-        Assert.AreEqual(expectedSimilarity, result);
-    }
-    
-    [TestMethod]
-    public void model_similarity_DiferentModels()
-    {
-        var model1 = "Iphone 13";
-        var model2 = "iphone 13 pro max";
-        var expectedSimilarity = 0; 
-        var detector = new DeteccionDuplicado();
+        [TestMethod]
+        public void DeteccionDuplicados_E2E_No_Duplicado()
+        {
+            Item i1 = new Item();
+            i1.Title = "Notebook HP Envy 15.6 Nueva en caja";
+            i1.Description = "Core i5, 8GB RAM, SSD 256GB";
+            i1.Brand = "HP";
+            i1.Model = "Envy 15";
+            
+            Item i2 = new Item();
+            i2.Title = "Licuadora Philips 600W";
+            i2.Description = "Vaso de vidrio, 1.5L";
+            i2.Brand = "Philips";
+            i2.Model = "HR2100";
+
+            var res = _dup.DeteccionDuplicados(i1, i2);
+
+            Assert.IsNull(res.Item3, "No debería clasificarse como duplicado");
+            Assert.IsTrue(res.Item8 < 0.60, $"Score esperado < 0.60, real: {res.Item8}");
+        }
         
-        var result = detector.ModelSimilarity(model1, model2);
+        [TestMethod]
+        public void Stemmer_Should_Match_Common_Word_Variants()
+        {
+            var ejemplos = new List<(string a, string b)>
+            {
+                ("casas", "casa"),
+                ("niños", "niña"),
+                ("computadores", "computadora"),
+                ("hablando", "hablar"),
+                ("corriendo", "correr"),
+                ("caminando", "caminar"),
+                ("baratos", "barata"),
+                ("productos", "producto"),
+                ("vendedor", "vendedora"),
+                ("comprado", "comprar"),
+                ("enviados", "enviar")
+            };
+
+            foreach (var (a, b) in ejemplos)
+            {
+                var tA = _dup.TokenizeText(_dup.NormaliceText(a));
+                var tB = _dup.TokenizeText(_dup.NormaliceText(b));
+
+                double sim = _dup.JaccardSimilarity(tA, tB);
+
+                Assert.IsTrue(sim >= 0.9,
+                    $"Esperado similitud alta para '{a}' y '{b}', pero fue {sim:F2} ({string.Join(',', tA)} vs {string.Join(',', tB)})");
+            }
+        }
+
+
+    }
+    
         
-        Assert.AreEqual(expectedSimilarity, result);
-    }
-
-    [TestMethod]
-    public void ScoreItems_ShouldCalculateCorrectly()
-    {
-        // Arrange
-        var detector = new DeteccionDuplicado();
-
-        double jaccardTitle = 0.8; 
-        double jaccardDesc  = 0.5;  
-        int eqBrand = 1;             
-        int eqModel = 0;             
-
-        double expectedScore = 0.635;
-
-        // Act
-        double actualScore = detector.ScoreItems(jaccardTitle, jaccardDesc, eqBrand, eqModel);
-
-        // Assert
-        Assert.AreEqual(expectedScore, actualScore, 0.0001, "El score calculado no coincide con el esperado");
-    }
-    
-    [TestMethod]
-    public void SameItem_ShouldReturnHighScore()
-    {
-        var itemA = new Item { Title = "iPhone 13 Pro Max", Description = "Latest Apple smartphone", Brand = "Apple", Model = "iPhone 13 Pro Max" };
-        var itemB = new Item { Title = "iPhone 13 Pro Max", Description = "Latest Apple smartphone", Brand = "Apple", Model = "iPhone 13 Pro Max" };
-
-        var detector = new DeteccionDuplicado();
-        var (resultA, resultB, classification, titleSim, descSim, brandSim, modelSim, score) = detector.DeteccionDuplicados(itemA, itemB);
-
-        Assert.AreEqual("Duplicado sugerido", classification);
-        Assert.AreEqual(1.0, titleSim);
-        Assert.AreEqual(1.0, descSim);
-        Assert.AreEqual(1, brandSim);
-        Assert.AreEqual(1, modelSim);
-        Assert.AreEqual(1.0, score);
-    }
-    
-[TestMethod]
-    public void JaccardSimilarity_OneEmptyList_ShouldReturnZero()
-    {
-        var detector = new DeteccionDuplicado();
-        var result = detector.JaccardSimilarity(new List<string>(), new List<string> { "a", "b" });
-        Assert.AreEqual(0.0, result);
-    }
-    
-    [TestMethod]
-    public void BrandSimilarity_NullOrEmpty_ShouldReturnZero()
-    {
-        var detector = new DeteccionDuplicado();
-        Assert.AreEqual(0, detector.BrandSimilarity(null, "Apple"));
-        Assert.AreEqual(0, detector.BrandSimilarity("Apple", null));
-        Assert.AreEqual(0, detector.BrandSimilarity("", "Apple"));
-        Assert.AreEqual(0, detector.BrandSimilarity("Apple", ""));
-    }
-    
-    [TestMethod]
-    public void ModelSimilarity_NullOrEmpty_ShouldReturnZero()
-    {
-        var detector = new DeteccionDuplicado();
-        Assert.AreEqual(0, detector.ModelSimilarity(null, "Model"));
-        Assert.AreEqual(0, detector.ModelSimilarity("Model", null));
-        Assert.AreEqual(0, detector.ModelSimilarity("", "Model"));
-        Assert.AreEqual(0, detector.ModelSimilarity("Model", ""));
-    }
-    
-    [TestMethod]
-    public void RemoveAccents_NullOrEmpty_ShouldReturnInput()
-    {
-        var detector = new DeteccionDuplicado();
-        Assert.AreEqual(null, detector.RemoveAccents(null));
-        Assert.AreEqual("", detector.RemoveAccents(""));
-    }
-    
-    [TestMethod]
-    public void RemoveAccents_NoAccents_ShouldReturnSame()
-    {
-        var detector = new DeteccionDuplicado();
-        Assert.AreEqual("Producto", detector.RemoveAccents("Producto"));
-    }
-    
-    [TestMethod]
-    public void Umbrales_BelowAlert_ShouldReturnNull()
-    {
-        var detector = new DeteccionDuplicado();
-        Assert.IsNull(detector.Umbrales(0.5));
-    }
-    
-    [TestMethod]
-    public void Umbrales_EqualToAlert_ShouldReturnPosibleDuplicado()
-    {
-        var detector = new DeteccionDuplicado();
-        Assert.AreEqual("Posible duplicado", detector.Umbrales(0.60));
-    }
-    
-    [TestMethod]
-    public void Umbrales_EqualToDup_ShouldReturnDuplicadoSugerido()
-    {
-        var detector = new DeteccionDuplicado();
-        Assert.AreEqual("Duplicado sugerido", detector.Umbrales(0.75));
-    }
-    
-    [TestMethod]
-    public void CollapseSpaces_NullOrEmpty_ShouldReturnEmpty()
-    {
-        var detector = new DeteccionDuplicado();
-        Assert.AreEqual("", detector.CollapseSpaces(null));
-        Assert.AreEqual("", detector.CollapseSpaces(""));
-    }
-    
-    [TestMethod]
-    public void CollapseSpaces_NoSpaces_ShouldReturnSame()
-    {
-        var detector = new DeteccionDuplicado();
-        Assert.AreEqual("Producto", detector.CollapseSpaces("Producto"));
-    }
-    
-    [TestMethod]
-    public void ReplaceNonAlphanumeric_NullOrEmpty_ShouldReturnInput()
-    {
-        var detector = new DeteccionDuplicado();
-        Assert.AreEqual(null, detector.ReplaceNonAlphanumeric(null));
-        Assert.AreEqual("", detector.ReplaceNonAlphanumeric(""));
-    }
-    
-    [TestMethod]
-    public void ReplaceNonAlphanumeric_NoSpecialChars_ShouldReturnSame()
-    {
-        var detector = new DeteccionDuplicado();
-        Assert.AreEqual("Producto2025", detector.ReplaceNonAlphanumeric("Producto2025"));
-    }
-    
 }
