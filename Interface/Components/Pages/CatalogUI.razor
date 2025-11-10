@@ -136,9 +136,20 @@
 
     private void DeleteCatalog(string title)
     {
-        Catalogs.DeleteCatalog(title);
-        _error = string.Empty;
-        RefreshList();
+        try
+        {
+            Catalogs.DeleteCatalog(title);
+            _error = string.Empty;
+            RefreshList();
+        }
+        catch (UnauthorizedAccessException ex)
+        {
+            _error = "El operario no tiene permisos para eliminar este catálogo.";
+        }
+        catch (Exception)
+        {
+            _error = "Ocurrió un error inesperado al intentar eliminar el catálogo.";
+        }
     }
 
     private void StartEdit(CatalogDTO catalog)
@@ -169,13 +180,24 @@
             return;
         }
 
-        _error = string.Empty;
-        
-        Catalogs.DeleteCatalog(catalog.Title);
-        Catalogs.CreateCatalog(_editingTitle, _editingDescription);
+        try
+        {
+            _error = string.Empty;
+           
+            Catalogs.DeleteCatalog(catalog.Title);
+            Catalogs.CreateCatalog(_editingTitle, _editingDescription);
 
-        _editingCatalog = null;
-        RefreshList();
+            _editingCatalog = null;
+            RefreshList();
+        }
+        catch (UnauthorizedAccessException ex)
+        {
+            _error = "El operario no tiene permisos para eliminar este catálogo.";
+        }
+        catch (Exception)
+        {
+            _error = "Ocurrió un error al guardar los cambios.";
+        }
     }
 
     private void RefreshList()
