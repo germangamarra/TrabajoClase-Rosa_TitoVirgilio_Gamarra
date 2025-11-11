@@ -59,11 +59,35 @@ public class DeteccionRepository
 
     public void CleanDetect()
     {
-        using (var transaction = _context.Database.BeginTransaction())
+        try
         {
-            _context.Database.ExecuteSqlRaw("DELETE FROM DeteccionResultados");
+            // Si es InMemory, simplemente limpiar sin transacciones
+            if (_context.Database.IsInMemory())
+            {
+                var detects = _context.DeteccionResultados.ToList();
+                if (detects.Any())
+                {
+                    _context.DeteccionResultados.RemoveRange(detects);
+                    _context.SaveChanges();
+                }
+                return;
+            }
+
+            // Caso normal (SQL Edge u otro proveedor real)
+            using var transaction = _context.Database.BeginTransaction();
+            var all = _context.DeteccionResultados.ToList();
+            if (all.Any())
+            {
+                _context.DeteccionResultados.RemoveRange(all);
+                _context.SaveChanges();
+            }
             transaction.Commit();
         }
+        catch (DbUpdateConcurrencyException)
+        {
+            // En InMemory puede lanzar si intenta borrar algo no existente → ignoramos
+        }
     }
+
 
 }
