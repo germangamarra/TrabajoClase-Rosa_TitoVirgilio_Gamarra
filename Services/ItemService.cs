@@ -75,13 +75,7 @@ public class ItemService
 
         item.Catalog = catalog;
         catalog.AddItem(item);
-
-    
-        _auditService.Register(
-            usuario,
-            "Asociar Ítem",
-            $"El ítem '{item.Title}' fue agregado al catálogo '{catalog.Title}'"
-        );
+        
     }
 
 

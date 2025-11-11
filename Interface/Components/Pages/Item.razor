@@ -2,7 +2,8 @@
 @using Services
 @using Services.DTOs
 @inject CatalogService Catalogs
-@inject ItemService ItemService
+@inject AuditService audit
+@inject SessionManager sessionManager
 @inject NavigationManager Nav
 
 <h3 class="text-center my-4">Catálogos Disponibles</h3>
@@ -199,6 +200,11 @@ else
                 _price,
                 _stock,
                 _imageBase64
+            );
+            audit.Register(
+                sessionManager.GetCurrentUserEmail(),
+                "Alta de ítem",
+                $"Se agregó el ítem '{_name}' al catálogo '{_selectedCatalog}'."
             );
 
             _name = _description = _model = _brand = _category = _selectedCatalog = string.Empty;

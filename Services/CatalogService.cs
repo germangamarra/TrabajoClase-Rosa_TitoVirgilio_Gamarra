@@ -8,7 +8,6 @@ namespace Services;
 
 public class CatalogService
 {
-    private readonly AuditService _auditService;
     private readonly SessionManager _sessionManager;
     private CatalogRepository _catalogRepository;
     private int _internalSequence = 1;
@@ -16,7 +15,6 @@ public class CatalogService
     public CatalogService(CatalogRepository catalogRepository, AuditService auditService, SessionManager sessionManager)
     {
         _catalogRepository = catalogRepository;
-        _auditService = auditService;
         _sessionManager = sessionManager;
     }
 
@@ -65,40 +63,17 @@ public class CatalogService
 
         c.AddItem(item);
         _catalogRepository.Update(c);
-
-        _auditService.Register(
-            _sessionManager.GetCurrentUserEmail(),
-            "Alta de ítem",
-            $"Se agregó el ítem '{title}' al catálogo '{catalog}'."
-        );
     }
-
-   
 
     public string CreateCatalog(string title, string description)
     {
-        var normalizedTitle = title.Trim();
-        var normalizedDescription = string.IsNullOrWhiteSpace(description) ? string.Empty : description.Trim();
-        if (_sessionManager.IsOperario())
-            throw new UnauthorizedAccessException("Los operarios no pueden crear catálogos.");
-        
-        
         if (Exists(title)) return "e1";
         if (!IsAlphaNumeric(title) || !IsAlphaNumeric(description)) return "e2";
 
-        if (Exists(normalizedTitle)) return "e1";
-        if (!IsAlphaNumeric(normalizedTitle) || 
-            (!string.IsNullOrEmpty(normalizedDescription) && !IsAlphaNumeric(normalizedDescription)))
-            return "e2";
-
-        var catalog = new Catalog(normalizedTitle, normalizedDescription);
+        var catalog = new Catalog(title, description);
         _catalogRepository.Add(catalog);
-
-        _catalogRepository.SaveChanges();
-
         return "correcto";
     }
-
 
     private bool IsAlphaNumeric(string input)
     {
@@ -170,13 +145,6 @@ public class CatalogService
 
         // Persistir cambios
         _catalogRepository.Update(catalog);
-
-        // Registrar auditoría si la tenés disponible
-        _auditService?.Register(
-            "Sistema",
-            "Actualización de ítem",
-            $"Ítem '{item.Title}' actualizado en catálogo '{catalog.Title}'."
-        );
     }
 
 
@@ -337,18 +305,27 @@ public class CatalogService
     }
 
     
-    public void DeleteItem(ItemDTO itemDto)
+    public bool DeleteItem(ItemDTO itemDto)
     {
         if (_sessionManager.IsOperario())
             throw new UnauthorizedAccessException("Los operarios no pueden eliminar ítems.");
         var catalog = GetCatalogByTitleEntity(itemDto.Catalog.Title);
         var item = catalog.Items.FirstOrDefault(i => i.Id == itemDto.id);
-        if (item == null) return;
-
-        // Eliminar el ítem del catálogo
+        if (item == null) return false;
         catalog.Items.Remove(item);
+        bool clusterDeleted = deleteClusterIfEmpty(catalog, item);
+        _catalogRepository.Update(catalog);
+        return clusterDeleted;
+    }
+    
+    public bool clusterIsEmpty(Cluster cluster)
+    {
+        return cluster.ClusterItems.Count <= 1;
+    }
 
-        // Usar una copia para iterar y evitar modificar la colección mientras se recorre
+    public bool deleteClusterIfEmpty(Catalog catalog, Item item)
+    {
+        bool clusterDeleted = false;
         var clustersToRemove = new List<Cluster>();
         foreach (var cluster in catalog.Clusters.ToList())
         {
@@ -356,7 +333,7 @@ public class CatalogService
             {
                 cluster.RemoveItemFromCluster(item);
 
-                if (cluster.ClusterItems.Count <= 1)
+                if (clusterIsEmpty(cluster))
                 {
                     if (cluster.CanonicalItem != null)
                     {
@@ -365,31 +342,22 @@ public class CatalogService
                     }
 
                     clustersToRemove.Add(cluster);
-
-                    _auditService.Register(
-                        _sessionManager.GetCurrentUserEmail(),
-                        "Cluster eliminado",
-                        $"Cluster eliminado automáticamente del catálogo '{catalog.Title}' al quedar con {cluster.ClusterItems.Count} ítem(s). Canonical: '{cluster.CanonicalItem?.Title ?? "N/A"}'"
-                    );
+                    clusterDeleted = true;
                 }
             }
         }
-
-        // Eliminar los clusters recolectados fuera del foreach
+        
         foreach (var rm in clustersToRemove)
         {
             catalog.Clusters.Remove(rm);
         }
+        return clusterDeleted;
 
-        // Auditoría de eliminación de ítem (una vez)
-        _auditService.Register(
-            _sessionManager.GetCurrentUserEmail(),
-            "Eliminación de ítem",
-            $"Se eliminó el ítem '{item.Title}' del catálogo '{catalog.Title}'."
-        );
-
-        // Persistir cambios en el repositorio si aplica
-        _catalogRepository.Update(catalog);
     }
-    
+
+
+    public void AddItemToCatalog(string title, string brand, string model, string description, string category, string catalog)
+    {
+        throw new NotImplementedException();
+    }
 }

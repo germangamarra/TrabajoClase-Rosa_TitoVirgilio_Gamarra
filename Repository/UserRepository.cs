@@ -77,12 +77,12 @@ public class UserRepository
                 throw new ArgumentException("Email already exists");
         }
 
-        // Actualizar propiedades (sin reemplazar la referencia de EF)
+   
         existingUser.Name = user.Name;
-        existingUser.Surname = user.Surname; // ajustar según propiedades reales
+        existingUser.Surname = user.Surname; 
         existingUser.Email = user.Email;
         existingUser.Role = user.Role;
-        // Si la contraseña no cambió, se usa la existente; si cambió, reemplazarla
+        
         bool passwordWasNotChanged = "ContraseñaNoCambio123!__" == user.Password;
         if (!passwordWasNotChanged)
             existingUser.Password = user.Password;

@@ -2,6 +2,7 @@ using Interface.Components;
 using Microsoft.EntityFrameworkCore;
 using Repository;
 using Services;
+using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -22,6 +23,7 @@ builder.Services.AddScoped<ItemService>();
 builder.Services.AddSingleton<SessionManager>();
 builder.Services.AddScoped<ClusterService>();
 builder.Services.AddScoped<CsvService>();
+builder.Services.AddScoped<AuditoryRepository>();
 builder.Services.AddScoped<AuditService>();
 
 var app = builder.Build();
@@ -53,9 +55,48 @@ app.UseHttpsRedirection();
 app.UseStaticFiles();
 app.UseAntiforgery();
 
+
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
 
+
+app.MapGet("/audit/export/csv", (DateTime from, DateTime to, AuditService audit) =>
+{
+    if (from > to)
+        return Results.BadRequest("El rango de fechas es inválido (from > to).");
+
+    var fromUtc = DateTime.SpecifyKind(from, DateTimeKind.Local).ToUniversalTime();
+    var toUtc = DateTime.SpecifyKind(to, DateTimeKind.Local).ToUniversalTime();
+
+    string csv = audit.ExportCsv(fromUtc, toUtc, ';');
+    var bytes = Encoding.UTF8.GetBytes(csv);
+
+    var fileName = $"audits_{fromUtc:yyyyMMddHHmmss}_{toUtc:yyyyMMddHHmmss}.csv";
+
+    return Results.File(
+        bytes,
+        "text/csv; charset=utf-8",
+        fileName
+    );
+});
+
+app.MapGet("/audit/export/xlsx", (DateTime from, DateTime to, AuditService audit) =>
+{
+    if (from > to)
+        return Results.BadRequest("El rango de fechas es inválido (from > to).");
+
+    var fromUtc = DateTime.SpecifyKind(from, DateTimeKind.Local).ToUniversalTime();
+    var toUtc = DateTime.SpecifyKind(to, DateTimeKind.Local).ToUniversalTime();
+
+    byte[] xlsx = audit.ExportXlsx(fromUtc, toUtc);
+
+    var fileName = $"audits_{fromUtc:yyyyMMddHHmmss}_{toUtc:yyyyMMddHHmmss}.xlsx";
+
+    return Results.File(
+        xlsx,
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        fileName
+    );
+});
+
 app.Run();
-
-

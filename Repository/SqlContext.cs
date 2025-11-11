@@ -11,14 +11,13 @@ public class SqlContext : DbContext
     public DbSet<Item> Items { get; set; } 
     public DbSet<DeteccionResultado> DeteccionResultados { get; set; }
     
+    public DbSet<Auditory> Auditories { get; set; }
+    
     public SqlContext(DbContextOptions<SqlContext> options) : base(options)
     {
        
     }
-   
-
-
-    // csharp
+    
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<DeteccionResultado>()

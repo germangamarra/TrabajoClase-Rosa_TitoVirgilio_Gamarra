@@ -135,11 +135,7 @@ public class ClusterService
         }
         else
         {
-            _auditService.Register(
-                currentUser,
-                "Ítem eliminado de cluster",
-                $"Ítem '{itemToRemove.Title}' (Id:{itemToRemove.Id}) eliminado del cluster en catálogo '{catalog.Title}'. Quedan {cluster.ClusterItems.Count} ítems."
-            );
+            
         }
 
         UpdateStockTotal(cluster);
@@ -155,10 +151,11 @@ public class ClusterService
     double PriceCanon,
     string? image)
 {
+  
     Catalog c = _catalogRepo.FindByTitle(catalog.Title);
     Item itemAEntity = c.Items.FirstOrDefault(i => i.Id == itemA.id);
     Item itemBEntity = c.Items.FirstOrDefault(i => i.Id == itemB.id);
-
+        
     if (itemAEntity == null || itemBEntity == null)
         throw new ArgumentException("Uno o ambos ítems no existen en el catálogo.");
 
@@ -167,12 +164,11 @@ public class ClusterService
 
     if (existingCluster != null)
     {
-       
+    
         existingCluster.AddItemToCluster(itemBEntity, existingCluster);
         itemAEntity.InCluster = true;
         itemBEntity.InCluster = true;
-
- 
+        
         if (existingCluster.CanonicalItem == itemAEntity)
         {
             itemBEntity.NonCanon = true;
@@ -205,6 +201,7 @@ public class ClusterService
     }
     else
     {
+     
         var newCluster = new Cluster(c);
 
         itemAEntity.InCluster = true;
@@ -213,6 +210,7 @@ public class ClusterService
         newCluster.AddItemToCluster(itemAEntity, newCluster);
         newCluster.AddItemToCluster(itemBEntity, newCluster);
 
+        
         newCluster.CanonicalItem = newCluster
             .ClusterItems
             .OrderByDescending(i => i.Description?.Length ?? 0)
@@ -220,7 +218,7 @@ public class ClusterService
             .ThenBy(i => i.Id)
             .First();
 
-       
+   
         if (newCluster.CanonicalItem == itemAEntity)
         {
             itemBEntity.NonCanon = true;
@@ -253,7 +251,6 @@ public class ClusterService
         _catalogRepo.SaveChanges();
     }
 }
-
 
     
     public void UpdateStockTotal(Cluster cluster)
