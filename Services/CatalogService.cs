@@ -73,19 +73,27 @@ public class CatalogService
         );
     }
 
+   
+
     public string CreateCatalog(string title, string description)
     {
         var normalizedTitle = title.Trim();
         var normalizedDescription = string.IsNullOrWhiteSpace(description) ? string.Empty : description.Trim();
 
         if (Exists(normalizedTitle)) return "e1";
-        if (!IsAlphaNumeric(normalizedTitle) || (!string.IsNullOrEmpty(normalizedDescription) && !IsAlphaNumeric(normalizedDescription)))
+        if (!IsAlphaNumeric(normalizedTitle) || 
+            (!string.IsNullOrEmpty(normalizedDescription) && !IsAlphaNumeric(normalizedDescription)))
             return "e2";
 
         var catalog = new Catalog(normalizedTitle, normalizedDescription);
         _catalogRepository.Add(catalog);
+
+        // 👇 Agregá esta línea
+        _catalogRepository.SaveChanges();
+
         return "correcto";
     }
+
 
     private bool IsAlphaNumeric(string input)
     {
@@ -372,11 +380,5 @@ public class CatalogService
         // Persistir cambios en el repositorio si aplica
         _catalogRepository.Update(catalog);
     }
-
-
-
-    public void AddItemToCatalog(string title, string brand, string model, string description, string category, string catalog)
-    {
-        throw new NotImplementedException();
-    }
+    
 }
