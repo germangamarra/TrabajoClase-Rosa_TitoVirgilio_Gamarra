@@ -24,7 +24,7 @@ namespace Services.Test
             _sessionManager = new SessionManager();
             _service = new CatalogService(_repoCatalog, _auditService, _sessionManager);
 
-            // Catálogo base
+       
             var catalog = new Catalog("Electrónica", "Productos tecnológicos");
             var item1 = new Item
             {

@@ -9,7 +9,7 @@ public class DeteccionRepository
 
     public DeteccionRepository(SqlContext context) => _context = context;
 
-    
+
 
     public void SaveDetection(DeteccionResultado result)
     {
@@ -50,6 +50,7 @@ public class DeteccionRepository
     {
         return _context.DeteccionResultados.Any(d => d.Item1.Id == id || d.Item2.Id == id);
     }
+
     public void DeleteDetection(DeteccionResultado result)
     {
         _context.DeteccionResultados.Remove(result);
@@ -59,35 +60,31 @@ public class DeteccionRepository
 
     public void CleanDetect()
     {
-        try
+        if (_context.Database.IsInMemory())
         {
-            // Si es InMemory, simplemente limpiar sin transacciones
-            if (_context.Database.IsInMemory())
+            var detects = _context.DeteccionResultados.ToList();
+            if (detects.Count > 0)
             {
-                var detects = _context.DeteccionResultados.ToList();
-                if (detects.Any())
-                {
-                    _context.DeteccionResultados.RemoveRange(detects);
-                    _context.SaveChanges();
-                }
-                return;
+                _context.DeteccionResultados.RemoveRange(detects);
+                _context.SaveChanges();
             }
+            return;
+        }
 
-            // Caso normal (SQL Edge u otro proveedor real)
-            using var transaction = _context.Database.BeginTransaction();
+        var strategy = _context.Database.CreateExecutionStrategy();
+
+        strategy.Execute(() =>
+        {
             var all = _context.DeteccionResultados.ToList();
-            if (all.Any())
+            if (all.Count > 0)
             {
                 _context.DeteccionResultados.RemoveRange(all);
                 _context.SaveChanges();
             }
-            transaction.Commit();
-        }
-        catch (DbUpdateConcurrencyException)
-        {
-            // En InMemory puede lanzar si intenta borrar algo no existente → ignoramos
-        }
-    }
+        });
+        
+
+}
 
 
 }

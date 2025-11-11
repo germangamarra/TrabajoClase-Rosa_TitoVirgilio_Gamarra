@@ -1,122 +1,155 @@
-namespace Services;
-
 using System.Globalization;
-using System.IO;
-using System.Linq;
-using System.Collections.Generic;
 using System.Text;
 using Domain;
+using Microsoft.EntityFrameworkCore;
+using Repository;
+
+namespace Services;
 
 public class CsvService
 {
-    private readonly CatalogService _catalogService;
+    private readonly CatalogRepository _catalogRepository;
 
-    public CsvService(CatalogService catalogService)
+    public CsvService(CatalogRepository catalogRepository)
     {
-        _catalogService = catalogService;
+        _catalogRepository = catalogRepository ?? throw new ArgumentNullException(nameof(catalogRepository));
     }
 
     public async Task<List<Item>> ImportCsvAsync(Stream csvStream)
     {
-        using var reader = new StreamReader(csvStream, Encoding.UTF8);
-        var lines = new List<string>();
-        string? line;
-        while ((line = await reader.ReadLineAsync()) != null)
-            lines.Add(line);
+        if (csvStream == null)
+            throw new ArgumentNullException(nameof(csvStream));
 
-        if (lines.Count == 0)
-            throw new Exception("El archivo CSV está vacío.");
+        using var reader = new StreamReader(csvStream, Encoding.UTF8, true, leaveOpen: true);
+        var content = await reader.ReadToEndAsync();
+
+        if (string.IsNullOrWhiteSpace(content))
+            throw new Exception("El CSV está vacío.");
+
+        var lines = content.Replace("\r\n", "\n").Replace('\r', '\n')
+            .Split('\n', StringSplitOptions.RemoveEmptyEntries)
+            .Select(l => l.Trim())
+            .ToList();
+
+        if (lines.Count < 2)
+            throw new Exception("El CSV no contiene datos válidos.");
 
         const string expectedHeader = "id,titulo,marca,modelo,descripcion,categoria,catalogo,precio,stock,imagen";
-        if (lines[0].Trim().ToLower() != expectedHeader)
-            throw new Exception($"Encabezados inválidos. Deben ser: {expectedHeader}");
+        if (!string.Equals(lines[0], expectedHeader, StringComparison.OrdinalIgnoreCase))
+            throw new Exception($"Encabezados inválidos. Se esperaba exactamente: {expectedHeader}");
 
-        var csvIds = new List<int>();
-        foreach (var l in lines.Skip(1))
+        var dataLines = lines.Skip(1).ToList();
+
+        if (dataLines.Count > 15)
+            throw new Exception("El CSV no puede tener más de 15 ítems.");
+
+        // Validar IDs duplicados
+        var usedIds = new HashSet<int>();
+        var explicitIds = new List<int>();
+        foreach (var line in dataLines)
         {
-            if (string.IsNullOrWhiteSpace(l)) continue;
-            var fields = l.Split(',');
-            if (fields.Length != 10)
-                throw new Exception($"Fila inválida: {l}");
-
-            string idStr = fields[0].Trim();
-            if (!string.IsNullOrEmpty(idStr) && int.TryParse(idStr, out int idParsed))
-                csvIds.Add(idParsed);
+            var parts = line.Split(',');
+            var idStr = parts[0].Trim();
+            if (!string.IsNullOrEmpty(idStr))
+            {
+                if (!int.TryParse(idStr, out var idVal) || idVal <= 0)
+                    throw new Exception($"Id inválido en fila: {line}");
+                if (!usedIds.Add(idVal))
+                    throw new Exception($"Id duplicado en CSV: {idVal}");
+                explicitIds.Add(idVal);
+            }
         }
 
-        int nextId = _catalogService.GetNextItemId(csvIds);
+        int nextId = explicitIds.Count == 0 ? 1 : explicitIds.Max() + 1;
         var importedItems = new List<Item>();
-        var idsSet = new HashSet<int>();
 
-        foreach (var l in lines.Skip(1))
+        // Cache local de catálogos
+        var catalogCache = new Dictionary<string, Catalog>(StringComparer.OrdinalIgnoreCase);
+        var context = _catalogRepository._context;
+
+        foreach (var line in dataLines)
         {
-            if (string.IsNullOrWhiteSpace(l)) continue;
-            var fields = l.Split(',');
-            if (fields.Length != 10)
-                throw new Exception($"Fila inválida: {l}");
+            var parts = line.Split(',');
+            if (parts.Length != 10)
+                throw new Exception($"Fila inválida: {line}");
 
-            string idStr = fields[0].Trim();
-            string titulo = fields[1].Trim();
-            string marca = fields[2].Trim();
-            string modelo = fields[3].Trim();
-            string descripcion = fields[4].Trim();
-            string categoria = fields[5].Trim();
-            string catalogoTitulo = fields[6].Trim();
-            string precioStr = fields[7].Trim();
-            string stockStr = fields[8].Trim();
-            string imagenStr = fields[9].Trim();
+            string idStr = parts[0].Trim();
+            string title = parts[1].Trim();
+            string brand = parts[2].Trim();
+            string model = parts[3].Trim();
+            string description = parts[4].Trim();
+            string category = parts[5].Trim();
+            string catalogTitle = parts[6].Trim();
+            string priceStr = parts[7].Trim();
+            string stockStr = parts[8].Trim();
+            string imageStr = parts[9].Trim();
 
-            if (string.IsNullOrEmpty(titulo) || string.IsNullOrEmpty(descripcion) || string.IsNullOrEmpty(catalogoTitulo))
-                throw new Exception("Título, descripción y catálogo son obligatorios.");
+            // Validaciones básicas
+            if (string.IsNullOrWhiteSpace(title))
+                throw new Exception("El título es obligatorio.");
+            if (string.IsNullOrWhiteSpace(description))
+                throw new Exception("La descripción es obligatoria.");
+            if (string.IsNullOrWhiteSpace(catalogTitle))
+                throw new Exception("El catálogo es obligatorio.");
 
-            double precio = 0;
-            if (!string.IsNullOrEmpty(precioStr) && double.TryParse(precioStr, NumberStyles.Any, CultureInfo.InvariantCulture, out double parsedPrice))
-                precio = parsedPrice;
-            else
-                precio = 0;
+            if (!double.TryParse(priceStr, NumberStyles.Float, CultureInfo.InvariantCulture, out double price) || price <= 0)
+                throw new Exception($"Precio inválido en fila: {line}");
 
-            int stock = 0;
-            if (!string.IsNullOrEmpty(stockStr) && int.TryParse(stockStr, out int parsedStock))
-                stock = parsedStock;
+            if (!int.TryParse(stockStr, NumberStyles.Integer, CultureInfo.InvariantCulture, out int stock) || stock < 0)
+                throw new Exception($"Stock inválido en fila: {line}");
 
-            if (precio < 0)
-                throw new Exception($"El precio debe ser mayor o igual que 0 (línea: {l})");
-            if (stock < 0)
-                throw new Exception($"El stock debe ser mayor o igual que 0 (línea: {l})");
-
-            int id = string.IsNullOrEmpty(idStr) ? nextId++ : int.Parse(idStr);
-            if (!idsSet.Add(id))
-                throw new Exception($"Id duplicado en CSV: {id}");
-
-            var catalog = _catalogService.GetCatalogByTitleEntity(catalogoTitulo);
-            if (catalog == null)
+            // Buscar catálogo existente o crearlo (con cache local primero)
+            Catalog catalog;
+            if (!catalogCache.TryGetValue(catalogTitle, out catalog))
             {
-                _catalogService.AddCatalog(catalogoTitulo, "Catálogo creado desde importación CSV");
-                catalog = _catalogService.GetCatalogByTitleEntity(catalogoTitulo);
+                catalog = _catalogRepository.FindByTitle(catalogTitle);
+
+                if (catalog == null)
+                {
+                    catalog = new Catalog(catalogTitle, "Creado automáticamente desde CSV");
+                    _catalogRepository.Add(catalog);
+                }
+
+                // Asegurar lista de Items
+                if (catalog.Items == null)
+                    catalog.Items = new List<Item>();
+
+                // Guardar en cache
+                catalogCache[catalogTitle] = catalog;
             }
 
+            // Resolver ID
+            int id = string.IsNullOrWhiteSpace(idStr) ? nextId++ : int.Parse(idStr);
+
+            // Evitar conflicto si ya existe un Item con ese ID
+            if (context.Items.Any(i => i.Id == id))
+                id = 0; // EF generará uno nuevo
+
+            var localTracked = context.Items.Local.FirstOrDefault(i => i.Id == id);
+            if (localTracked != null)
+                context.Entry(localTracked).State = EntityState.Detached;
+
+            // Crear y agregar el item
             var item = new Item
             {
                 Id = id,
-                Title = titulo,
-                Brand = marca,
-                Model = modelo,
-                Description = descripcion,
-                Category = categoria,
-                Price = precio,
+                Title = title,
+                Brand = brand,
+                Model = model,
+                Description = description,
+                Category = category,
+                Catalog = catalog,
+                Price = price,
                 Stock = stock,
-                Image = string.IsNullOrEmpty(imagenStr) ? null : imagenStr,
-                InCluster = false,
-                NonCanon = false,
-                Catalog = catalog
+                Image = string.IsNullOrWhiteSpace(imageStr) ? null : imageStr
             };
 
-            importedItems.Add(item);
             catalog.Items.Add(item);
+            importedItems.Add(item);
         }
 
-        if (importedItems.Count > 15)
-            throw new Exception("El CSV no puede tener más de 15 ítems.");
+        // Guardar todo al final
+        _catalogRepository.SaveChanges();
 
         return importedItems;
     }

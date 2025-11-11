@@ -5,7 +5,7 @@ namespace Repository;
 
 public class CatalogRepository
 {
-    private readonly SqlContext _context;
+    public readonly SqlContext _context;
     
     public CatalogRepository(SqlContext context)
     {
