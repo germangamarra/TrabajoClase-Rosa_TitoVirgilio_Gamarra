@@ -9,7 +9,6 @@ namespace Services;
 public class CatalogService
 {
     private readonly AuditService _auditService;
-    private readonly ItemService _itemService;
     private readonly SessionManager _sessionManager;
     private CatalogRepository _catalogRepository;
     private int _internalSequence = 1;
@@ -74,8 +73,12 @@ public class CatalogService
         );
     }
 
+   
+
     public string CreateCatalog(string title, string description)
     {
+        var normalizedTitle = title.Trim();
+        var normalizedDescription = string.IsNullOrWhiteSpace(description) ? string.Empty : description.Trim();
         if (_sessionManager.IsOperario())
             throw new UnauthorizedAccessException("Los operarios no pueden crear catálogos.");
         
@@ -83,10 +86,19 @@ public class CatalogService
         if (Exists(title)) return "e1";
         if (!IsAlphaNumeric(title) || !IsAlphaNumeric(description)) return "e2";
 
-        var catalog = new Catalog(title, description);
+        if (Exists(normalizedTitle)) return "e1";
+        if (!IsAlphaNumeric(normalizedTitle) || 
+            (!string.IsNullOrEmpty(normalizedDescription) && !IsAlphaNumeric(normalizedDescription)))
+            return "e2";
+
+        var catalog = new Catalog(normalizedTitle, normalizedDescription);
         _catalogRepository.Add(catalog);
+
+        _catalogRepository.SaveChanges();
+
         return "correcto";
     }
+
 
     private bool IsAlphaNumeric(string input)
     {
@@ -170,6 +182,9 @@ public class CatalogService
 
     public void AddCatalog(string title, string description)
     {
+        if (string.IsNullOrWhiteSpace(title))
+            throw new ArgumentException("El título no puede estar vacío.", nameof(title));
+
         Catalog c = new Catalog(title, description);
         _catalogRepository.Add(c);
     }
@@ -376,11 +391,5 @@ public class CatalogService
         // Persistir cambios en el repositorio si aplica
         _catalogRepository.Update(catalog);
     }
-
-
-
-    public void AddItemToCatalog(string title, string brand, string model, string description, string category, string catalog)
-    {
-        throw new NotImplementedException();
-    }
+    
 }

@@ -25,8 +25,10 @@ public class Catalog
     public List<Item> Items
     {
         get => _items;
+        set => _items = value;
     }
-private void validateTitle(string value)
+
+    private void validateTitle(string value)
     {
         if (string.IsNullOrEmpty(value))
             throw new ArgumentException("El título no puede estar vacío.");
@@ -60,6 +62,7 @@ private void validateTitle(string value)
     {
         Title = titulo;
         Description = descripcion;
+        
     }
 
 

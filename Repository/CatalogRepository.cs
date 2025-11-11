@@ -5,7 +5,7 @@ namespace Repository;
 
 public class CatalogRepository
 {
-    private readonly SqlContext _context;
+    public readonly SqlContext _context;
     
     public CatalogRepository(SqlContext context)
     {
@@ -29,8 +29,9 @@ public class CatalogRepository
 
     public void Add(Catalog catalog)
     {
+        if (catalog == null) throw new ArgumentNullException(nameof(catalog));
+
         _context.Catalogs.Add(catalog);
-        _context.SaveChanges();
     }
 
     public Catalog? FindByTitle(string title)

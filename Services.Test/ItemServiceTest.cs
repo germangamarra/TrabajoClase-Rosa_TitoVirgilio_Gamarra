@@ -29,6 +29,7 @@ namespace Services.Test
 
             _catalogEntity = new Catalog("Catálogo Principal", "Descripción principal");
             _catalogRepo.Add(_catalogEntity);
+            sqlContext.SaveChanges();
         }
 
         [TestMethod]

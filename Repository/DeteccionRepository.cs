@@ -9,7 +9,7 @@ public class DeteccionRepository
 
     public DeteccionRepository(SqlContext context) => _context = context;
 
-    
+
 
     public void SaveDetection(DeteccionResultado result)
     {
@@ -50,6 +50,7 @@ public class DeteccionRepository
     {
         return _context.DeteccionResultados.Any(d => d.Item1.Id == id || d.Item2.Id == id);
     }
+
     public void DeleteDetection(DeteccionResultado result)
     {
         _context.DeteccionResultados.Remove(result);
@@ -59,11 +60,31 @@ public class DeteccionRepository
 
     public void CleanDetect()
     {
-        using (var transaction = _context.Database.BeginTransaction())
+        if (_context.Database.IsInMemory())
         {
-            _context.Database.ExecuteSqlRaw("DELETE FROM DeteccionResultados");
-            transaction.Commit();
+            var detects = _context.DeteccionResultados.ToList();
+            if (detects.Count > 0)
+            {
+                _context.DeteccionResultados.RemoveRange(detects);
+                _context.SaveChanges();
+            }
+            return;
         }
-    }
+
+        var strategy = _context.Database.CreateExecutionStrategy();
+
+        strategy.Execute(() =>
+        {
+            var all = _context.DeteccionResultados.ToList();
+            if (all.Count > 0)
+            {
+                _context.DeteccionResultados.RemoveRange(all);
+                _context.SaveChanges();
+            }
+        });
+        
+
+}
+
 
 }

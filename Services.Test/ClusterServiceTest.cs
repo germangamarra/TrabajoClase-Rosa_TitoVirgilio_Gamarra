@@ -41,6 +41,7 @@ namespace Services.Test
 
             InjectPrivate(_service, "_auditService", _audit);
             InjectPrivate(_service, "_sessionManager", _session);
+            sqlContext.SaveChanges();
         }
 
         private static void InjectPrivate(object target, string fieldName, object value)

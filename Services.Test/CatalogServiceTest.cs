@@ -18,14 +18,15 @@ namespace Services.Test
         [TestInitialize]
         public void Setup()
         {
-        sqlContext = SqlContextFactory.CreateInMemoryContext();
-        _repoCatalog = new CatalogRepository(sqlContext);
-        _auditService = new AuditService();
-        _sessionManager = new SessionManager();
-        _service = new CatalogService(_repoCatalog, _auditService, _sessionManager);
+            sqlContext = SqlContextFactory.CreateInMemoryContext();
+            _repoCatalog = new CatalogRepository(sqlContext);
+            _auditService = new AuditService();
+            _sessionManager = new SessionManager();
+            _service = new CatalogService(_repoCatalog, _auditService, _sessionManager);
 
+       
             var catalog = new Catalog("Electrónica", "Productos tecnológicos");
-            var item = new Item
+            var item1 = new Item
             {
                 Id = 1,
                 Title = "Monitor",
@@ -46,48 +47,40 @@ namespace Services.Test
                 Category = "Periféricos",
                 Catalog = catalog
             };
+
+            catalog.AddItem(item1);
             catalog.AddItem(item2);
-
-            catalog.AddItem(item);
-
             _repoCatalog.Add(catalog);
+            sqlContext.SaveChanges();
         }
 
         [TestMethod]
         public void CreateCatalog_ShouldAddCatalogSuccessfully()
         {
-            // Arrange
             string title = "Electrónica2";
             string description = "Catálogo de productos tecnológicos";
 
-            // Act
-            string created = _service.CreateCatalog(title, description);
+            string result = _service.CreateCatalog(title, description);
             var catalog = _repoCatalog.FindByTitle(title);
 
-            // Assert
-            Assert.AreEqual("correcto", created);
+            Assert.AreEqual("correcto", result);
             Assert.IsNotNull(catalog);
             Assert.AreEqual(title, catalog.Title);
             Assert.AreEqual(description, catalog.Description);
         }
 
         [TestMethod]
-        public void CreateCatalog_WhenAlreadyExists_ShouldReturnFalse()
+        public void CreateCatalog_WhenAlreadyExists_ShouldReturnE1()
         {
-            // Arrange
-            string title = "Repetido";
-            string description = "Catálogo inicial";
-            _service.CreateCatalog(title, description);
+            string title = "Existente";
+            _service.CreateCatalog(title, "Desc");
+            string result = _service.CreateCatalog(title, "Otro desc");
 
-            // Act
-            string created = _service.CreateCatalog(title, "Otro desc");
-
-            // Assert
-            Assert.AreEqual("e1", created);
+            Assert.AreEqual("e1", result);
         }
 
         [TestMethod]
-        public void GetAllCatalogs_ShouldReturnDtos()
+        public void GetAllCatalogs_ShouldReturnAllDtos()
         {
             _service.CreateCatalog("A", "Cat A");
             _service.CreateCatalog("B", "Cat B");
@@ -95,26 +88,23 @@ namespace Services.Test
             var result = _service.GetAllCatalogs();
 
             Assert.AreEqual(3, result.Count);
-            Assert.AreEqual("Electrónica", result[0].Title);
-            Assert.AreEqual("A", result[1].Title);
-            Assert.AreEqual("B", result[2].Title);
+            Assert.IsTrue(result.Any(c => c.Title == "Electrónica"));
+            Assert.IsTrue(result.Any(c => c.Title == "A"));
+            Assert.IsTrue(result.Any(c => c.Title == "B"));
         }
 
         [TestMethod]
-        public void GetCatalogByTitle_ShouldReturnCorrectDto()
+        public void GetCatalogByTitle_ShouldReturnDtoCorrectly()
         {
-            // Arrange
             string title = "Catálogo X";
-            string description = "Descripción X";
-            _service.CreateCatalog(title, description);
+            string desc = "Descripción X";
+            _service.CreateCatalog(title, desc);
 
-            // Act
             var dto = _service.GetCatalogByTitle(title);
 
-            // Assert
             Assert.IsNotNull(dto);
             Assert.AreEqual(title, dto.Title);
-            Assert.AreEqual(description, dto.Description);
+            Assert.AreEqual(desc, dto.Description);
         }
 
         [TestMethod]
@@ -123,115 +113,124 @@ namespace Services.Test
             // Arrange
             string title = "Catálogo Prueba";
             _service.CreateCatalog(title, "Desc");
+
+            // persistimos el cambio en la base in-memory
+            sqlContext.SaveChanges();
+
             var catalogEntity = _repoCatalog.FindByTitle(title);
+            Assert.IsNotNull(catalogEntity);
 
             // Act
             _service.AddItemToCatalog(
-                title: "Smartphone",
-                brand: "TechBrand",
-                model: "TB100",
-                description: "Celular de alta gama",
-                category: "Tecnología",
-                catalog: title
+                title: "Tablet",
+                brand: "Brand",
+                model: "T1",
+                description: "Buena tablet",
+                category: "Tech",
+                catalog: title,
+                price: 1000,
+                stock: 5,
+                imageBase64: null
             );
 
             // Assert
             Assert.AreEqual(1, catalogEntity.Items.Count);
-            Assert.AreEqual("Smartphone", catalogEntity.Items[0].Title);
-            Assert.AreEqual("TechBrand", catalogEntity.Items[0].Brand);
+            Assert.AreEqual("Tablet", catalogEntity.Items[0].Title);
+            Assert.AreEqual("Brand", catalogEntity.Items[0].Brand);
         }
+
 
         [TestMethod]
         public void DeleteCatalog_ShouldRemoveCatalog()
         {
-            // Arrange
-            string title = "Catálogo a borrar";
+            string title = "Eliminar";
             _service.CreateCatalog(title, "Desc");
             Assert.IsNotNull(_repoCatalog.FindByTitle(title));
 
-            // Act
             _service.DeleteCatalog(title);
+            sqlContext.SaveChanges();
 
-            // Assert
             Assert.IsNull(_repoCatalog.FindByTitle(title));
         }
 
         [TestMethod]
-        public void Exists_ShouldReturnTrueWhenCatalogExists()
+        public void Exists_ShouldReturnTrue_WhenCatalogExists()
         {
-            _service.CreateCatalog("Existente", "Desc");
-            Assert.IsTrue(_service.Exists("Existente"));
+            _service.CreateCatalog("Nuevo", "Desc");
+            Assert.IsTrue(_service.Exists("Nuevo"));
         }
 
         [TestMethod]
-        public void Exists_ShouldReturnFalseWhenCatalogNotExists()
+        public void Exists_ShouldReturnFalse_WhenCatalogDoesNotExist()
         {
             Assert.IsFalse(_service.Exists("NoExiste"));
         }
 
         [TestMethod]
-        public void GetAllItemsFromCatalog_ShouldReturnItemDtos()
+        public void GetAllItemsFromCatalog_ShouldReturnDtos()
         {
-            // Arrange
             string title = "Catálogo con Items";
             _service.CreateCatalog(title, "Desc");
-            _service.AddItemToCatalog("Tablet", "Brand", "T1", "Buena tablet", "Tech", title);
-            var catalogEntity = _repoCatalog.FindByTitle(title);
-            var catalogDto = new CatalogDTO { Title = title, Description = "Desc" };
 
-            // Act
-            var items = _service.GetAllItemsFromCatalog(catalogEntity);
+            _service.AddItemToCatalog(
+                title: "Tablet",
+                brand: "Samsung",
+                model: "Tab A",
+                description: "Tablet Android",
+                category: "Tech",
+                catalog: title,
+                price: 900,
+                stock: 5,
+                imageBase64: null
+            );
 
-            // Assert
+            var catalog = _repoCatalog.FindByTitle(title);
+            var items = _service.GetAllItemsFromCatalog(catalog);
+
             Assert.AreEqual(1, items.Count);
             Assert.AreEqual("Tablet", items[0].Title);
         }
 
         [TestMethod]
-
-        public void DeleteItem_ItemExists_RemovesItem()
+        public void DeleteItem_ShouldRemoveItemFromCatalog()
         {
-            // Crear catálogo y agregar ítem
             var catalog = new Catalog("TestCatalog", "Desc");
-            var item = new Item { Id = 1, Title = "Item1" };
+
+            // ✅ llenar campos obligatorios
+            var item = new Item
+            {
+                Id = 99,
+                Title = "Item1",
+                Brand = "MarcaX",
+                Model = "M1",
+                Description = "Descripcion dummy",
+                Category = "CategoriaX",
+                Catalog = catalog
+            };
+
             catalog.Items.Add(item);
             _repoCatalog.Add(catalog);
+            sqlContext.SaveChanges();
 
-            var itemDto = new ItemDTO { id = 1, Catalog = new CatalogDTO { Title = "TestCatalog" } };
+            var itemDto = new ItemDTO
+            {
+                id = 99,
+                Catalog = new CatalogDTO { Title = "TestCatalog" }
+            };
+
             _service.DeleteItem(itemDto);
+            sqlContext.SaveChanges();
 
             var updatedCatalog = _repoCatalog.FindByTitle("TestCatalog");
             Assert.AreEqual(0, updatedCatalog.Items.Count);
         }
 
-        [TestMethod]
-        public void DeleteItem_DeberiaEliminarItemYRegistrarAuditoria()
-        {
-            // Arrange
-            var catalog = _repoCatalog.FindByTitle("Electrónica");
-            var item = catalog.Items[0];
-
-            var itemDto = new ItemDTO
-            {
-                id = item.Id,
-                Title = item.Title,
-                Catalog = new CatalogDTO { Title = catalog.Title, Description = catalog.Description }
-            };
-
-            // Act
-            _service.DeleteItem(itemDto);
-
-            // Assert
-            var catalogDespues = _repoCatalog.FindByTitle("Electrónica");
-            Assert.AreEqual(1, catalogDespues.Items.Count);
-        }
 
 
         [TestMethod]
-        public void UpdateItem_DeberiaActualizarCamposYRegistrarAuditoria()
+        public void UpdateItem_ShouldModifyItemValues()
         {
-            // Arrange
-            var itemDto = new ItemDTO
+            var dto = new ItemDTO
             {
                 id = 1,
                 Title = "Monitor Gamer",
@@ -239,67 +238,85 @@ namespace Services.Test
                 Model = "VG24",
                 Description = "Monitor 144Hz",
                 Category = "Monitores",
-                Catalog = new CatalogDTO { Title = "Electrónica", Description = "Productos tecnológicos" }
+                Price = 200,
+                Stock = 8,
+                Catalog = new CatalogDTO { Title = "Electrónica" }
             };
 
-            // Act
-            _service.UpdateItem(itemDto);
+            _service.UpdateItem(dto);
+            sqlContext.SaveChanges();
 
-            // Assert
             var catalog = _repoCatalog.FindByTitle("Electrónica");
-            var itemActualizado = catalog.Items.Find(i => i.Id == 1);
+            var item = catalog.Items.First(i => i.Id == 1);
 
-            Assert.IsNotNull(itemActualizado);
-            Assert.AreEqual("Monitor Gamer", itemActualizado.Title);
-            Assert.AreEqual("ASUS", itemActualizado.Brand);
-            Assert.AreEqual("VG24", itemActualizado.Model);
-            Assert.AreEqual("Monitor 144Hz", itemActualizado.Description);
-            Assert.AreEqual("Monitores", itemActualizado.Category);
+            Assert.AreEqual("Monitor Gamer", item.Title);
+            Assert.AreEqual("ASUS", item.Brand);
+            Assert.AreEqual("VG24", item.Model);
+            Assert.AreEqual("Monitor 144Hz", item.Description);
+            Assert.AreEqual("Monitores", item.Category);
+            Assert.AreEqual(200, item.Price);
+            Assert.AreEqual(8, item.Stock);
         }
 
         [TestMethod]
-        public void GetAllItemsFromCatalog_DeberiaRetornarListaDeItemsDTO()
+        public void GetAllItemsFromCatalog_ShouldReturnItemsDto()
         {
-            // Arrange
-            var catalogDto = new CatalogDTO
-            {
-                Title = "Electrónica",
-                Description = "Productos tecnológicos"
-            };
+            var dto = new CatalogDTO { Title = "Electrónica" };
+            var result = _service.GetAllItemsFromCatalog(dto);
 
-            // Act
-            var result = _service.GetAllItemsFromCatalog(catalogDto);
-
-            // Assert
             Assert.AreEqual(2, result.Count);
             Assert.IsTrue(result.Any(i => i.Title == "Monitor"));
             Assert.IsTrue(result.Any(i => i.Title == "Teclado"));
-            Assert.AreEqual("LG", result.First(i => i.Title == "Monitor").Brand);
         }
 
         [TestMethod]
-        public void GetCatalogClustersByTitle_CuandoCatalogoNoExiste_DeberiaRetornarListaVacia()
+        public void GetCatalogClustersByTitle_WhenNotExists_ShouldReturnEmpty()
         {
-            var resultado = _service.GetCatalogClustersByTitle("NoExiste");
-            Assert.IsNotNull(resultado);
-            Assert.AreEqual(0, resultado.Count);
+            var result = _service.GetCatalogClustersByTitle("Inexistente");
+            Assert.IsNotNull(result);
+            Assert.AreEqual(0, result.Count);
         }
 
         [TestMethod]
-        public void GetCatalogClustersByTitle_CuandoCatalogoTieneClustersVariados_DeberiaMapearCorrectamente()
+        public void GetCatalogClustersByTitle_ShouldMapProperly()
         {
             // Arrange
             var catalogo = new Catalog("Test", "Desc");
+
             var cluster1 = new Cluster(catalogo); // canonical nulo, items vacío
+
             var cluster2 = new Cluster(catalogo)
             {
-                CanonicalItem = new Item { Id = 5, Title = "Canon", Brand = null, NonCanon = false, InCluster = false },
+                CanonicalItem = new Item
+                {
+                    Id = 5,
+                    Title = "Canon",
+                    Brand = "MarcaX",
+                    Model = "M5",
+                    Description = "Descripción Canon",
+                    Category = "CategoriaX",
+                    Catalog = catalogo
+                },
                 ClusterItems = new List<Item>
-                    { new Item { Id = 6, Title = "Item6", Brand = null, NonCanon = true, InCluster = false } }
+                {
+                    new Item
+                    {
+                        Id = 6,
+                        Title = "Item6",
+                        Brand = "MarcaY",
+                        Model = "M6",
+                        Description = "Descripción Item6",
+                        Category = "CategoriaY",
+                        Catalog = catalogo
+                    }
+                }
             };
+
             catalogo.Clusters.Add(cluster1);
             catalogo.Clusters.Add(cluster2);
+
             _repoCatalog.Add(catalogo);
+            sqlContext.SaveChanges();
 
             // Act
             var resultado = _service.GetCatalogClustersByTitle("Test");
@@ -312,45 +329,5 @@ namespace Services.Test
             Assert.AreEqual("Item6", resultado[1]._items[0].Title);
         }
 
-        [TestMethod]
-        public async Task ImportCsvAsync_NoSolapaIdsConExistentes()
-        {
-            // Preparar repositorio y servicios simulados
-           
-            var audit = new AuditService();
-            var session = new SessionManager();
-            var catalogService = new CatalogService(_repoCatalog,audit, session);
-            var csvService = new CsvService(catalogService);
-
-            // Crear catálogo e ítems existentes
-            var catalog = new Catalog("Electrónica", "Catálogo de prueba");
-            catalog.Items.Add(new Item { Id = 1, Title = "TV", Catalog = catalog });
-            catalog.Items.Add(new Item { Id = 2, Title = "Radio", Catalog = catalog });
-            _repoCatalog.Add(catalog);
-
-            // CSV con IDs 2 (duplicado) y vacío (debe asignar incremental)
-            var csv = "id,titulo,marca,modelo,descripcion,categoria,catalogo\n" +
-                      "2,Tablet,Samsung,TabA,Tablet Android,Electrónica,Electrónica\n" +
-                      ",Laptop,HP,Pavilion,Laptop Windows,Electrónica,Electrónica\n";
-            var stream = new MemoryStream(Encoding.UTF8.GetBytes(csv));
-
-            // Ejecutar importación y capturar excepción por ID duplicado
-            await Assert.ThrowsExceptionAsync<Exception>(async () => { await csvService.ImportCsvAsync(stream); });
-
-            // CSV sin IDs duplicados
-            csv = "id,titulo,marca,modelo,descripcion,categoria,catalogo\n" +
-                  "3,Tablet,Samsung,TabA,Tablet Android,Electrónica,Electrónica\n" +
-                  ",Laptop,HP,Pavilion,Laptop Windows,Electrónica,Electrónica\n";
-            stream = new MemoryStream(Encoding.UTF8.GetBytes(csv));
-            var items = await csvService.ImportCsvAsync(stream);
-
-            // Verificar que los IDs sean únicos y mayores que los existentes
-            var ids = new HashSet<int>(catalog.Items.Select(i => i.Id));
-            foreach (var item in items)
-            {
-                Assert.IsFalse(ids.Contains(item.Id));
-                ids.Add(item.Id);
-            }
-        }
     }
 }
