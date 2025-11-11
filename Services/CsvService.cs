@@ -1,7 +1,6 @@
 using System.Globalization;
 using System.Text;
 using Domain;
-using Microsoft.EntityFrameworkCore;
 using Repository;
 
 namespace Services;
@@ -43,9 +42,8 @@ public class CsvService
         if (dataLines.Count > 15)
             throw new Exception("El CSV no puede tener más de 15 ítems.");
 
-        // Validar IDs duplicados
+        // Verificar IDs explícitos únicos en CSV (solo para evitar duplicados en CSV mismo)
         var usedIds = new HashSet<int>();
-        var explicitIds = new List<int>();
         foreach (var line in dataLines)
         {
             var parts = line.Split(',');
@@ -56,14 +54,12 @@ public class CsvService
                     throw new Exception($"Id inválido en fila: {line}");
                 if (!usedIds.Add(idVal))
                     throw new Exception($"Id duplicado en CSV: {idVal}");
-                explicitIds.Add(idVal);
             }
         }
 
-        int nextId = explicitIds.Count == 0 ? 1 : explicitIds.Max() + 1;
         var importedItems = new List<Item>();
 
-        // Cache local de catálogos
+        // Cache local de catálogos y acceso al contexto para búsquedas directas
         var catalogCache = new Dictionary<string, Catalog>(StringComparer.OrdinalIgnoreCase);
         var context = _catalogRepository._context;
 
@@ -84,7 +80,6 @@ public class CsvService
             string stockStr = parts[8].Trim();
             string imageStr = parts[9].Trim();
 
-            // Validaciones básicas
             if (string.IsNullOrWhiteSpace(title))
                 throw new Exception("El título es obligatorio.");
             if (string.IsNullOrWhiteSpace(description))
@@ -98,41 +93,59 @@ public class CsvService
             if (!int.TryParse(stockStr, NumberStyles.Integer, CultureInfo.InvariantCulture, out int stock) || stock < 0)
                 throw new Exception($"Stock inválido en fila: {line}");
 
-            // Buscar catálogo existente o crearlo (con cache local primero)
+            // Obtener o crear catálogo (no ejecutar SaveChanges aquí)
             Catalog catalog;
             if (!catalogCache.TryGetValue(catalogTitle, out catalog))
             {
                 catalog = _catalogRepository.FindByTitle(catalogTitle);
-
                 if (catalog == null)
                 {
                     catalog = new Catalog(catalogTitle, "Creado automáticamente desde CSV");
                     _catalogRepository.Add(catalog);
                 }
 
-                // Asegurar lista de Items
                 if (catalog.Items == null)
                     catalog.Items = new List<Item>();
 
-                // Guardar en cache
                 catalogCache[catalogTitle] = catalog;
             }
 
-            // Resolver ID
-            int id = string.IsNullOrWhiteSpace(idStr) ? nextId++ : int.Parse(idStr);
-
-            // Evitar conflicto si ya existe un Item con ese ID
-            if (context.Items.Any(i => i.Id == id))
-                id = 0; // EF generará uno nuevo
-
-            var localTracked = context.Items.Local.FirstOrDefault(i => i.Id == id);
-            if (localTracked != null)
-                context.Entry(localTracked).State = EntityState.Detached;
-
-            // Crear y agregar el item
-            var item = new Item
+            // Si el CSV trae un ID explícito, intentar encontrar la entidad existente.
+            if (!string.IsNullOrWhiteSpace(idStr) && int.TryParse(idStr, out int csvId))
             {
-                Id = id,
+                // Buscar en BD el Item por id; si existe, actualizarlo (no crear uno nuevo con ID explícito)
+                var existing = await context.Items.FindAsync(csvId);
+                if (existing != null)
+                {
+                    // Actualizar propiedades del item existente
+                    existing.Title = title;
+                    existing.Brand = brand;
+                    existing.Model = model;
+                    existing.Description = description;
+                    existing.Category = category;
+                    existing.Price = price;
+                    existing.Stock = stock;
+                    existing.Image = string.IsNullOrWhiteSpace(imageStr) ? null : imageStr;
+
+                    // Asegurar relación con catálogo
+                    if (existing.Catalog == null || existing.Catalog.Id != catalog.Id)
+                    {
+                        existing.Catalog = catalog;
+                        // también asegurar que el catálogo contenga la referencia si corresponde
+                        if (!catalog.Items.Contains(existing))
+                            catalog.Items.Add(existing);
+                    }
+
+                    importedItems.Add(existing);
+                    continue; // pasar a la siguiente fila
+                }
+                // si no existe en BD, NO asignar el ID explícito para evitar intentar insertarlo en SQL Server
+            }
+
+            // Crear nuevo item sin asignar Id (Id = 0) para que EF/SQL Server genere el identity
+            var newItem = new Item
+            {
+                Id = 0,
                 Title = title,
                 Brand = brand,
                 Model = model,
@@ -144,11 +157,11 @@ public class CsvService
                 Image = string.IsNullOrWhiteSpace(imageStr) ? null : imageStr
             };
 
-            catalog.Items.Add(item);
-            importedItems.Add(item);
+            catalog.Items.Add(newItem);
+            importedItems.Add(newItem);
         }
 
-        // Guardar todo al final
+        // Guardar todo en una sola operación
         _catalogRepository.SaveChanges();
 
         return importedItems;
