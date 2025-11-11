@@ -107,7 +107,7 @@
 
     private string NormalizeDescription(string? d) =>
         string.IsNullOrWhiteSpace(d) ? string.Empty : d.Trim();
-    
+
     private CatalogDTO? _editingCatalog;
     private string _editingTitle = string.Empty;
     private string _editingDescription = string.Empty;
@@ -133,6 +133,7 @@
             _error = "Ya existe un catálogo con ese título.";
             return;
         }
+
         if (result == "e2")
         {
             _error = "No se aceptan esos caracteres en el título o la descripción.";
@@ -179,61 +180,63 @@
 
     private void SaveEdit(CatalogDTO catalog)
     {
-        var newTitle = (_editingTitle ?? string.Empty).Trim();
-        var newDesc = NormalizeDescription(_editingDescription);
-
-        if (string.IsNullOrWhiteSpace(newTitle))
+        try
         {
-            _error = "El título no puede estar vacío.";
-            return;
-        }
+            var newTitle = (_editingTitle ?? string.Empty).Trim();
+            var newDesc = NormalizeDescription(_editingDescription);
 
-        if (newTitle != catalog.Title && Catalogs.Exists(newTitle))
-        {
-            _error = "Ya existe un catálogo con ese título.";
-            return;
-        }
+            if (string.IsNullOrWhiteSpace(newTitle))
+            {
+                _error = "El título no puede estar vacío.";
+                return;
+            }
 
-        _error = string.Empty;
-
-        if (newTitle != catalog.Title)
-        {
-            var result = Catalogs.CreateCatalog(newTitle, newDesc);
-            if (result == "e1")
+            if (newTitle != catalog.Title && Catalogs.Exists(newTitle))
             {
                 _error = "Ya existe un catálogo con ese título.";
                 return;
             }
-            if (result == "e2")
-            {
-                _error = "No se aceptan esos caracteres en el título o la descripción.";
-                return;
-            }
 
-            Catalogs.DeleteCatalog(catalog.Title);
-        }
-        else
-        {
-            Catalogs.DeleteCatalog(catalog.Title);
-            var result = Catalogs.CreateCatalog(newTitle, newDesc);
-            if (result == "e1" || result == "e2")
+            _error = string.Empty;
+
+            if (newTitle != catalog.Title)
             {
-                Catalogs.CreateCatalog(catalog.Title, catalog.Description ?? string.Empty);
-                _error = result == "e1"
-                    ? "Ya existe un catálogo con ese título."
-                    : "No se aceptan esos caracteres en el título o la descripción.";
-                return;
+                var result = Catalogs.CreateCatalog(newTitle, newDesc);
+                if (result == "e1")
+                {
+                    _error = "Ya existe un catálogo con ese título.";
+                    return;
+                }
+                if (result == "e2")
+                {
+                    _error = "No se aceptan esos caracteres en el título o la descripción.";
+                    return;
+                }
+
+                Catalogs.DeleteCatalog(catalog.Title);
             }
-        }
+            else
+            {
+                Catalogs.DeleteCatalog(catalog.Title);
+                var result = Catalogs.CreateCatalog(newTitle, newDesc);
+                if (result == "e1" || result == "e2")
+                {
+                    Catalogs.CreateCatalog(catalog.Title, catalog.Description ?? string.Empty);
+                    _error = result == "e1"
+                        ? "Ya existe un catálogo con ese título."
+                        : "No se aceptan esos caracteres en el título o la descripción.";
+                    return;
+                }
+            }
 
             _editingCatalog = null;
             RefreshList();
         }
-        catch UnauthorizedAccessException
+        catch (UnauthorizedAccessException)
         {
             _error = "El operario no tiene permisos para editar este catálogo.";
         }
-        catch Exception
+        catch (Exception)
         {
             _error = "Ocurrió un error al guardar los cambios.";
         }
