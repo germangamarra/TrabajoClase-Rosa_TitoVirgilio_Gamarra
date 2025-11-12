@@ -12,6 +12,22 @@ namespace Repository.Migrations
         protected override void Up(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.CreateTable(
+                name: "Auditories",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    Timestamp = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    User = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Action = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Detail = table.Column<string>(type: "nvarchar(max)", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Auditories", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "Catalogs",
                 columns: table => new
                 {
@@ -195,6 +211,9 @@ namespace Repository.Migrations
             migrationBuilder.DropForeignKey(
                 name: "FK_Cluster_Items_CanonicalItemId",
                 table: "Cluster");
+
+            migrationBuilder.DropTable(
+                name: "Auditories");
 
             migrationBuilder.DropTable(
                 name: "DeteccionResultados");

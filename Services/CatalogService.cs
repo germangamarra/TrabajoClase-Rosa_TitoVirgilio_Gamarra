@@ -30,6 +30,9 @@ public class CatalogService
         string? imageBase64
     )
     {
+        if (_sessionManager.IsOperario())
+            throw new UnauthorizedAccessException("Los operarios no pueden agregar ítems .");
+        
         if (!IsAlphaNumeric(title) || !IsAlphaNumeric(description))
             throw new ArgumentException("El título y la descripción deben ser alfanuméricos.");
 
@@ -67,6 +70,9 @@ public class CatalogService
 
     public string CreateCatalog(string title, string description)
     {
+        if (_sessionManager.IsOperario())
+            throw new UnauthorizedAccessException("Los operarios no pueden crear catalogos .");
+        
         if (Exists(title)) return "e1";
         if (!IsAlphaNumeric(title) || !IsAlphaNumeric(description)) return "e2";
 

@@ -119,35 +119,44 @@
 
     private void AddCatalog()
     {
-        var title = (_title ?? string.Empty).Trim();
-        if (string.IsNullOrWhiteSpace(title))
+        try
         {
-            _error = "El título no puede estar vacío.";
-            return;
-        }
+            var title = (_title ?? string.Empty).Trim();
+            if (string.IsNullOrWhiteSpace(title))
+            {
+                _error = "El título no puede estar vacío.";
+                return;
+            }
 
-        var desc = NormalizeDescription(_description);
-        var result = Catalogs.CreateCatalog(title, desc);
-        if (result == "e1")
+            var desc = NormalizeDescription(_description);
+            var result = Catalogs.CreateCatalog(title, desc);
+            if (result == "e1")
+            {
+                _error = "Ya existe un catálogo con ese título.";
+                return;
+            }
+
+            if (result == "e2")
+            {
+                _error = "No se aceptan esos caracteres en el título o la descripción.";
+                return;
+            }
+
+            _error = string.Empty;
+            _title = string.Empty;
+            _description = string.Empty;
+            RefreshList();
+        }
+        catch (UnauthorizedAccessException ex)
         {
-            _error = "Ya existe un catálogo con ese título.";
-            return;
+            _error = "El operario no tiene permisos para agregar catálogo.";
         }
-
-        if (result == "e2")
-        {
-            _error = "No se aceptan esos caracteres en el título o la descripción.";
-            return;
-        }
-
-        _error = string.Empty;
-        _title = string.Empty;
-        _description = string.Empty;
-        RefreshList();
+        
     }
 
     private void DeleteCatalog(string title)
     {
+        
         try
         {
             Catalogs.DeleteCatalog(title);
