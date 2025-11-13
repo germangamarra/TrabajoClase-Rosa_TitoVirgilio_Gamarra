@@ -43,7 +43,11 @@ public class UserRepository
     
     public User? Find(string email)
     {
-        return _context.Users.FirstOrDefault(u => u.Email == email);
+        if (email == null) return null;
+
+        string normalized = email.Trim().ToLower();
+        return _context.Users
+            .FirstOrDefault(u => u.Email.ToLower() == normalized);
     }
     
     public void DeleteUser(string email)
