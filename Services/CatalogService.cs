@@ -261,6 +261,13 @@ public class CatalogService
         List<ItemDTO> itemsDTO = c.Items.Select(i => new ItemDTO(i)).ToList();
         return itemsDTO;
     }
+    public List<ItemDTO> GetCanonicalClusterItemsOnly(Catalog catalog)
+    {
+        return catalog.Items
+            .Where(i => i.InCluster && !i.NonCanon)
+            .Select(i => new ItemDTO(i))
+            .ToList();
+    }
 
     public List<ItemDTO> GetAllItemsFromCatalog(Catalog catalogo)
     {
