@@ -1,0 +1,87 @@
+
+namespace Domain.Tests;
+
+using System;
+using System.Linq;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
+using Domain;
+
+{
+[TestClass]
+public class ReservaTests
+{
+    private Catalog BuildCatalog()
+    {
+        return new Catalog("Test catalog", "Test description");
+    }
+
+    private Cluster BuildCluster(
+        int[] stocks,
+        string canonicalTitle = "Notebook HP",
+        string canonicalDescription = "Sample description",
+        double canonicalPrice = 1000.0,
+        string? canonicalImageBase64 = null)
+    {
+        var catalog = BuildCatalog();
+        var cluster = new Cluster(catalog);
+
+        canonicalImageBase64 ??= System.Convert.ToBase64String(new byte[] { 10, 20, 30 });
+
+        foreach (var s in stocks)
+        {
+            var item = new Item
+            {
+                Title = canonicalTitle,
+                Description = canonicalDescription,
+                Catalog = catalog,
+                Price = canonicalPrice,
+                Stock = s,
+                Image = canonicalImageBase64
+            };
+            catalog.AddItem(item);
+            cluster.ClusterItems.Add(item);
+        }
+
+        cluster.CanonicalItem = cluster.ClusterItems.First();
+        return cluster;
+    }
+
+    [TestMethod]
+    public void CreateReservation_WithValidClusterAndQuantity_ComputesTotalStockAndCopiesCanonicalData()
+    {
+        // Arrange
+        var canonicalTitle = "Notebook HP";
+        var canonicalDescription = "HP Envy 15.6 sample description";
+        var canonicalPrice = 1500.0;
+        var canonicalImageBase64 = System.Convert.ToBase64String(new byte[] { 10, 20, 30 });
+
+        var cluster = BuildCluster(
+            new[] { 3, 7 }, 
+            canonicalTitle, 
+            canonicalDescription, 
+            canonicalPrice, 
+            canonicalImageBase64 
+        );
+
+        var quantityToReserve = 5;
+
+
+        var reserva = Reserva.Create(cluster, quantityToReserve);
+
+        Assert.AreEqual(quantityToReserve, reserva.QuantityToReserve,
+            "QuantityToReserve should be stored as given.");
+
+        Assert.AreEqual(canonicalTitle, reserva.CanonicalTitle,
+            "CanonicalTitle should be copied from cluster.CanonicalItem.Title.");
+
+        Assert.AreEqual(canonicalImageBase64, reserva.CanonicalImage,
+            "CanonicalImage should be copied from cluster.CanonicalItem.Image.");
+
+        Assert.AreEqual(canonicalPrice, reserva.CanonicalPrice,
+            "CanonicalPrice should be copied from cluster.CanonicalItem.Price.");
+
+        Assert.AreEqual(10, reserva.ClusterTotalStock,
+            "ClusterTotalStock should be the sum of all item stocks (3 + 7).");
+      }
+    }
+}

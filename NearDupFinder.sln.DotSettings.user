@@ -224,6 +224,11 @@
 	<s:String x:Key="/Default/Environment/UnitTesting/UnitTestSessionStore/Sessions/=dfd0b0d9_002Df6aa_002D4e4d_002D96dd_002Dc8ba5d72f451/@EntryIndexedValue">&lt;SessionState ContinuousTestingMode="0" Name="GuardarDeteccion_AgregaElemento" xmlns="urn:schemas-jetbrains-com:jetbrains-ut-session"&gt;&#xD;
   &lt;Solution /&gt;&#xD;
 &lt;/SessionState&gt;</s:String>
+	<s:String x:Key="/Default/Environment/UnitTesting/UnitTestSessionStore/Sessions/=e1fb1b62_002D2a5f_002D4ea2_002Db81a_002Dd40c99443322/@EntryIndexedValue">&lt;SessionState ContinuousTestingMode="0" Name="CreateReservation_WithValidClusterAndQuantity_ComputesTotalStockAndCopiesCanonicalData" xmlns="urn:schemas-jetbrains-com:jetbrains-ut-session"&gt;&#xD;
+  &lt;TestAncestor&gt;&#xD;
+    &lt;TestId&gt;MSTest::6314449E-DEE8-4278-AACD-D5D82EBB521C::net8.0::Domain.Tests.ReservaTests.CreateReservation_WithValidClusterAndQuantity_ComputesTotalStockAndCopiesCanonicalData&lt;/TestId&gt;&#xD;
+  &lt;/TestAncestor&gt;&#xD;
+&lt;/SessionState&gt;</s:String>
 	<s:String x:Key="/Default/Environment/UnitTesting/UnitTestSessionStore/Sessions/=e5f5de35_002D3747_002D4864_002Dad65_002D720e759e50c3/@EntryIndexedValue">&lt;SessionState ContinuousTestingMode="0" IsActive="True" Name="Catalog_ShouldAddCorrectly" xmlns="urn:schemas-jetbrains-com:jetbrains-ut-session"&gt;&#xD;
   &lt;TestAncestor&gt;&#xD;
     &lt;TestId&gt;MSTest::44134E0E-D3AA-4A5D-8627-4A0BC6D80F38::net8.0::Repository.Tests.CatalogRepositoryTest.Catalog_ShouldAddCorrectly&lt;/TestId&gt;&#xD;
