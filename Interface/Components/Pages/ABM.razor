@@ -9,7 +9,7 @@
 
 <div class="abm-wrap">
     <h3 class="page-title">ABM de Usuarios</h3>
-    @if (_userList is null || _userList.Count==0)
+    @if (_userList is null || _userList.Count == 0)
     {
         <div class="empty-state">
             <h4>No hay datos</h4>
@@ -19,7 +19,6 @@
             </button>
         </div>
     }
-    else
     {
         <div class="card abm-card shadow-sm">
             <div class="card-header d-flex justify-content-between align-items-center">
@@ -174,9 +173,13 @@
                 </div>
 
                 <div class="col-md-6 d-flex align-items-end">
-                    <div class="form-check">
-                        <input id="chkAdminEdit" class="form-check-input" type="checkbox" @bind="e_role" />
-                        <label for="chkAdminEdit" class="form-check-label">Administrador</label>
+                    <div class="form-group mt-2 w-100">
+                        <label for="roleSelectEdit">Rol</label>
+                        <select id="roleSelectEdit" class="form-select" @bind="e_role">
+                            <option value="@Role.Admin">Administrador</option>
+                            <option value="@Role.Revisor">Revisor</option>
+                            <option value="@Role.Operario">Operario</option>
+                        </select>
                     </div>
                 </div>
             </div>
@@ -287,14 +290,18 @@
     public void OnUpdate(string email)
     {
         errorEditMsg = null;
-        _editingUser = Users.GetUser(email); 
+
+        // NORMALIZAR EMAIL
+        string normalizedEmail = email?.Trim().ToLower();
+
+        _editingUser = Users.GetUser(normalizedEmail);
 
         if (_editingUser is null)
         {
-            errorEditMsg = "No se encontró el usuario seleccionado.";
+            errorEditMsg = $"No se encontró el usuario '{normalizedEmail}'.";
             return;
         }
-        
+
         e_name = _editingUser.Name;
         e_surname = _editingUser.Surname;
         e_email = _editingUser.Email;
@@ -303,6 +310,7 @@
 
         showEditModal = true;
     }
+
 
     private void CloseEditModal()
     {
@@ -331,7 +339,7 @@
 
          
             string usercurrent = Session.GetCurrentUserName();
-            string detail = $"Edición de usuario '{e_name} {e_surname}' email actualizado a '{e_email.ToLower()}' y rol '{_role.ToString()}'";
+            string detail = $"Edición de usuario '{e_name} {e_surname}' email actualizado a '{e_email.ToLower()}' y rol '{e_role.ToString()}'";
             AuditService.Register(usercurrent, "Edición de usuario", detail);
 
             CloseEditModal();

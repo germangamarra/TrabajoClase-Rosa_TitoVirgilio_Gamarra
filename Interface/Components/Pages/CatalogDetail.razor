@@ -224,7 +224,16 @@ else
     {
         decodedTitle = Uri.UnescapeDataString(title ?? string.Empty);
         _catalog = Catalogs.GetCatalogByTitle(decodedTitle);
-        _items = new List<ItemDTO>(Catalogs.GetAllItemsFromCatalog(_catalog));
+
+        var allItems = Catalogs.GetAllItemsFromCatalog(_catalog);
+
+        bool esOperario = sessionManager.IsOperario();
+
+        // FILTRO OPERARIO
+        _items = esOperario
+            ? allItems.Where(i => i.InCluster && !i.NonCanon).ToList()
+            : allItems;
+
         categories = _items
             .Where(i => !string.IsNullOrWhiteSpace(i.Category))
             .Select(i => i.Category)
@@ -235,6 +244,7 @@ else
 
         InvokeAsync(StateHasChanged);
     }
+
 
     protected override void OnParametersSet()
     {
@@ -381,7 +391,15 @@ else
     private void RefreshList()
     {
         _catalog = Catalogs.GetCatalogByTitle(decodedTitle);
-        _items = new List<ItemDTO>(Catalogs.GetAllItemsFromCatalog(_catalog));
+
+        var allItems = Catalogs.GetAllItemsFromCatalog(_catalog);
+
+        bool esOperario = sessionManager.IsOperario();
+
+        _items = esOperario
+            ? allItems.Where(i => i.InCluster && !i.NonCanon).ToList()
+            : allItems;
+
         categories = _items
             .Where(i => !string.IsNullOrWhiteSpace(i.Category))
             .Select(i => i.Category)
