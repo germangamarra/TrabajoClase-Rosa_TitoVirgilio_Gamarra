@@ -6,12 +6,20 @@ namespace Domain
     public class Reserva
     {
         public int Id { get; set; }
-        public Cluster Cluster { get; }
-        public string CanonicalTitle { get; }
-        public string? CanonicalImage { get; }
-        public double CanonicalPrice { get; }
-        public int QuantityToReserve { get; }
-        public int ClusterTotalStock { get; }
+
+        public int ClusterId { get; set; }
+        public Cluster Cluster { get; set; } = null!;
+
+        public string CanonicalTitle { get; set; } = string.Empty;
+        public string? CanonicalImage { get; set; }
+        public double CanonicalPrice { get; set; }
+        public int QuantityToReserve { get; set; }
+        public int ClusterTotalStock { get; set; }
+
+   
+        protected Reserva()
+        {
+        }
 
         private Reserva(
             Cluster cluster,
@@ -22,6 +30,8 @@ namespace Domain
             int clusterTotalStock)
         {
             Cluster = cluster;
+            ClusterId = cluster.Id;
+
             CanonicalTitle = canonicalTitle;
             CanonicalImage = canonicalImage;
             CanonicalPrice = canonicalPrice;
@@ -56,6 +66,8 @@ namespace Domain
                 totalStock);
         }
 
+     
+
         private static void ValidateClusterNotNull(Cluster cluster)
         {
             if (cluster == null)
@@ -86,9 +98,7 @@ namespace Domain
 
         private static int CalculateTotalClusterStock(Cluster cluster)
         {
-            return cluster
-                .ClusterItems
-                .Sum(item => item.Stock);
+            return cluster.ClusterItems.Sum(item => item.Stock);
         }
 
         private static void ValidateClusterTotalStockNonNegative(int totalStock)
@@ -120,12 +130,10 @@ namespace Domain
             if (firstItem == null)
             {
                 throw new ArgumentException(
-                    "Cluster does not have a canonical item and has no items to infer one.");
+                    "Cluster does not have a canonical item and has no items.");
             }
 
             return firstItem;
         }
-        
-        protected Reserva() { } 
     }
 }

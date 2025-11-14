@@ -74,7 +74,7 @@ namespace Repository.Tests
             Assert.ThrowsException<ArgumentNullException>(() => new ReservationRepository(nullContext));
         }
         
-        [TestMethod]
+    [TestMethod]
         public void Add_PersistsReservationInDatabase()
         {
           
@@ -96,6 +96,50 @@ namespace Repository.Tests
           
             int count = context.Reservas.Count();
             Assert.AreEqual(1, count, "There should be exactly one reservation in the database.");
+        }
+
+        [TestMethod]
+        public void GetById_ExistingReservation_ReturnsReservationWithClusterAndItems()
+        {
+       
+            SqlContext context = CreateInMemoryContext();
+            Catalog catalog = BuildCatalog();
+            Cluster cluster = BuildClusterWithTwoItems(catalog);
+
+            context.Catalogs.Add(catalog);
+            context.SaveChanges();
+
+            Reserva reserva = Reserva.Create(cluster, 5);
+            reserva.Id = 200;
+
+            context.Reservas.Add(reserva);
+            context.SaveChanges();
+
+            ReservationRepository repository = new ReservationRepository(context);
+
+        
+            Reserva loaded = repository.GetById(200);
+
+      
+            Assert.IsNotNull(loaded, "Reservation should be found by Id.");
+            Assert.IsNotNull(loaded.Cluster, "Cluster should be eagerly loaded.");
+            Assert.IsNotNull(loaded.Cluster.ClusterItems, "ClusterItems should be eagerly loaded.");
+            int itemCount = loaded.Cluster.ClusterItems.Count;
+            Assert.AreEqual(2, itemCount, "Cluster should contain the two items.");
+        }
+
+        [TestMethod]
+        public void GetById_NonExistingReservation_ReturnsNull()
+        {
+       
+            SqlContext context = CreateInMemoryContext();
+            ReservationRepository repository = new ReservationRepository(context);
+
+        
+            Reserva loaded = repository.GetById(999);
+
+ 
+            Assert.IsNull(loaded, "Non existing reservation Id should return null.");
         }
     }
     
