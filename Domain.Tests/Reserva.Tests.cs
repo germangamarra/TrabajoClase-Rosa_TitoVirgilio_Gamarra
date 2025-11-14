@@ -6,7 +6,6 @@ using System.Linq;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Domain;
 
-{
 [TestClass]
 public class ReservaTests
 {
@@ -84,4 +83,3 @@ public class ReservaTests
             "ClusterTotalStock should be the sum of all item stocks (3 + 7).");
       }
     }
-}
