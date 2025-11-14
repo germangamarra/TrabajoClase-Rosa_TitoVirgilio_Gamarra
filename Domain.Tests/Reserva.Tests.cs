@@ -82,4 +82,19 @@ public class ReservaTests
         Assert.AreEqual(10, reserva.ClusterTotalStock,
             "ClusterTotalStock should be the sum of all item stocks (3 + 7).");
       }
+    
+    [TestMethod]
+    public void CreateReservation_WithNonPositiveQuantity_ThrowsArgumentException()
+    {
+        var cluster = BuildCluster(new[] { 3, 7 });
+        
+        Assert.ThrowsException<ArgumentException>(
+            () => Reserva.Create(cluster, 0),
+            "Creating a reservation with quantity 0 should not be allowed.");
+
+        Assert.ThrowsException<ArgumentException>(
+            () => Reserva.Create(cluster, -1),
+            "Creating a reservation with a negative quantity should not be allowed.");
+    }
+    
     }
