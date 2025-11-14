@@ -12,7 +12,7 @@ public class CatalogService
     private CatalogRepository _catalogRepository;
     private int _internalSequence = 1;
 
-    public CatalogService(CatalogRepository catalogRepository, AuditService auditService, SessionManager sessionManager)
+    public CatalogService(CatalogRepository catalogRepository, SessionManager sessionManager)
     {
         _catalogRepository = catalogRepository;
         _sessionManager = sessionManager;
@@ -131,15 +131,12 @@ public class CatalogService
         if (dto.Catalog == null)
             throw new ArgumentNullException(nameof(dto.Catalog), "El catálogo del ítem no puede ser nulo.");
 
-        // Buscar el catálogo real
         Catalog catalog = _catalogRepository.FindByTitle(dto.Catalog.Title)
                           ?? throw new ArgumentException($"No se encontró el catálogo '{dto.Catalog.Title}'.");
 
-        // Buscar el ítem dentro del catálogo
         Item item = catalog.Items.FirstOrDefault(i => i.Id == dto.id)
                     ?? throw new ArgumentException($"No se encontró el ítem con ID {dto.id} en el catálogo '{catalog.Title}'.");
 
-        // Actualizar campos básicos
         item.Title = dto.Title;
         item.Brand = dto.Brand;
         item.Model = dto.Model;
@@ -149,19 +146,9 @@ public class CatalogService
         item.Stock = dto.Stock;
         item.Image = dto.Image;
 
-        // Persistir cambios
         _catalogRepository.Update(catalog);
     }
 
-
-    public void AddCatalog(string title, string description)
-    {
-        if (string.IsNullOrWhiteSpace(title))
-            throw new ArgumentException("El título no puede estar vacío.", nameof(title));
-
-        Catalog c = new Catalog(title, description);
-        _catalogRepository.Add(c);
-    }
 
     public void DeleteCatalog(string title)
     {
@@ -294,35 +281,38 @@ public class CatalogService
         return itemsDto;
     }
 
-    public int GetNextItemId(List<int>? takenIds = null)
-    {
-        var allExistingIds = _catalogRepository.GetCatalog()
-            .SelectMany(c => c.Items)
-            .Select(i => i.Id)
-            .ToList();
 
-        var allIds = (takenIds ?? new List<int>()).Concat(allExistingIds).ToList();
-
-        int maxId = allIds.Any() ? allIds.Max() : _internalSequence;
-        int next = maxId + 1;
-
-        _internalSequence = next + 1;
-        return next;
-    }
-
-    
     public bool DeleteItem(ItemDTO itemDto)
     {
         if (_sessionManager.IsOperario())
             throw new UnauthorizedAccessException("Los operarios no pueden eliminar ítems.");
+
         var catalog = GetCatalogByTitleEntity(itemDto.Catalog.Title);
         var item = catalog.Items.FirstOrDefault(i => i.Id == itemDto.id);
+
         if (item == null) return false;
+
+        var ctx = _catalogRepository._context;
+
+        var detecciones = ctx.DeteccionResultados
+            .Where(dr => dr.Item1Id == item.Id || dr.Item2Id == item.Id)
+            .ToList();
+
+        if (detecciones.Any())
+        {
+            ctx.DeteccionResultados.RemoveRange(detecciones);
+            ctx.SaveChanges();
+        }
+
         catalog.Items.Remove(item);
+
         bool clusterDeleted = deleteClusterIfEmpty(catalog, item);
+
         _catalogRepository.Update(catalog);
+
         return clusterDeleted;
     }
+
     
     public bool clusterIsEmpty(Cluster cluster)
     {
@@ -359,11 +349,5 @@ public class CatalogService
         }
         return clusterDeleted;
 
-    }
-
-
-    public void AddItemToCatalog(string title, string brand, string model, string description, string category, string catalog)
-    {
-        throw new NotImplementedException();
     }
 }

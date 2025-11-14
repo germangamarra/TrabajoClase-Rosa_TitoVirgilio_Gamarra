@@ -24,7 +24,7 @@ public class SqlContext : DbContext
             .HasOne(dr => dr.Catalogo)
             .WithMany(c => c.DeteccionResultados)
             .HasForeignKey(dr => dr.CatalogoId)
-            .OnDelete(DeleteBehavior.Restrict);
+            .OnDelete(DeleteBehavior.Cascade);
 
         modelBuilder.Entity<DeteccionResultado>()
             .HasOne(dr => dr.Item1)
