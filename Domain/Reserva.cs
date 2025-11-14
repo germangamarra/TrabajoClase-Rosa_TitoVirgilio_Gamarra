@@ -5,6 +5,7 @@ namespace Domain
 {
     public class Reserva
     {
+        public int Id { get; set; }
         public Cluster Cluster { get; }
         public string CanonicalTitle { get; }
         public string? CanonicalImage { get; }
@@ -124,5 +125,7 @@ namespace Domain
 
             return firstItem;
         }
+        
+        protected Reserva() { } 
     }
 }

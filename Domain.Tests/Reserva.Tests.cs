@@ -48,7 +48,6 @@ public class ReservaTests
     [TestMethod]
     public void CreateReservation_WithValidClusterAndQuantity_ComputesTotalStockAndCopiesCanonicalData()
     {
-        // Arrange
         var canonicalTitle = "Notebook HP";
         var canonicalDescription = "HP Envy 15.6 sample description";
         var canonicalPrice = 1500.0;

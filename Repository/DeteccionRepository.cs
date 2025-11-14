@@ -15,19 +15,17 @@ public class DeteccionRepository
     {
         if (result == null) throw new ArgumentNullException(nameof(result));
 
-        // Asegurar FKs si vienen con entidades pobladas
         if (result.Item1 != null && result.Item1Id == 0) result.Item1Id = result.Item1.Id;
         if (result.Item2 != null && result.Item2Id == 0) result.Item2Id = result.Item2.Id;
         if (result.Catalogo != null && result.CatalogoId == 0) result.CatalogoId = result.Catalogo.Id;
 
-        // Comprobar existencia usando FKs (considerar orden inverso)
         bool yaExiste = _context.DeteccionResultados.Any(d =>
             (d.Item1Id == result.Item1Id && d.Item2Id == result.Item2Id) ||
             (d.Item1Id == result.Item2Id && d.Item2Id == result.Item1Id));
 
         if (!yaExiste)
         {
-            // Evitar insertar entidades relacionadas por accidente
+            
             result.Item1 = null;
             result.Item2 = null;
             result.Catalogo = null;
