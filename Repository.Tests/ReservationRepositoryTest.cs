@@ -73,6 +73,31 @@ namespace Repository.Tests
 
             Assert.ThrowsException<ArgumentNullException>(() => new ReservationRepository(nullContext));
         }
+        
+        [TestMethod]
+        public void Add_PersistsReservationInDatabase()
+        {
+          
+            SqlContext context = CreateInMemoryContext();
+            ReservationRepository repository = new ReservationRepository(context);
+
+            Catalog catalog = BuildCatalog();
+            Cluster cluster = BuildClusterWithTwoItems(catalog);
+
+            context.Catalogs.Add(catalog);
+            context.SaveChanges();
+
+            Reserva reserva = Reserva.Create(cluster, 5);
+            reserva.Id = 100; 
+
+            
+            repository.Add(reserva);
+
+          
+            int count = context.Reservas.Count();
+            Assert.AreEqual(1, count, "There should be exactly one reservation in the database.");
+        }
     }
+    
 
 }
