@@ -97,4 +97,15 @@ public class ReservaTests
             "Creating a reservation with a negative quantity should not be allowed.");
     }
     
+    [TestMethod]
+    public void CreateReservation_WithQuantityGreaterThanTotalStock_ThrowsArgumentException()
+    {
+        var cluster = BuildCluster(new[] { 3, 2 }); 
+        var quantityToReserve = 6;
+        
+        Assert.ThrowsException<ArgumentException>(
+            () => Reserva.Create(cluster, quantityToReserve),
+            "Creating a reservation with quantity greater than total cluster stock should not be allowed.");
+    }
+    
     }
