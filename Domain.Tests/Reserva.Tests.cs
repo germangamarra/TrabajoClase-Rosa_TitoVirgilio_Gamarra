@@ -107,5 +107,46 @@ public class ReservaTests
             () => Reserva.Create(cluster, quantityToReserve),
             "Creating a reservation with quantity greater than total cluster stock should not be allowed.");
     }
+    [TestMethod]
+    public void CreateReservation_ExposesAllRelevantInformation()
+    {
     
+        var stocks = new[] { 3, 7 }; // total = 10
+        var canonicalTitle = "Notebook Dell";
+        var canonicalDescription = "Dell XPS sample description";
+        var canonicalPrice = 2000.0;
+        var canonicalImageBase64 = Convert.ToBase64String(new byte[] { 5, 6, 7 });
+
+        var cluster = BuildCluster(
+            stocks,
+            canonicalTitle,
+            canonicalDescription,
+            canonicalPrice,
+            canonicalImageBase64
+        );
+
+        var quantityToReserve = 4;
+
+        var reserva = Reserva.Create(cluster, quantityToReserve);
+
+        
+        Assert.AreSame(cluster, reserva.Cluster,
+            "Reservation should keep a reference to the original cluster.");
+
+        Assert.AreEqual(canonicalTitle, reserva.CanonicalTitle,
+            "CanonicalTitle should come from the cluster canonical item.");
+
+        Assert.AreEqual(canonicalImageBase64, reserva.CanonicalImage,
+            "CanonicalImage should come from the cluster canonical item.");
+
+        Assert.AreEqual(canonicalPrice, reserva.CanonicalPrice,
+            "CanonicalPrice should come from the cluster canonical item.");
+
+        Assert.AreEqual(quantityToReserve, reserva.QuantityToReserve,
+            "QuantityToReserve should be stored as given.");
+
+        Assert.AreEqual(10, reserva.ClusterTotalStock,
+            "ClusterTotalStock should be the sum of all item stocks.");
     }
+}
+    
