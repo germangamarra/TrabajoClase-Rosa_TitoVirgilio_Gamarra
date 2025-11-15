@@ -25,7 +25,8 @@ builder.Services.AddScoped<ClusterService>();
 builder.Services.AddScoped<CsvService>();
 builder.Services.AddScoped<AuditoryRepository>();
 builder.Services.AddScoped<AuditService>();
-
+builder.Services.AddScoped<ReservationRepository>();
+builder.Services.AddScoped<ReservationService>();
 var app = builder.Build();
 
 using (var scope = app.Services.CreateScope())

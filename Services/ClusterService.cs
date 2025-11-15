@@ -159,7 +159,7 @@ public class ClusterService
     if (itemAEntity == null || itemBEntity == null)
         throw new ArgumentException("Uno o ambos ítems no existen en el catálogo.");
 
-    // Buscar si ya existe un clúster que contenga a itemA
+  
     var existingCluster = c.Clusters.FirstOrDefault(cl => cl.ClusterItems.Contains(itemAEntity));
 
     if (existingCluster != null)

@@ -80,13 +80,12 @@ public class UserService
         return user != null && user.Password == password;
     }
 
-    // Elimina usuario
+
     public void DeleteUser(string email)
     {
         _users.DeleteUser(email);
     }
 
-    // Actualiza usuario
     public void UpdateUser(string name, string surname, string email, DateTime date, string password, Role role, string oldEmail)
     {
         var updatedUser = new User(name, surname, email, date, password, role);

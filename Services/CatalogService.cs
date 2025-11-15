@@ -12,7 +12,7 @@ public class CatalogService
     private CatalogRepository _catalogRepository;
     private int _internalSequence = 1;
 
-    public CatalogService(CatalogRepository catalogRepository, AuditService auditService, SessionManager sessionManager)
+    public CatalogService(CatalogRepository catalogRepository, SessionManager sessionManager)
     {
         _catalogRepository = catalogRepository;
         _sessionManager = sessionManager;
@@ -135,11 +135,11 @@ public class CatalogService
         Catalog catalog = _catalogRepository.FindByTitle(dto.Catalog.Title)
                           ?? throw new ArgumentException($"No se encontró el catálogo '{dto.Catalog.Title}'.");
 
-        // Buscar el ítem dentro del catálogo
+
         Item item = catalog.Items.FirstOrDefault(i => i.Id == dto.id)
                     ?? throw new ArgumentException($"No se encontró el ítem con ID {dto.id} en el catálogo '{catalog.Title}'.");
 
-        // Actualizar campos básicos
+
         item.Title = dto.Title;
         item.Brand = dto.Brand;
         item.Model = dto.Model;
@@ -149,7 +149,7 @@ public class CatalogService
         item.Stock = dto.Stock;
         item.Image = dto.Image;
 
-        // Persistir cambios
+
         _catalogRepository.Update(catalog);
     }
 
