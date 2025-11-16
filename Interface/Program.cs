@@ -25,6 +25,9 @@ builder.Services.AddScoped<ClusterService>();
 builder.Services.AddScoped<CsvService>();
 builder.Services.AddScoped<AuditoryRepository>();
 builder.Services.AddScoped<AuditService>();
+builder.Services.AddScoped<ConfigRepository>();
+builder.Services.AddScoped<ConfigService>();
+
 
 var app = builder.Build();
 

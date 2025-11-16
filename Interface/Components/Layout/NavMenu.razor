@@ -65,7 +65,16 @@
             </div>
         }
 
+        @if (Session.IsAdmin())
+        {
+            <div class="nav-item px-3">
+                <NavLink class="nav-link" href="config-password">
+                    <span class="bi bi-key fs-5" aria-hidden="false"></span> Configurar Contraseña
+                </NavLink>
+            </div>
+        }
 
+        
         <div class="nav-item px-3">
             <NavLink class="nav-link" href="Item" @onclick="LogOut">
                 <span class="bi bi-box-arrow-in-left fs-5" aria-hidden="true"></span> Log Out
