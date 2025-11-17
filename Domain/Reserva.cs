@@ -48,7 +48,10 @@ namespace Domain
             int totalStock = CalculateTotalClusterStock(cluster);
             ValidateClusterTotalStockNonNegative(totalStock);
             ValidateQuantityWithinTotalStock(quantityToReserve, totalStock);
+            
+            ConsumeStockFromCluster(cluster, quantityToReserve);
 
+            totalStock = cluster.ClusterItems.Sum(i => i.Stock);
             Item canonicalItem = GetCanonicalItem(cluster);
 
             string canonicalTitle = canonicalItem.Title;
@@ -134,6 +137,33 @@ namespace Domain
             }
 
             return firstItem;
+        }
+        
+        private static void ConsumeStockFromCluster(Cluster cluster, int quantityToReserve)
+        {
+            var itemsOrdered = cluster.ClusterItems
+                .OrderBy(i => i.Stock)
+                .ToList();
+
+            int remaining = quantityToReserve;
+
+            foreach (var item in itemsOrdered)
+            {
+                if (remaining <= 0) break;
+
+                int toTake = Math.Min(item.Stock, remaining);
+
+                item.Stock -= toTake;  
+                remaining -= toTake;
+            }
+
+            if (remaining > 0)
+            {
+                throw new InvalidOperationException(
+                    "Unexpected error: cluster should have enough stock but consumption failed.");
+            }
+            
+            cluster.StockTotal = cluster.ClusterItems.Sum(i => i.Stock);
         }
     }
 }
