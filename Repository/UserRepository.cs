@@ -73,6 +73,8 @@ public class UserRepository
 
         if (existingUser.Role == Role.Admin && user.Role == Role.Revisor && CountAdmins() == 1)
             throw new ArgumentException("There should be at least one admin.");
+        if (existingUser.Role == Role.Admin && user.Role == Role.Operario && CountAdmins() == 1)
+            throw new ArgumentException("There should be at least one admin.");
 
         if (!sameEmail)
         {

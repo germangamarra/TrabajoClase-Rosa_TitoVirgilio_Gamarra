@@ -12,6 +12,9 @@ public class SqlContext : DbContext
     public DbSet<DeteccionResultado> DeteccionResultados { get; set; }
     
     public DbSet<Auditory> Auditories { get; set; }
+
+    public DbSet<Config> Configs { get; set; }
+
     
     public SqlContext(DbContextOptions<SqlContext> options) : base(options)
     {
