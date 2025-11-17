@@ -12,7 +12,7 @@ using Repository;
 namespace Repository.Migrations
 {
     [DbContext(typeof(SqlContext))]
-    [Migration("20251115004830_Initial")]
+    [Migration("20251117203348_Initial")]
     partial class Initial
     {
         /// <inheritdoc />
