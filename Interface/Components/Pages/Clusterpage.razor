@@ -58,7 +58,11 @@ else
                                 <small>Marca:</small> @cluster._canonical.Brand<br />
                                 <small>Modelo:</small> @cluster._canonical.Model<br />
                                 <small>Descripción:</small> @cluster._canonical.Description<br />
-                                <small>Categoría:</small> @cluster._canonical.Category
+                                <small>Categoría:</small> @cluster._canonical.Category<br />
+                                <small>Stock:</small> @cluster._canonical.Stock<br />
+                                <small>Price:</small> @cluster._canonical.Price<br />
+                                <img src="data:image/png;base64,@cluster._canonical.Image" alt="Sin imagen" style="max-width: 300px; max-height: 300px;" />
+                                
                             </div>
                         </div>
 
@@ -71,7 +75,11 @@ else
                                     <small>Marca:</small> @item.Brand<br />
                                     <small>Modelo:</small> @item.Model<br />
                                     <small>Descripción:</small> @item.Description<br />
-                                    <small>Categoría:</small> @item.Category
+                                    <small>Categoría:</small> @item.Category<br />
+                                    <small>Stock:</small> @item.Stock<br />
+                                    <small>Price:</small> @item.Price<br />
+                                    <img src="data:image/png;base64,@item.Image" alt="Sin imagen" style="max-width: 300px; max-height: 300px;" />
+
                                 </li>
                             }
                         </ul>
@@ -91,7 +99,6 @@ else
     private List<CatalogDTO> catalogs;
     private CatalogDTO _selectedCatalog;
     private List<ClusterDTO> clusters;
-    private List<ClusterDTO> selectedClusters = new();
     private string? message;
 
     protected override void OnInitialized()

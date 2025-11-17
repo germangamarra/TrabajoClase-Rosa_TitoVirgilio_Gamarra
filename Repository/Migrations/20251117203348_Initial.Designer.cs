@@ -12,7 +12,11 @@ using Repository;
 namespace Repository.Migrations
 {
     [DbContext(typeof(SqlContext))]
+<<<<<<<< HEAD:Repository/Migrations/20251117203348_Initial.Designer.cs
     [Migration("20251117203348_Initial")]
+========
+    [Migration("20251117143033_Initial")]
+>>>>>>>> 380f7271c2880ce945a33f90dd8007c216bed875:Repository/Migrations/20251117143033_Initial.Designer.cs
     partial class Initial
     {
         /// <inheritdoc />
@@ -94,6 +98,9 @@ namespace Repository.Migrations
                     b.Property<int>("UmbralCluster")
                         .HasColumnType("int");
 
+                    b.Property<int>("UmbralMaxCluster")
+                        .HasColumnType("int");
+
                     b.HasKey("Id");
 
                     b.HasIndex("CanonicalItemId");
@@ -101,6 +108,23 @@ namespace Repository.Migrations
                     b.HasIndex("CatalogId");
 
                     b.ToTable("Cluster");
+                });
+
+            modelBuilder.Entity("Domain.Config", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("DefaultPassword")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Configs");
                 });
 
             modelBuilder.Entity("Domain.DeteccionResultado", b =>
@@ -292,7 +316,7 @@ namespace Repository.Migrations
                     b.HasOne("Domain.Catalog", "Catalogo")
                         .WithMany("DeteccionResultados")
                         .HasForeignKey("CatalogoId")
-                        .OnDelete(DeleteBehavior.Restrict)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.HasOne("Domain.Item", "Item1")

@@ -3,7 +3,6 @@ namespace Domain
     public class Cluster(Catalog catalog)
     {
         public int Id { get; set; }
-
         public List<Item> ClusterItems { get; init; } = new();
         public Catalog Catalog { get; } = catalog;
         public Item? CanonicalItem { get; set; }
@@ -14,6 +13,7 @@ namespace Domain
         }
 
         private int _stockTotal;
+        
 
         public int StockTotal
         {
@@ -27,8 +27,11 @@ namespace Domain
         }
 
         private int _umbralCluster;
+        private int _UmbralMaxCluster;
+
 
         public int UmbralCluster { get; set; }
+        public int UmbralMaxCluster { get; set; }
 
 
         private Item? CalculateCanonicalItem()

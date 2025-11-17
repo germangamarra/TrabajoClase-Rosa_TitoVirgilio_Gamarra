@@ -42,6 +42,19 @@ namespace Repository.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "Configs",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    DefaultPassword = table.Column<string>(type: "nvarchar(max)", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Configs", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "Users",
                 columns: table => new
                 {
@@ -68,6 +81,7 @@ namespace Repository.Migrations
                     CanonicalItemId = table.Column<int>(type: "int", nullable: true),
                     StockTotal = table.Column<int>(type: "int", nullable: false),
                     UmbralCluster = table.Column<int>(type: "int", nullable: false),
+                    UmbralMaxCluster = table.Column<int>(type: "int", nullable: false),
                     CatalogId = table.Column<int>(type: "int", nullable: true)
                 },
                 constraints: table =>
@@ -163,7 +177,7 @@ namespace Repository.Migrations
                         column: x => x.CatalogoId,
                         principalTable: "Catalogs",
                         principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
+                        onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
                         name: "FK_DeteccionResultados_Items_Item1Id",
                         column: x => x.Item1Id,
@@ -243,6 +257,9 @@ namespace Repository.Migrations
 
             migrationBuilder.DropTable(
                 name: "Auditories");
+
+            migrationBuilder.DropTable(
+                name: "Configs");
 
             migrationBuilder.DropTable(
                 name: "DeteccionResultados");

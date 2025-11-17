@@ -7,13 +7,13 @@ public class ItemService
 {
     
     private readonly CatalogRepository _catalogRepository;
-    private readonly AuditService _auditService;
     private readonly SessionManager _sessionManager;
 
 
-    public ItemService(DetecDuplicateService duplicateService, AuditService auditService, SessionManager session, CatalogRepository catalogRepository)
+    public ItemService(CatalogRepository catalogRepository)
     {
-        _auditService = auditService;
+        
+        
         _catalogRepository = catalogRepository;
     }
 
@@ -65,7 +65,7 @@ public class ItemService
         return itemDto;
     }
     
-    public void AddItemOnCatalog(Catalog catalog, Item item, string usuario)
+    public void AddItemOnCatalog(Catalog catalog, Item item)
     {
         if (catalog == null)
             throw new ArgumentException("El catálogo no puede ser nulo.");

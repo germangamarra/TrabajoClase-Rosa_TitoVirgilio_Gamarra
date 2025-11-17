@@ -1,6 +1,6 @@
 namespace Domain;
-
 public class DeteccionResultado
+
 {
     public int Id { get; set; }  
 
@@ -41,8 +41,10 @@ public class DeteccionResultado
             if (Score >= 0.60) return "Posible duplicado";
             return "Sin relación";
         }
-        set => throw new NotImplementedException();
-  }
+        set {}
+    }
+
+    
     public override bool Equals(object obj)
     {
         if (obj is DeteccionResultado other)

@@ -8,7 +8,6 @@ public class ClusterService
 {
     
     
-    private readonly AuditService _auditService;
     private readonly SessionManager _sessionManager;
     private readonly CatalogRepository _catalogRepo;
    
@@ -97,57 +96,14 @@ public class ClusterService
 
         return catalog.Clusters;
     }
-
-   
-    public void RemoveItemFromCluster(ItemDTO i)
-    {
-        
-        Catalog catalog = _catalogRepo.GetCatalog().FirstOrDefault(c => c.Items.Any(it => it.Id == i.id));
-        Item itemToRemove = catalog.GetItemById(i.id);
-        if (itemToRemove == null)
-            throw new ArgumentNullException(nameof(itemToRemove));
-
-        if (catalog == null)
-        {
-            _auditService.Register(
-                _sessionManager.GetCurrentUserName(),
-                "RemoveItemFromCluster - sin catálogo",
-                $"Intento de remover ítem {itemToRemove.Id} que no pertenece a ningún catálogo"
-            );
-            return; 
-        }
-
-        var cluster = catalog.Clusters.FirstOrDefault(c => c.ClusterItems.Contains(itemToRemove));
-        if (cluster == null) return;
-
-        cluster.RemoveItemFromCluster(itemToRemove);
-
-        string currentUser = _sessionManager.GetCurrentUserName();
-
-        if (cluster.ClusterItems.Count <= 1)
-        {
-            catalog.Clusters.Remove(cluster);
-            _auditService.Register(
-                currentUser,
-                "Cluster eliminado",
-                $"Cluster eliminado automáticamente del catálogo '{catalog.Title}' al quedar con {cluster.ClusterItems.Count} ítem(s). Canonical: '{cluster.CanonicalItem?.Title ?? "N/A"}'"
-            );
-        }
-        else
-        {
-            
-        }
-
-        UpdateStockTotal(cluster);
-        _catalogRepo.SaveChanges(); 
-
-    }
+             
 
    public void AddItemToDuplicateCluster(
     ItemDTO itemA,
     ItemDTO itemB,
     CatalogDTO catalog,
-    int umbral,
+    int umbralMin,
+    int umbralMax,
     double PriceCanon,
     string? image)
 {
@@ -193,7 +149,7 @@ public class ClusterService
             existingCluster.CanonicalItem.Image = cleanImage;
         }
 
-        AddUmbralToCluster(existingCluster, umbral);
+        AddUmbralToCluster(existingCluster, umbralMax, umbralMin);
         AddPriceToCanonicalItem(existingCluster, PriceCanon);
         UpdateStockTotal(existingCluster);
 
@@ -243,7 +199,7 @@ public class ClusterService
             newCluster.CanonicalItem.Image = cleanImage;
         }
 
-        AddUmbralToCluster(newCluster, umbral);
+        AddUmbralToCluster(newCluster, umbralMax,umbralMin);
         AddPriceToCanonicalItem(newCluster, PriceCanon);
         UpdateStockTotal(newCluster);
 
@@ -264,25 +220,22 @@ public class ClusterService
         _catalogRepo.SaveChanges();
     }
 
-    public int AddUmbralToCluster(Cluster cluster, int umbral)
+    public void AddUmbralToCluster(Cluster cluster, int umbralMin,int UmbralMax=100)
     {
-        if (umbral < 0)
+        if (umbralMin < 0 || UmbralMax < 0)
             throw new ArgumentException("El umbral no puede ser negativo.");
-        cluster.UmbralCluster = umbral;
+        if (umbralMin > UmbralMax)
+            throw new ArgumentException("El umbral mínimo no puede ser mayor que el máximo.");
+        cluster.UmbralCluster = umbralMin;
+        cluster.UmbralMaxCluster = UmbralMax;
         _catalogRepo.SaveChanges();
-        return cluster.UmbralCluster;
     }
+    
 
     public void AddPriceToCanonicalItem(Cluster cluster, double PriceCanon)
     {
         cluster.CanonicalItem.Price = PriceCanon;
-        foreach (Item item in cluster.ClusterItems)
-        {
-            if (item.Id != cluster.CanonicalItem.Id)
-            {
-                item.Price = PriceCanon;
-            }
-        }
+     
         _catalogRepo.SaveChanges();
     }
 }

@@ -6,6 +6,8 @@
 @inject AuditService AuditService
 @inject NavigationManager Nav
 @inject SessionManager Session
+@inject ConfigService ConfigService
+
 
 <div class="abm-wrap">
     <h3 class="page-title">ABM de Usuarios</h3>
@@ -19,7 +21,6 @@
             </button>
         </div>
     }
-    {
         <div class="card abm-card shadow-sm">
             <div class="card-header d-flex justify-content-between align-items-center">
                 <strong>Lista de Usuarios</strong>
@@ -71,7 +72,6 @@
                 </div>
             </div>
         </div>
-    }
 
   
     @if (showAddModal)
@@ -103,6 +103,12 @@
                     <div class="col-md-6">
                         <label class="form-label">Contraseña</label>
                         <input class="form-control" type="password" @bind="_password" />
+                    </div>
+
+                    <div class="col-md-12 mt-2">
+                        <button class="btn btn-secondary" @onclick="GenerateDefaultPassword">
+                            Generar contraseña por defecto
+                        </button>
                     </div>
 
                     <div class="col-md-6">
@@ -216,6 +222,7 @@
     private DateTime e_date = DateTime.Today;
     private string errorEditMsg;
     private UserDTO _editingUser; 
+
     protected override void OnInitialized()
     {
         if (!Session.IsAdmin())
@@ -226,6 +233,23 @@
 
         _userList = Users.GetAllUsers();
     }
+
+    private void GenerateDefaultPassword()
+    {
+        var defaultPwd = ConfigService.GetDefaultPassword();
+
+        if (string.IsNullOrWhiteSpace(defaultPwd))
+        {
+            // No existe contraseña por defecto → mandar al admin a configurarla
+            Nav.NavigateTo("/config-password");
+            return;
+        }
+
+        // Ya existe → rellenar campo de contraseña
+        _password = defaultPwd;
+    }
+
+
 
     public void OnDelete(string email)
     {
@@ -271,6 +295,7 @@
                 _date,
                 _password,
                 _role);
+
             _userList = Users.GetAllUsers();
 
             string usuarioActual = Session.GetCurrentUserName();
@@ -291,7 +316,6 @@
     {
         errorEditMsg = null;
 
-        // NORMALIZAR EMAIL
         string normalizedEmail = email?.Trim().ToLower();
 
         _editingUser = Users.GetUser(normalizedEmail);
@@ -337,7 +361,6 @@
             Users.UpdateUser( e_name, e_surname, e_email.ToLower(), e_date, newPassword, e_role, _editingUser.Email);
             _userList = Users.GetAllUsers();
 
-         
             string usercurrent = Session.GetCurrentUserName();
             string detail = $"Edición de usuario '{e_name} {e_surname}' email actualizado a '{e_email.ToLower()}' y rol '{e_role.ToString()}'";
             AuditService.Register(usercurrent, "Edición de usuario", detail);

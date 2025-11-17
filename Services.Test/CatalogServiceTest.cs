@@ -22,7 +22,7 @@ namespace Services.Test
             _repoCatalog = new CatalogRepository(sqlContext);
             _auditService = new AuditService();
             _sessionManager = new SessionManager();
-            _service = new CatalogService(_repoCatalog, _auditService, _sessionManager);
+            _service = new CatalogService(_repoCatalog, _sessionManager);
 
        
             var catalog = new Catalog("Electrónica", "Productos tecnológicos");

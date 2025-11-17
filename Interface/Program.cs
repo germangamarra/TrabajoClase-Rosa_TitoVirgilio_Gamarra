@@ -27,6 +27,10 @@ builder.Services.AddScoped<AuditoryRepository>();
 builder.Services.AddScoped<AuditService>();
 builder.Services.AddScoped<ReservationRepository>();
 builder.Services.AddScoped<ReservationService>();
+builder.Services.AddScoped<ConfigRepository>();
+builder.Services.AddScoped<ConfigService>();
+
+
 var app = builder.Build();
 
 using (var scope = app.Services.CreateScope())

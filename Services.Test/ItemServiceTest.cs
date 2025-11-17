@@ -25,7 +25,7 @@ namespace Services.Test
             _auditService = new AuditService();
             _session = new SessionManager();
 
-            _service = new ItemService(_duplicateService, _auditService, _session, _catalogRepo);
+            _service = new ItemService(_session, _catalogRepo);
 
             _catalogEntity = new Catalog("Catálogo Principal", "Descripción principal");
             _catalogRepo.Add(_catalogEntity);
@@ -44,7 +44,7 @@ namespace Services.Test
                 Category = "Tecnología"
             };
 
-            _service.AddItemOnCatalog(_catalogEntity, newItem, "usuarioTest");
+            _service.AddItemOnCatalog(_catalogEntity, newItem);
 
             Assert.AreEqual(1, _catalogEntity.Items.Count);
             Assert.AreEqual("Smartwatch", _catalogEntity.Items[0].Title);
@@ -83,8 +83,8 @@ namespace Services.Test
             var item1 = new Item { Title = "Tablet", Brand = "TabTech", Category = "Tecnología" };
             var item2 = new Item { Title = "Cámara", Brand = "CamPro", Category = "Fotografía" };
 
-            _service.AddItemOnCatalog(_catalogEntity, item1, "usuarioTest");
-            _service.AddItemOnCatalog(_catalogEntity, item2, "usuarioTest");
+            _service.AddItemOnCatalog(_catalogEntity, item1);
+            _service.AddItemOnCatalog(_catalogEntity, item2);
 
             var catalogDto = new CatalogDTO { Title = _catalogEntity.Title };
 
@@ -108,7 +108,7 @@ namespace Services.Test
             };
 
             Assert.ThrowsException<ArgumentException>(() =>
-                _service.AddItemOnCatalog(null!, newItem, "usuarioTest")
+                _service.AddItemOnCatalog(null!, newItem)
             );
         }
 
@@ -116,7 +116,7 @@ namespace Services.Test
         public void AddItemOnCatalog_ShouldThrow_WhenItemIsNull()
         {
             Assert.ThrowsException<ArgumentException>(() =>
-                _service.AddItemOnCatalog(_catalogEntity, null!, "usuarioTest")
+                _service.AddItemOnCatalog(_catalogEntity, null!)
             );
         }
     }

@@ -91,6 +91,9 @@ namespace Repository.Migrations
                     b.Property<int>("UmbralCluster")
                         .HasColumnType("int");
 
+                    b.Property<int>("UmbralMaxCluster")
+                        .HasColumnType("int");
+
                     b.HasKey("Id");
 
                     b.HasIndex("CanonicalItemId");
@@ -98,6 +101,23 @@ namespace Repository.Migrations
                     b.HasIndex("CatalogId");
 
                     b.ToTable("Cluster");
+                });
+
+            modelBuilder.Entity("Domain.Config", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("DefaultPassword")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Configs");
                 });
 
             modelBuilder.Entity("Domain.DeteccionResultado", b =>
@@ -289,7 +309,7 @@ namespace Repository.Migrations
                     b.HasOne("Domain.Catalog", "Catalogo")
                         .WithMany("DeteccionResultados")
                         .HasForeignKey("CatalogoId")
-                        .OnDelete(DeleteBehavior.Restrict)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.HasOne("Domain.Item", "Item1")

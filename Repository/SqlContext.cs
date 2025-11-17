@@ -12,6 +12,9 @@ public class SqlContext : DbContext
     public DbSet<DeteccionResultado> DeteccionResultados { get; set; }
     
     public DbSet<Auditory> Auditories { get; set; }
+
+    public DbSet<Config> Configs { get; set; }
+
     
     public DbSet<Reserva> Reservas { get; set; }
     
@@ -26,7 +29,7 @@ public class SqlContext : DbContext
             .HasOne(dr => dr.Catalogo)
             .WithMany(c => c.DeteccionResultados)
             .HasForeignKey(dr => dr.CatalogoId)
-            .OnDelete(DeleteBehavior.Restrict);
+            .OnDelete(DeleteBehavior.Cascade);
 
         modelBuilder.Entity<DeteccionResultado>()
             .HasOne(dr => dr.Item1)
