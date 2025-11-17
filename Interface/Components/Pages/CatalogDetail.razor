@@ -174,39 +174,52 @@ else
         <div class="alert alert-danger mt-2">@_error</div>
     }
 
-    <!-- ================= PANEL DE RESERVA ================= -->
+    <!-- ================= MODAL DE RESERVA ================= -->
     @if (_isReserving && _reserveItem is not null)
     {
-        <div class="card mt-3 shadow-sm">
-            <div class="card-body">
-                <h5 class="card-title">Reservar ítem</h5>
+        <!-- Fondo oscuro -->
+        <div class="modal-backdrop fade show"></div>
 
-                <p class="card-text">
-                    Ítem: <strong>@_reserveItem.Title</strong><br />
-                    Stock actual: <strong>@_reserveItem.Stock</strong>
-                </p>
+        <!-- Modal centrado -->
+        <div class="modal show d-block" tabindex="-1">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Reservar ítem</h5>
+                        <button type="button" class="btn-close" aria-label="Close"
+                                @onclick="CancelReserve"></button>
+                    </div>
 
-                <div class="row g-2 mb-3">
-                    <div class="col-4">
-                        <input type="number" min="1" class="form-control"
-                               @bind="_reserveQuantity" />
+                    <div class="modal-body">
+                        <p>
+                            Ítem: <strong>@_reserveItem.Title</strong><br />
+                            Stock actual: <strong>@_reserveItem.Stock</strong>
+                        </p>
+
+                        <div class="mb-3">
+                            <label class="form-label">Cantidad a reservar</label>
+                            <input type="number" min="1" class="form-control"
+                                   @bind="_reserveQuantity" />
+                        </div>
+
+                        @if (!string.IsNullOrEmpty(_reserveError))
+                        {
+                            <div class="alert alert-danger py-1">@_reserveError</div>
+                        }
+                    </div>
+
+                    <div class="modal-footer">
+                        <button class="btn btn-secondary"
+                                @onclick="CancelReserve">
+                            Cancelar
+                        </button>
+
+                        <button class="btn btn-primary"
+                                @onclick="ConfirmReserve">
+                            Confirmar
+                        </button>
                     </div>
                 </div>
-
-                @if (!string.IsNullOrEmpty(_reserveError))
-                {
-                    <div class="alert alert-danger py-1">@_reserveError</div>
-                }
-
-                <button class="btn btn-primary me-2"
-                        @onclick="ConfirmReserve">
-                    Confirmar
-                </button>
-
-                <button class="btn btn-outline-secondary"
-                        @onclick="CancelReserve">
-                    Cancelar
-                </button>
             </div>
         </div>
     }
