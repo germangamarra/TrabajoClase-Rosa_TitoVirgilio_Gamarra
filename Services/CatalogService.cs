@@ -287,7 +287,7 @@ public class CatalogService
 
         return itemsDto;
     }
-
+    
 
     public bool DeleteItem(ItemDTO itemDto)
     {
@@ -296,27 +296,13 @@ public class CatalogService
 
         var catalog = GetCatalogByTitleEntity(itemDto.Catalog.Title);
         var item = catalog.Items.FirstOrDefault(i => i.Id == itemDto.id);
-
         if (item == null) return false;
-
-        var ctx = _catalogRepository._context;
-
-        var detecciones = ctx.DeteccionResultados
-            .Where(dr => dr.Item1Id == item.Id || dr.Item2Id == item.Id)
-            .ToList();
-
-        if (detecciones.Any())
-        {
-            ctx.DeteccionResultados.RemoveRange(detecciones);
-            ctx.SaveChanges();
-        }
+        
+        bool clusterDeleted = deleteClusterIfEmpty(catalog, item);
 
         catalog.Items.Remove(item);
 
-        bool clusterDeleted = deleteClusterIfEmpty(catalog, item);
-
         _catalogRepository.Update(catalog);
-
         return clusterDeleted;
     }
 
@@ -330,31 +316,51 @@ public class CatalogService
     {
         bool clusterDeleted = false;
         var clustersToRemove = new List<Cluster>();
+
         foreach (var cluster in catalog.Clusters.ToList())
         {
             if (cluster.ClusterItems.Contains(item))
             {
+                bool eraCanonico = cluster.CanonicalItem?.Id == item.Id;
+
                 cluster.RemoveItemFromCluster(item);
 
-                if (clusterIsEmpty(cluster))
+                int count = cluster.ClusterItems.Count;
+
+                if (count == 0)
                 {
-                    if (cluster.CanonicalItem != null)
-                    {
-                        cluster.CanonicalItem.InCluster = false;
-                        cluster.CanonicalItem.NonCanon = false;
-                    }
+                    // cluster queda vacío → borrar
+                    clustersToRemove.Add(cluster);
+                    clusterDeleted = true;
+                }
+                else if (count == 1)
+                {
+                    // solo 1 miembro → cluster no tiene sentido
+                    var unico = cluster.ClusterItems[0];
+                    unico.InCluster = false;
+                    unico.NonCanon = false;
 
                     clustersToRemove.Add(cluster);
                     clusterDeleted = true;
                 }
+                else
+                {
+                    // cluster con varios items y se borró el canónico
+                    if (eraCanonico)
+                    {
+                        cluster.CanonicalItem = cluster.ClusterItems
+                            .OrderByDescending(i => i.Description?.Length ?? 0)
+                            .ThenByDescending(i => i.Title?.Length ?? 0)
+                            .ThenBy(i => i.Id)
+                            .First();
+                    }
+                }
             }
         }
-        
-        foreach (var rm in clustersToRemove)
-        {
-            catalog.Clusters.Remove(rm);
-        }
-        return clusterDeleted;
 
+        foreach (var rm in clustersToRemove)
+            catalog.Clusters.Remove(rm);
+
+        return clusterDeleted;
     }
 }
