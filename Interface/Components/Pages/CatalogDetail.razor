@@ -242,7 +242,7 @@ else
 
     private const long MaxImageBytes = 5 * 1024 * 1024;
 
-    // ==== RESERVA ====
+  
     private bool esOperario;
     private bool _isReserving = false;
     private ItemDTO? _reserveItem;
@@ -259,8 +259,9 @@ else
         var allItems = Catalogs.GetAllItemsFromCatalog(_catalog);
 
         _items = esOperario
-            ? allItems.Where(i => i.InCluster && !i.NonCanon).ToList()
+            ? Catalogs.ObtainCanonicalItemsFromClusters(_catalog)
             : allItems;
+        
 
         categories = _items
             .Where(i => !string.IsNullOrWhiteSpace(i.Category))
@@ -424,7 +425,7 @@ else
         bool esOperarioActual = sessionManager.IsOperario();
 
         _items = esOperarioActual
-            ? allItems.Where(i => i.InCluster && !i.NonCanon).ToList()
+            ? Catalogs.ObtainCanonicalItemsFromClusters(_catalog)
             : allItems;
 
         categories = _items

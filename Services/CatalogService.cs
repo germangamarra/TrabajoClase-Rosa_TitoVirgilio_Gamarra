@@ -131,7 +131,7 @@ public class CatalogService
         if (dto.Catalog == null)
             throw new ArgumentNullException(nameof(dto.Catalog), "El catálogo del ítem no puede ser nulo.");
 
-        // Buscar el catálogo real
+    
         Catalog catalog = _catalogRepository.FindByTitle(dto.Catalog.Title)
                           ?? throw new ArgumentException($"No se encontró el catálogo '{dto.Catalog.Title}'.");
 
@@ -368,7 +368,29 @@ public class CatalogService
 
     }
 
+    public List<ItemDTO> ObtainCanonicalItemsFromClusters(CatalogDTO catalogDto)
+    {
+        List<ItemDTO> list = GetAllItemsFromCatalog(catalogDto);
 
+        if (list == null || list.Count == 0)
+            throw new ArgumentException($"No se encontró el catálogo '{catalogDto.Title}'.");
+
+        return list
+            .Where(i => i.InCluster && !i.NonCanon)
+            .Select(i =>
+            {
+                var cluster = _catalogRepository.FindClusterByCanonicalItemTitle(i.Title);
+
+                if (cluster != null)
+                {
+                    i.Stock = cluster.StockTotal;
+                }
+
+                return i; 
+            })
+            .ToList();
+    }
+        
     public void AddItemToCatalog(string title, string brand, string model, string description, string category, string catalog)
     {
         throw new NotImplementedException();
