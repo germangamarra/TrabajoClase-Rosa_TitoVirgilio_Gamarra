@@ -105,25 +105,64 @@ else
                             }
                         </td>
 
-                        <td>@( _editingItem == it
-                            ? (RenderFragment)(builder => builder.AddMarkupContent(0, $"<input class='form-control' @bind='_editingTitle' />"))
-                            : it.Title )</td>
+                        <td>
+                            @if (_editingItem == it)
+                            {
+                                <input class="form-control" @bind="_editingTitle" />
+                            }
+                            else
+                            {
+                                @it.Title
+                            }
+                        </td>
 
-                        <td>@( _editingItem == it
-                            ? (RenderFragment)(builder => builder.AddMarkupContent(0, $"<input class='form-control' @bind='_editingModel' />"))
-                            : it.Model )</td>
+                        <td>
+                            @if (_editingItem == it)
+                            {
+                                <input class="form-control" @bind="_editingModel" />
+                            }
+                            else
+                            {
+                                @it.Model
+                            }
+                        </td>
 
-                        <td>@( _editingItem == it
-                            ? (RenderFragment)(builder => builder.AddMarkupContent(0, $"<input class='form-control' @bind='_editingBrand' />"))
-                            : it.Brand )</td>
 
-                        <td>@( _editingItem == it
-                            ? (RenderFragment)(builder => builder.AddMarkupContent(0, $"<input class='form-control' @bind='_editingCategory' />"))
-                            : it.Category )</td>
+                        <td>
+                            @if (_editingItem == it)
+                            {
+                                <input class="form-control" @bind="_editingBrand" />
+                            }
+                            else
+                            {
+                                @it.Brand
+                            }
+                        </td>
 
-                        <td>@( _editingItem == it
-                            ? (RenderFragment)(builder => builder.AddMarkupContent(0, $"<input class='form-control' @bind='_editingDescription' />"))
-                            : it.Description )</td>
+
+                        <td>
+                            @if (_editingItem == it)
+                            {
+                                <input class="form-control" @bind="_editingCategory" />
+                            }
+                            else
+                            {
+                                @it.Category
+                            }
+                        </td>
+
+
+                        <td>
+                            @if (_editingItem == it)
+                            {
+                                <input class="form-control" @bind="_editingDescription" />
+                            }
+                            else
+                            {
+                                @it.Description
+                            }
+                        </td>
+
 
                         <td>
                             @if (_editingItem == it)
