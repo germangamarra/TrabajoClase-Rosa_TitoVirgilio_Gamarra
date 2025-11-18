@@ -1,0 +1,47 @@
+using Domain;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
+
+namespace Repository.Tests;
+
+[TestClass]
+public class AuditoryRepositoryTests
+{
+    private SqlContext _context = null!;
+    private AuditoryRepository _repo = null!;
+
+    [TestInitialize]
+    public void Setup()
+    {
+        var options = new DbContextOptionsBuilder<SqlContext>()
+            .UseInMemoryDatabase(Guid.NewGuid().ToString())
+            .Options;
+
+        _context = new SqlContext(options);
+        _repo = new AuditoryRepository(_context);
+    }
+    
+    
+    [TestMethod]
+    public void AddAuditory_ShouldPersistEntry()
+    {
+        var entry = new Auditory
+        {
+            User = "TestUser",
+            Action = "TestAction",
+            Detail = "TestDetail",
+            Timestamp = DateTime.UtcNow
+        };
+
+        _repo.addAuditory(entry);
+
+        var stored = _context.Auditories.ToList();
+
+        Assert.AreEqual(1, stored.Count);
+        Assert.AreEqual("TestUser", stored[0].User);
+        Assert.AreEqual("TestAction", stored[0].Action);
+        Assert.AreEqual("TestDetail", stored[0].Detail);
+    }
+    
+    
+}

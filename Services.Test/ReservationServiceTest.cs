@@ -67,23 +67,20 @@ namespace Services.Tests
 
             catalog.Clusters.Add(cluster);
 
-       
             _context.Clusters.Add(cluster);
             _context.SaveChanges();
-
-      
-            var reserva = _service.CreateReservation("CanonTest", 5);
-
- 
-            Assert.IsNotNull(reserva);
-            Assert.AreEqual(5, reserva.QuantityToReserve);
+            
+            _service.CreateReservation("CanonTest", 5);
 
             var reservasEnDb = _context.Reservas.ToList();
             Assert.AreEqual(1, reservasEnDb.Count);
 
             var stored = reservasEnDb.First();
+            Assert.IsNotNull(stored);
+            Assert.AreEqual(5, stored.QuantityToReserve);
             Assert.AreEqual(cluster.Id, stored.ClusterId);
         }
+
 
         [TestMethod]
         public void CreateReservation_NegativeQuantity_ShouldThrow()
@@ -109,7 +106,7 @@ namespace Services.Tests
             _context.Catalogs.Add(catalog);
             _context.SaveChanges();
 
-            var cluster = new Cluster(catalog); // canonicalItem = null
+            var cluster = new Cluster(catalog); 
 
             catalog.Clusters.Add(cluster);
             _context.Clusters.Add(cluster);
