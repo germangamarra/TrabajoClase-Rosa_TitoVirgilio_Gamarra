@@ -92,6 +92,23 @@ namespace Domain.Tests
             );
         }
         
-        
+        [TestMethod]
+        public void MarkAsRead_SetsIsReadTrue()
+        {
+            Notification notif = Notification.CreateLowStock(
+                ValidUserId,
+                ValidItemId,
+                ValidMessage,
+                ValidStock,
+                ValidThreshold
+            );
+
+            Assert.IsFalse(notif.IsRead, "La notificación debe iniciar como no leída.");
+
+            notif.MarkAsRead();
+
+            Assert.IsTrue(notif.IsRead);
+        }
+
     }
 }
