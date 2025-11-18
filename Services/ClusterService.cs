@@ -8,7 +8,7 @@ public class ClusterService
 {
     
     
-    private readonly SessionManager _sessionManager;
+
     private readonly CatalogRepository _catalogRepo;
    
     public ClusterService(CatalogRepository catalogRepo)

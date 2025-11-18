@@ -3,6 +3,7 @@
 @using Services
 @inject CatalogService Catalogs
 @inject NavigationManager Nav
+@inject SessionManager sessionManager
 
 
 <div class="container py-4">
@@ -121,8 +122,12 @@
 
     private void AddCatalog()
     {
-        try
+        if (sessionManager.IsOperario())
         {
+            
+            _error = "El operario no tiene permisos para crear catalogos.";
+            return;
+        }
             var title = (_title ?? string.Empty).Trim();
             if (string.IsNullOrWhiteSpace(title))
             {
@@ -148,12 +153,7 @@
             _title = string.Empty;
             _description = string.Empty;
             RefreshList();
-        }
-        catch (UnauthorizedAccessException ex)
-        {
-            _error = "El operario no tiene permisos para agregar catálogo.";
-        }
-        
+            
     }
 
     private void DeleteCatalog(string title)
@@ -191,8 +191,12 @@
 
     private void SaveEdit(CatalogDTO catalog)
     {
-        try
+        if (sessionManager.IsOperario())
         {
+            
+            _error = "El operario no tiene permisos para editar catalogos.";
+            return;
+        }
             var newTitle = (_editingTitle ?? string.Empty).Trim();
             var newDesc = NormalizeDescription(_editingDescription);
 
@@ -242,15 +246,7 @@
 
             _editingCatalog = null;
             RefreshList();
-        }
-        catch (UnauthorizedAccessException)
-        {
-            _error = "El operario no tiene permisos para editar este catálogo.";
-        }
-        catch (Exception)
-        {
-            _error = "Ocurrió un error al guardar los cambios.";
-        }
+        
     }
 
     private void RefreshList()

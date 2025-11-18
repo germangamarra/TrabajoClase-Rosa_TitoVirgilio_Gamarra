@@ -8,14 +8,14 @@ namespace Services;
 
 public class CatalogService
 {
-    private readonly SessionManager _sessionManager;
+
     private CatalogRepository _catalogRepository;
     private int _internalSequence = 1;
 
-    public CatalogService(CatalogRepository catalogRepository, SessionManager sessionManager)
+    public CatalogService(CatalogRepository catalogRepository)
     {
         _catalogRepository = catalogRepository;
-        _sessionManager = sessionManager;
+        
     }
 
     public void AddItemToCatalog(
@@ -30,8 +30,7 @@ public class CatalogService
         string? imageBase64
     )
     {
-        if (_sessionManager.IsOperario())
-            throw new UnauthorizedAccessException("Los operarios no pueden agregar ítems .");
+       
         
         if (!IsAlphaNumeric(title) || !IsAlphaNumeric(description))
             throw new ArgumentException("El título y la descripción deben ser alfanuméricos.");
@@ -70,9 +69,7 @@ public class CatalogService
 
     public string CreateCatalog(string title, string description)
     {
-        if (_sessionManager.IsOperario())
-            throw new UnauthorizedAccessException("Los operarios no pueden crear catalogos .");
-        
+       
         if (Exists(title)) return "e1";
         if (!IsAlphaNumeric(title) || !IsAlphaNumeric(description)) return "e2";
 
@@ -123,8 +120,7 @@ public class CatalogService
     
     public void UpdateItem(ItemDTO dto)
     {
-        if (_sessionManager.IsOperario())
-            throw new UnauthorizedAccessException("Los operarios no pueden editar ítems .");
+        
         
         if (dto == null)
             throw new ArgumentNullException(nameof(dto), "El ítem no puede ser nulo.");
@@ -156,8 +152,7 @@ public class CatalogService
 
     public void DeleteCatalog(string title)
     {
-        if (_sessionManager.IsOperario())
-            throw new UnauthorizedAccessException("Los operarios no pueden eliminar catálogos.");
+
         
         var catalog = _catalogRepository.FindByTitle(title);
         if (catalog != null)
@@ -288,8 +283,6 @@ public class CatalogService
 
     public bool DeleteItem(ItemDTO itemDto)
     {
-        if (_sessionManager.IsOperario())
-            throw new UnauthorizedAccessException("Los operarios no pueden eliminar ítems.");
 
         var catalog = GetCatalogByTitleEntity(itemDto.Catalog.Title);
         var item = catalog.Items.FirstOrDefault(i => i.Id == itemDto.id);

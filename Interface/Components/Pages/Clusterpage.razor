@@ -128,6 +128,12 @@ else
 
    private void FusionarCluster(ClusterDTO cluster)
     {
+        if (Session.IsOperario())
+        {
+            message = "Los operarios no pueden fusionar clusters.";
+            return;
+        }
+
         try
         {
             ClusterService.MergeMember(cluster);

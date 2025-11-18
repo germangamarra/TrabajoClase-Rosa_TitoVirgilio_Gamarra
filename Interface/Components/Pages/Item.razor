@@ -188,8 +188,12 @@ else
 
     public void AddItemToCatalog()
     {
-        try
+        if (sessionManager.IsOperario())
         {
+            
+            _error = "El operario no tiene permisos para crear ítems.";
+            return;
+        }
             Catalogs.AddItemToCatalog(
                 _name,
                 _brand,
@@ -214,11 +218,6 @@ else
 
             _error = string.Empty;
             _showAddItemForm = false;
-        }
-        catch (Exception ex)
-        {
-            _error = ex.Message;
-        }
     }
 
     public void ShowAddItemToCatalog()

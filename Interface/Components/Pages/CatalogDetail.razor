@@ -342,8 +342,14 @@ else
     void Close() => Nav.NavigateTo("/Item");
 
     private void StartEdit(ItemDTO item)
-    {
-        _editingItem = item;
+    {   
+        if (sessionManager.IsOperario())
+        {
+            
+            _error = "El operario no tiene permisos para editar ítems.";
+            return;
+        }
+        _editingItem = item;   
         _editingTitle = item.Title;
         _editingBrand = item.Brand;
         _editingModel = item.Model;
@@ -405,9 +411,14 @@ else
 
     private void SaveEdit(ItemDTO item)
     {
-        try
-        {
+       
             if (_editingItem == null) return;
+            if (sessionManager.IsOperario())
+            {
+            
+                _error = "El operario no tiene permisos para editar ítems.";
+                return;
+            }
 
             if (string.IsNullOrWhiteSpace(_editingTitle))
             {
@@ -450,11 +461,7 @@ else
             RefreshList();
 
             CancelEdit();
-        }
-        catch (Exception ex)
-        {
-            _error = $"Error al guardar el ítem: {ex.Message}";
-        }
+        
     }
 
     private void RefreshList()
@@ -490,9 +497,14 @@ else
 
     public void DeleteItem(ItemDTO item)
     {
-        try
+        if (sessionManager.IsOperario())
         {
-            bool clusterDeleted = Catalogs.DeleteItem(item);
+            
+            _error = "El operario no tiene permisos para eliminar ítems.";
+            return;
+        }
+
+        bool clusterDeleted = Catalogs.DeleteItem(item);
 
             Audit.Register(
                 sessionManager.GetCurrentUserEmail(),
@@ -511,13 +523,8 @@ else
 
             var catalogEntity = Catalogs.GetCatalogByTitleEntity(decodedTitle);
             _items = Catalogs.GetAllItemsFromCatalog(catalogEntity);
-
+            
             StateHasChanged();
-        }
-        catch (Exception ex)
-        {
-            _error = $"Error al eliminar el ítem: {ex.Message}";
-        }
     }
 
     private void StartReserve(ItemDTO item)
