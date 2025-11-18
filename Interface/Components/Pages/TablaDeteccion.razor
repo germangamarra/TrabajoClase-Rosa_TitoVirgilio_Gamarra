@@ -79,13 +79,18 @@ else
                 </div>
 
                 <div class="modal-body">
+                    @if (!string.IsNullOrEmpty(_error))
+                    {
+                        <div class="alert alert-danger">@_error</div>
+                    }
+
                     <p>Se fusionarán los siguientes ítems en un canónico:</p>
                     <ul>
                         <li><b>@_itemSeleccionado?.Item1.Title</b></li>
                         <li><b>@_itemSeleccionado?.Item2.Title</b></li>
                     </ul>
 
-                    <hr />
+                    <hr/>
 
                     <div class="mb-3">
                         <label class="form-label"><b>Seleccionar imagen para el canónico:</b></label>
@@ -97,7 +102,7 @@ else
                                 <button type="button"
                                         class="btn p-0 border rounded @(opcionImagen == SelectedImageOption.Item1 ? "border-primary border-3" : "border-2")"
                                         @onclick="() => SeleccionarImagen(SelectedImageOption.Item1)">
-                                    <img src="@BuildImgSrc(_itemSeleccionado.Item1.Image)" width="96" height="96" class="rounded" />
+                                    <img src="@BuildImgSrc(_itemSeleccionado.Item1.Image)" width="96" height="96" class="rounded"/>
                                 </button>
                             }
 
@@ -106,7 +111,7 @@ else
                                 <button type="button"
                                         class="btn p-0 border rounded @(opcionImagen == SelectedImageOption.Item2 ? "border-primary border-3" : "border-2")"
                                         @onclick="() => SeleccionarImagen(SelectedImageOption.Item2)">
-                                    <img src="@BuildImgSrc(_itemSeleccionado.Item2.Image)" width="96" height="96" class="rounded" />
+                                    <img src="@BuildImgSrc(_itemSeleccionado.Item2.Image)" width="96" height="96" class="rounded"/>
                                 </button>
                             }
 
@@ -114,14 +119,14 @@ else
                                 @if (!string.IsNullOrEmpty(_imagenBase64))
                                 {
                                     <img src="data:image/*;base64,@_imagenBase64"
-                                         width="96" height="96" class="rounded mb-2" />
+                                         width="96" height="96" class="rounded mb-2"/>
                                     <button class="btn btn-sm btn-outline-danger" @onclick="ClearUploadedImage">
                                         Quitar imagen
                                     </button>
                                 }
                                 else
                                 {
-                                    <InputFile OnChange="OnImagenSeleccionada" accept="image/*" />
+                                    <InputFile OnChange="OnImagenSeleccionada" accept="image/*"/>
                                 }
                             </div>
 
@@ -146,15 +151,15 @@ else
                     <div class="row g-3">
                         <div class="col-md-6">
                             <label class="form-label"><b>Precio del canónico:</b></label>
-                            <input type="number" step="0.01" class="form-control" @bind="precioCanonico" min="0.00" />
+                            <input type="number" step="0.01" class="form-control" @bind="precioCanonico" min="0.00"/>
                         </div>
                         <div class="col-md-6">
                             <label class="form-label"><b>Umbral mínimo de stock:</b></label>
-                            <input type="number" class="form-control" @bind="umbralMin" min="0" />
+                            <input type="number" class="form-control" @bind="umbralMin" min="0"/>
                         </div>
                         <div class="col-md-6">
                             <label class="form-label"><b>Umbral máximo de stock:</b></label>
-                            <input type="number" class="form-control" @bind="umbralMax" min="0" />
+                            <input type="number" class="form-control" @bind="umbralMax" min="0"/>
                         </div>
                     </div>
                 </div>
@@ -182,6 +187,8 @@ else
 
     private string? _imagenBase64 = string.Empty;
     private string _errorImagen = string.Empty;
+    private string _error = string.Empty;
+
     private const long MaxImageBytes = 5 * 1024 * 1024;
 
     protected override void OnInitialized()
@@ -253,10 +260,18 @@ else
     {
         if (_itemSeleccionado == null)
             return;
-
+     
+        if (umbralMin > umbralMax)
+        {
+            _error = "El umbral mínimo no puede ser mayor que el umbral máximo.";
+            StateHasChanged();
+            return; 
+            
+        }
+     
         try
         {
-            string? imagenParaGuardar = null;
+            string? imagenParaGuardar;
 
             if (!string.IsNullOrEmpty(_imagenBase64))
             {

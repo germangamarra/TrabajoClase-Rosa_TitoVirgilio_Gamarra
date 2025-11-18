@@ -148,7 +148,7 @@ public class ClusterService
             existingCluster.CanonicalItem.Image = cleanImage;
         }
 
-        AddUmbralToCluster(existingCluster, umbralMax, umbralMin);
+        AddUmbralToCluster(existingCluster, umbralMin, umbralMax);
         AddPriceToCanonicalItem(existingCluster, PriceCanon);
         UpdateStockTotal(existingCluster);
 
@@ -198,7 +198,7 @@ public class ClusterService
             newCluster.CanonicalItem.Image = cleanImage;
         }
 
-        AddUmbralToCluster(newCluster, umbralMax,umbralMin);
+        AddUmbralToCluster(newCluster, umbralMin,umbralMax);
         AddPriceToCanonicalItem(newCluster, PriceCanon);
         UpdateStockTotal(newCluster);
 
