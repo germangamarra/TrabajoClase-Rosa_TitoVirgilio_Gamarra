@@ -88,5 +88,22 @@ namespace Services.Tests
         }
 
         
+        [TestMethod]
+        public void CreateReservation_ClusterWithoutCanonical_ShouldThrow()
+        {
+            var catalog = new Catalog("C1", "Desc");
+            _context.Catalogs.Add(catalog);
+            _context.SaveChanges();
+
+            var cluster = new Cluster(catalog); // canonicalItem = null
+
+            catalog.Clusters.Add(cluster);
+            _context.Clusters.Add(cluster);
+            _context.SaveChanges();
+
+            Assert.ThrowsException<ArgumentNullException>(() =>
+                _service.CreateReservation("Algo", 5));
+        }
+
     }
 }
