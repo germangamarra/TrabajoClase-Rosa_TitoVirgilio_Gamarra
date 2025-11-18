@@ -60,6 +60,20 @@ namespace Domain.Tests
             );
         }
 
-        
+        [TestMethod]
+        public void CreateLowStock_InvalidItemId_ThrowsException()
+        {
+            int invalidItemId = -3;
+
+            Assert.ThrowsException<ArgumentException>(
+                () => Notification.CreateLowStock(
+                    ValidUserId,
+                    invalidItemId,
+                    ValidMessage,
+                    ValidStock,
+                    ValidThreshold
+                )
+            );
+        }
     }
 }
