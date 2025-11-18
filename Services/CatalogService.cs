@@ -131,11 +131,14 @@ public class CatalogService
         if (dto.Catalog == null)
             throw new ArgumentNullException(nameof(dto.Catalog), "El catálogo del ítem no puede ser nulo.");
 
+    
         Catalog catalog = _catalogRepository.FindByTitle(dto.Catalog.Title)
                           ?? throw new ArgumentException($"No se encontró el catálogo '{dto.Catalog.Title}'.");
 
+
         Item item = catalog.Items.FirstOrDefault(i => i.Id == dto.id)
                     ?? throw new ArgumentException($"No se encontró el ítem con ID {dto.id} en el catálogo '{catalog.Title}'.");
+
 
         item.Title = dto.Title;
         item.Brand = dto.Brand;
@@ -145,6 +148,7 @@ public class CatalogService
         item.Price = dto.Price;
         item.Stock = dto.Stock;
         item.Image = dto.Image;
+
 
         _catalogRepository.Update(catalog);
     }
@@ -287,8 +291,24 @@ public class CatalogService
 
         return itemsDto;
     }
-    
 
+    public int GetNextItemId(List<int>? takenIds = null)
+    {
+        var allExistingIds = _catalogRepository.GetCatalog()
+            .SelectMany(c => c.Items)
+            .Select(i => i.Id)
+            .ToList();
+
+        var allIds = (takenIds ?? new List<int>()).Concat(allExistingIds).ToList();
+
+        int maxId = allIds.Any() ? allIds.Max() : _internalSequence;
+        int next = maxId + 1;
+
+        _internalSequence = next + 1;
+        return next;
+    }
+
+    
     public bool DeleteItem(ItemDTO itemDto)
     {
         if (_sessionManager.IsOperario())
@@ -359,8 +379,36 @@ public class CatalogService
         }
 
         foreach (var rm in clustersToRemove)
+        {
             catalog.Clusters.Remove(rm);
-
+        } 
         return clusterDeleted;
+    }
+    public List<ItemDTO> ObtainCanonicalItemsFromClusters(CatalogDTO catalogDto)
+    {
+        List<ItemDTO> list = GetAllItemsFromCatalog(catalogDto);
+
+        if (list == null || list.Count == 0)
+            throw new ArgumentException($"No se encontró el catálogo '{catalogDto.Title}'.");
+
+        return list
+            .Where(i => i.InCluster && !i.NonCanon)
+            .Select(i =>
+            {
+                var cluster = _catalogRepository.FindClusterByCanonicalItemTitle(i.Title);
+
+                if (cluster != null)
+                {
+                    i.Stock = cluster.StockTotal;
+                }
+
+                return i; 
+            })
+            .ToList();
+    }
+        
+    public void AddItemToCatalog(string title, string brand, string model, string description, string category, string catalog)
+    {
+        throw new NotImplementedException();
     }
 }

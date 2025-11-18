@@ -222,6 +222,40 @@ namespace Repository.Migrations
                     b.ToTable("Items");
                 });
 
+            modelBuilder.Entity("Domain.Reserva", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("CanonicalImage")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<double>("CanonicalPrice")
+                        .HasColumnType("float");
+
+                    b.Property<string>("CanonicalTitle")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("ClusterId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ClusterTotalStock")
+                        .HasColumnType("int");
+
+                    b.Property<int>("QuantityToReserve")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ClusterId");
+
+                    b.ToTable("Reservas");
+                });
+
             modelBuilder.Entity("Domain.User", b =>
                 {
                     b.Property<int>("Id")
@@ -310,6 +344,17 @@ namespace Repository.Migrations
                         .HasForeignKey("ClusterId");
 
                     b.Navigation("Catalog");
+                });
+
+            modelBuilder.Entity("Domain.Reserva", b =>
+                {
+                    b.HasOne("Domain.Cluster", "Cluster")
+                        .WithMany()
+                        .HasForeignKey("ClusterId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Cluster");
                 });
 
             modelBuilder.Entity("Domain.Catalog", b =>

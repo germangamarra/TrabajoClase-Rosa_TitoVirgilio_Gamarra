@@ -6,13 +6,14 @@
 @inject AuditService Audit
 @inject SessionManager sessionManager
 @inject NavigationManager Nav
+@inject ReservationService ReservationService
 
 <h3 class="mb-3">Catálogo: @decodedTitle</h3>
 
 @if (_catalog is null)
 {
     <div class="alert alert-warning">Catálogo no encontrado.</div>
-} 
+}
 else
 {
     <div class="row mb-3">
@@ -58,7 +59,8 @@ else
                 @foreach (var it in FilteredItems)
                 {
                     <tr>
-                       
+
+                        <!-- ================= IMAGEN ================= -->
                         <td>
                             @if (_editingItem == it)
                             {
@@ -66,12 +68,12 @@ else
                                     <div>
                                         @if (!string.IsNullOrEmpty(_editingImageBase64))
                                         {
-                                            <img src="data:image/*;base64,@_editingImageBase64" alt="preview"
+                                            <img src="data:image/*;base64,@_editingImageBase64"
                                                  style="width:100px;height:100px;object-fit:cover;border-radius:8px;" />
                                         }
                                         else if (!string.IsNullOrEmpty(it.Image))
                                         {
-                                            <img src="data:image/*;base64,@it.Image" alt="img"
+                                            <img src="data:image/*;base64,@it.Image"
                                                  style="width:100px;height:100px;object-fit:cover;border-radius:8px;" />
                                         }
                                         else
@@ -79,9 +81,11 @@ else
                                             <div class="text-muted small">Sin imagen</div>
                                         }
                                     </div>
+
                                     <InputFile OnChange="OnEditImageSelected" accept="image/*" />
-                                    <button type="button" class="btn btn-sm btn-outline-secondary"
+                                    <button class="btn btn-sm btn-outline-secondary"
                                             @onclick="ClearEditingImage">Quitar imagen</button>
+
                                     @if (!string.IsNullOrEmpty(_errorImage))
                                     {
                                         <div class="text-danger small">@_errorImage</div>
@@ -92,7 +96,7 @@ else
                             {
                                 @if (!string.IsNullOrEmpty(it.Image))
                                 {
-                                    <img src="data:image/*;base64,@it.Image" alt="img"
+                                    <img src="data:image/*;base64,@it.Image"
                                          style="width:100px;height:100px;object-fit:cover;border-radius:8px;" />
                                 }
                                 else
@@ -102,79 +106,60 @@ else
                             }
                         </td>
 
-                        
-                        <td>
-                            @if (_editingItem == it)
-                            { <input class="form-control" @bind="_editingTitle" /> }
-                            else { @it.Title }
-                        </td>
+                        <!-- ================= CAMPOS ================= -->
+                        <td>@( _editingItem == it ? (RenderFragment)(builder => builder.AddMarkupContent(0, $"<input class='form-control' value='{_editingTitle}' @bind='_editingTitle' />")) : it.Title )</td>
+                        <td>@( _editingItem == it ? (RenderFragment)(builder => builder.AddMarkupContent(0, $"<input class='form-control' value='{_editingModel}' @bind='_editingModel' />")) : it.Model )</td>
+                        <td>@( _editingItem == it ? (RenderFragment)(builder => builder.AddMarkupContent(0, $"<input class='form-control' value='{_editingBrand}' @bind='_editingBrand' />")) : it.Brand )</td>
+                        <td>@( _editingItem == it ? (RenderFragment)(builder => builder.AddMarkupContent(0, $"<input class='form-control' value='{_editingCategory}' @bind='_editingCategory' />")) : it.Category )</td>
+                        <td>@( _editingItem == it ? (RenderFragment)(builder => builder.AddMarkupContent(0, $"<input class='form-control' value='{_editingDescription}' @bind='_editingDescription' />")) : it.Description )</td>
 
-                   
-                        <td>
-                            @if (_editingItem == it)
-                            { <input class="form-control" @bind="_editingModel" /> }
-                            else { @it.Model }
-                        </td>
-
-                 
-                        <td>
-                            @if (_editingItem == it)
-                            { <input class="form-control" @bind="_editingBrand" /> }
-                            else { @it.Brand }
-                        </td>
-
-                    
-                        <td>
-                            @if (_editingItem == it)
-                            { <input class="form-control" @bind="_editingCategory" /> }
-                            else { @it.Category }
-                        </td>
-
-                      
-                        <td>
-                            @if (_editingItem == it)
-                            { <input class="form-control" @bind="_editingDescription" /> }
-                            else { @it.Description }
-                        </td>
-
-               
                         <td>
                             @if (_editingItem == it)
                             {
-                                <input type="number" class="form-control" @bind="_editingPrice" step="0.01" min="0.01" />
+                                <input type="number" class="form-control"
+                                       @bind="_editingPrice" min="0.01" step="0.01" />
                             }
-                            else
-                            {
-                                @it.Price.ToString("0.00")
-                            }
+                            else { @it.Price.ToString("0.00") }
                         </td>
 
-              
                         <td>
                             @if (_editingItem == it)
                             {
-                                <input type="number" class="form-control" @bind="_editingStock" min="0" />
+                                <input type="number" class="form-control"
+                                       @bind="_editingStock" min="0" />
                             }
-                            else
-                            {
-                                @it.Stock
-                            }
+                            else { @it.Stock }
                         </td>
 
-          
                         <td>@DupStatus(it)</td>
 
-           
+                        <!-- ================= ACCIONES ================= -->
                         <td>
-                            @if (_editingItem == it)
+                            @if (esOperario)
                             {
-                                <button class="btn btn-success btn-sm me-1" @onclick="() => SaveEdit(it)">Guardar</button>
-                                <button class="btn btn-secondary btn-sm" @onclick="CancelEdit">Cancelar</button>
+                                <button class="btn btn-primary btn-sm"
+                                        @onclick="() => StartReserve(it)">
+                                    Reservar
+                                </button>
                             }
                             else
                             {
-                                <button class="btn btn-warning btn-sm me-1" @onclick="() => StartEdit(it)">Editar</button>
-                                <button class="btn btn-danger btn-sm" @onclick="() => DeleteItem(it)">Eliminar</button>
+                                @if (_editingItem == it)
+                                {
+                                    <button class="btn btn-success btn-sm me-1"
+                                            @onclick="() => SaveEdit(it)">Guardar</button>
+
+                                    <button class="btn btn-secondary btn-sm"
+                                            @onclick="CancelEdit">Cancelar</button>
+                                }
+                                else
+                                {
+                                    <button class="btn btn-warning btn-sm me-1"
+                                            @onclick="() => StartEdit(it)">Editar</button>
+
+                                    <button class="btn btn-danger btn-sm"
+                                            @onclick="() => DeleteItem(it)">Eliminar</button>
+                                }
                             }
                         </td>
                     </tr>
@@ -189,21 +174,72 @@ else
         <div class="alert alert-danger mt-2">@_error</div>
     }
 
+    <!-- ================= MODAL DE RESERVA ================= -->
+    @if (_isReserving && _reserveItem is not null)
+    {
+        <!-- Fondo oscuro -->
+        <div class="modal-backdrop fade show"></div>
+
+        <!-- Modal centrado -->
+        <div class="modal show d-block" tabindex="-1">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Reservar ítem</h5>
+                        <button type="button" class="btn-close" aria-label="Close"
+                                @onclick="CancelReserve"></button>
+                    </div>
+
+                    <div class="modal-body">
+                        <p>
+                            Ítem: <strong>@_reserveItem.Title</strong><br />
+                            Stock actual: <strong>@_reserveItem.Stock</strong>
+                        </p>
+
+                        <div class="mb-3">
+                            <label class="form-label">Cantidad a reservar</label>
+                            <input type="number" min="1" class="form-control"
+                                   @bind="_reserveQuantity" />
+                        </div>
+
+                        @if (!string.IsNullOrEmpty(_reserveError))
+                        {
+                            <div class="alert alert-danger py-1">@_reserveError</div>
+                        }
+                    </div>
+
+                    <div class="modal-footer">
+                        <button class="btn btn-secondary"
+                                @onclick="CancelReserve">
+                            Cancelar
+                        </button>
+
+                        <button class="btn btn-primary"
+                                @onclick="ConfirmReserve">
+                            Confirmar
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
     <div class="text-end mt-3">
         <button class="btn btn-outline-secondary" @onclick="Close">Cerrar</button>
     </div>
 }
 
 @code {
+
     [Parameter] public string title { get; set; }
     private string decodedTitle = string.Empty;
     private CatalogDTO _catalog;
     private List<ItemDTO> _items = new();
+
     private string searchText = "";
     private string selectedCategory = "";
     private List<string> categories = new();
     private ItemDTO? _editingItem;
-
 
     private string _editingTitle = string.Empty;
     private string _editingBrand = string.Empty;
@@ -217,22 +253,28 @@ else
     private string _error = string.Empty;
     private string _errorImage = string.Empty;
 
- 
     private const long MaxImageBytes = 5 * 1024 * 1024;
+
+  
+    private bool esOperario;
+    private bool _isReserving = false;
+    private ItemDTO? _reserveItem;
+    private int _reserveQuantity = 1;
+    private string _reserveError = string.Empty;
 
     protected override void OnInitialized()
     {
         decodedTitle = Uri.UnescapeDataString(title ?? string.Empty);
         _catalog = Catalogs.GetCatalogByTitle(decodedTitle);
 
+        esOperario = sessionManager.IsOperario();
+
         var allItems = Catalogs.GetAllItemsFromCatalog(_catalog);
 
-        bool esOperario = sessionManager.IsOperario();
-
-        // FILTRO OPERARIO
         _items = esOperario
-            ? allItems.Where(i => i.InCluster && !i.NonCanon).ToList()
+            ? Catalogs.ObtainCanonicalItemsFromClusters(_catalog)
             : allItems;
+        
 
         categories = _items
             .Where(i => !string.IsNullOrWhiteSpace(i.Category))
@@ -241,10 +283,7 @@ else
             .ToList();
 
         _error = string.Empty;
-
-        InvokeAsync(StateHasChanged);
     }
-
 
     protected override void OnParametersSet()
     {
@@ -264,16 +303,17 @@ else
     private IEnumerable<ItemDTO> FilteredItems =>
         _items.Where(it =>
             (string.IsNullOrWhiteSpace(searchText) ||
-             (it.Title?.Contains(searchText, StringComparison.OrdinalIgnoreCase) ?? false) ||
-             (it.Model?.Contains(searchText, StringComparison.OrdinalIgnoreCase) ?? false) ||
-             (it.Brand?.Contains(searchText, StringComparison.OrdinalIgnoreCase) ?? false) ||
-             (it.Description?.Contains(searchText, StringComparison.OrdinalIgnoreCase) ?? false)
+             it.Title?.Contains(searchText, StringComparison.OrdinalIgnoreCase) == true ||
+             it.Model?.Contains(searchText, StringComparison.OrdinalIgnoreCase) == true ||
+             it.Brand?.Contains(searchText, StringComparison.OrdinalIgnoreCase) == true ||
+             it.Description?.Contains(searchText, StringComparison.OrdinalIgnoreCase) == true
             ) &&
             (string.IsNullOrWhiteSpace(selectedCategory) || it.Category == selectedCategory)
         );
 
     void Close() => Nav.NavigateTo("/Item");
 
+    // ================== EDICIÓN (sin cambios) ==================
     private void StartEdit(ItemDTO item)
     {
         _editingItem = item;
@@ -284,14 +324,14 @@ else
         _editingDescription = item.Description;
         _editingPrice = item.Price > 0 ? item.Price : 1.0;
         _editingStock = item.Stock >= 0 ? item.Stock : 0;
-        _editingImageBase64 = item.Image; 
+        _editingImageBase64 = item.Image;
         _error = string.Empty;
         _errorImage = string.Empty;
     }
 
     private void ClearEditingImage()
     {
-        _editingImageBase64 = string.Empty; 
+        _editingImageBase64 = string.Empty;
         _errorImage = string.Empty;
     }
 
@@ -320,7 +360,7 @@ else
                 return;
             }
 
-            using var stream = file.OpenReadStream(MaxImageBytes); 
+            using var stream = file.OpenReadStream(MaxImageBytes);
             using var ms = new MemoryStream();
             await stream.CopyToAsync(ms);
             _editingImageBase64 = Convert.ToBase64String(ms.ToArray());
@@ -328,7 +368,7 @@ else
         catch (Exception ex)
         {
             _errorImage = $"Error al procesar la imagen: {ex.Message}";
-            _editingImageBase64 = _editingItem?.Image; // revertir
+            _editingImageBase64 = _editingItem?.Image;
         }
     }
 
@@ -368,13 +408,15 @@ else
             item.Stock = _editingStock;
             item.Image = string.IsNullOrEmpty(_editingImageBase64) ? null : _editingImageBase64;
             item.Catalog = _catalog;
+
             Catalogs.UpdateItem(item);
+
             Audit.Register(
                 "Sistema",
                 "Actualización de ítem",
                 $"Ítem '{item.Title}' actualizado en catálogo '{_catalog.Title}'."
             );
-            
+
             RefreshList();
 
             _editingItem = null;
@@ -387,17 +429,16 @@ else
         }
     }
 
-
     private void RefreshList()
     {
         _catalog = Catalogs.GetCatalogByTitle(decodedTitle);
 
         var allItems = Catalogs.GetAllItemsFromCatalog(_catalog);
 
-        bool esOperario = sessionManager.IsOperario();
+        bool esOperarioActual = sessionManager.IsOperario();
 
-        _items = esOperario
-            ? allItems.Where(i => i.InCluster && !i.NonCanon).ToList()
+        _items = esOperarioActual
+            ? Catalogs.ObtainCanonicalItemsFromClusters(_catalog)
             : allItems;
 
         categories = _items
@@ -414,23 +455,82 @@ else
         try
         {
             bool clusterDeleted = Catalogs.DeleteItem(item);
+
             Audit.Register(
                 sessionManager.GetCurrentUserEmail(),
                 "Eliminación de ítem",
                 $"Se eliminó el ítem '{item.Title}' del catálogo '{_catalog.Title}'."
             );
-            if(clusterDeleted)
-            Audit.Register(
-                sessionManager.GetCurrentUserEmail(),
-                "Cluster eliminado",
-                $"El cluster asociado al ítem '{item.Title}' fue eliminado al quedar sin ítems."
-            );
+
+            if (clusterDeleted)
+            {
+                Audit.Register(
+                    sessionManager.GetCurrentUserEmail(),
+                    "Cluster eliminado",
+                    $"Se eliminó el cluster asociado al ítem '{item.Title}'."
+                );
+            }
+
             _items = Catalogs.GetAllItemsFromCatalog(_catalog);
             StateHasChanged();
         }
         catch (Exception ex)
         {
             _error = $"Error al eliminar el ítem: {ex.Message}";
+        }
+    }
+
+    // ================== RESERVA ==================
+    private void StartReserve(ItemDTO item)
+    {
+        _isReserving = true;
+        _reserveItem = item;
+        _reserveQuantity = 1;
+        _reserveError = string.Empty;
+    }
+
+    private void CancelReserve()
+    {
+        _isReserving = false;
+        _reserveItem = null;
+        _reserveQuantity = 1;
+        _reserveError = string.Empty;
+    }
+
+    private void ConfirmReserve()
+    {
+        try
+        {
+            if (_reserveItem is null)
+            {
+                _reserveError = "No se seleccionó ningún ítem.";
+                return;
+            }
+
+            if (_reserveQuantity <= 0)
+            {
+                _reserveError = "La cantidad debe ser mayor que 0.";
+                return;
+            }
+            var reserva = ReservationService.CreateReservation(_reserveItem.Title, _reserveQuantity);
+
+      
+            Audit.Register(
+                sessionManager.GetCurrentUserEmail(),
+                "Reserva creada",
+                $"Se reservaron {_reserveQuantity} unidades del ítem '{_reserveItem.Title}'."
+            );
+            
+            _isReserving = false;
+            _reserveItem = null;
+            _reserveQuantity = 1;
+            _reserveError = string.Empty;
+
+            RefreshList();
+        }
+        catch (Exception ex)
+        {
+            _reserveError = "Error al crear la reserva: " + ex.Message;
         }
     }
 }

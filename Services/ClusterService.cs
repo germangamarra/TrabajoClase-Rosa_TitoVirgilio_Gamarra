@@ -115,6 +115,7 @@ public class ClusterService
     if (itemAEntity == null || itemBEntity == null)
         throw new ArgumentException("Uno o ambos ítems no existen en el catálogo.");
 
+  
     var existingCluster = c.Clusters.FirstOrDefault(cl => cl.ClusterItems.Contains(itemAEntity));
 
     if (existingCluster != null)
@@ -238,3 +239,4 @@ public class ClusterService
         _catalogRepo.SaveChanges();
     }
 }
+
