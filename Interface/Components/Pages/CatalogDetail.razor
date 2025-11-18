@@ -60,7 +60,6 @@ else
                 {
                     <tr>
 
-                        <!-- ================= IMAGEN ================= -->
                         <td>
                             @if (_editingItem == it)
                             {
@@ -106,12 +105,25 @@ else
                             }
                         </td>
 
-                        <!-- ================= CAMPOS ================= -->
-                        <td>@( _editingItem == it ? (RenderFragment)(builder => builder.AddMarkupContent(0, $"<input class='form-control' value='{_editingTitle}' @bind='_editingTitle' />")) : it.Title )</td>
-                        <td>@( _editingItem == it ? (RenderFragment)(builder => builder.AddMarkupContent(0, $"<input class='form-control' value='{_editingModel}' @bind='_editingModel' />")) : it.Model )</td>
-                        <td>@( _editingItem == it ? (RenderFragment)(builder => builder.AddMarkupContent(0, $"<input class='form-control' value='{_editingBrand}' @bind='_editingBrand' />")) : it.Brand )</td>
-                        <td>@( _editingItem == it ? (RenderFragment)(builder => builder.AddMarkupContent(0, $"<input class='form-control' value='{_editingCategory}' @bind='_editingCategory' />")) : it.Category )</td>
-                        <td>@( _editingItem == it ? (RenderFragment)(builder => builder.AddMarkupContent(0, $"<input class='form-control' value='{_editingDescription}' @bind='_editingDescription' />")) : it.Description )</td>
+                        <td>@( _editingItem == it
+                            ? (RenderFragment)(builder => builder.AddMarkupContent(0, $"<input class='form-control' @bind='_editingTitle' />"))
+                            : it.Title )</td>
+
+                        <td>@( _editingItem == it
+                            ? (RenderFragment)(builder => builder.AddMarkupContent(0, $"<input class='form-control' @bind='_editingModel' />"))
+                            : it.Model )</td>
+
+                        <td>@( _editingItem == it
+                            ? (RenderFragment)(builder => builder.AddMarkupContent(0, $"<input class='form-control' @bind='_editingBrand' />"))
+                            : it.Brand )</td>
+
+                        <td>@( _editingItem == it
+                            ? (RenderFragment)(builder => builder.AddMarkupContent(0, $"<input class='form-control' @bind='_editingCategory' />"))
+                            : it.Category )</td>
+
+                        <td>@( _editingItem == it
+                            ? (RenderFragment)(builder => builder.AddMarkupContent(0, $"<input class='form-control' @bind='_editingDescription' />"))
+                            : it.Description )</td>
 
                         <td>
                             @if (_editingItem == it)
@@ -119,7 +131,10 @@ else
                                 <input type="number" class="form-control"
                                        @bind="_editingPrice" min="0.01" step="0.01" />
                             }
-                            else { @it.Price.ToString("0.00") }
+                            else
+                            {
+                                @it.Price.ToString("0.00")
+                            }
                         </td>
 
                         <td>
@@ -128,12 +143,14 @@ else
                                 <input type="number" class="form-control"
                                        @bind="_editingStock" min="0" />
                             }
-                            else { @it.Stock }
+                            else
+                            {
+                                @it.Stock
+                            }
                         </td>
 
                         <td>@DupStatus(it)</td>
 
-                        <!-- ================= ACCIONES ================= -->
                         <td>
                             @if (esOperario)
                             {
@@ -174,19 +191,17 @@ else
         <div class="alert alert-danger mt-2">@_error</div>
     }
 
-    <!-- ================= MODAL DE RESERVA ================= -->
+    @* MODAL DE RESERVA *@
     @if (_isReserving && _reserveItem is not null)
     {
-        <!-- Fondo oscuro -->
         <div class="modal-backdrop fade show"></div>
 
-        <!-- Modal centrado -->
         <div class="modal show d-block" tabindex="-1">
             <div class="modal-dialog">
                 <div class="modal-content">
                     <div class="modal-header">
                         <h5 class="modal-title">Reservar ítem</h5>
-                        <button type="button" class="btn-close" aria-label="Close"
+                        <button type="button" class="btn-close"
                                 @onclick="CancelReserve"></button>
                     </div>
 
@@ -209,13 +224,11 @@ else
                     </div>
 
                     <div class="modal-footer">
-                        <button class="btn btn-secondary"
-                                @onclick="CancelReserve">
+                        <button class="btn btn-secondary" @onclick="CancelReserve">
                             Cancelar
                         </button>
 
-                        <button class="btn btn-primary"
-                                @onclick="ConfirmReserve">
+                        <button class="btn btn-primary" @onclick="ConfirmReserve">
                             Confirmar
                         </button>
                     </div>
@@ -233,7 +246,8 @@ else
 
     [Parameter] public string title { get; set; }
     private string decodedTitle = string.Empty;
-    private CatalogDTO _catalog;
+
+    private CatalogDTO? _catalog;
     private List<ItemDTO> _items = new();
 
     private string searchText = "";
@@ -241,54 +255,68 @@ else
     private List<string> categories = new();
     private ItemDTO? _editingItem;
 
-    private string _editingTitle = string.Empty;
-    private string _editingBrand = string.Empty;
-    private string _editingModel = string.Empty;
-    private string _editingCategory = string.Empty;
-    private string _editingDescription = string.Empty;
+    private string _editingTitle = "";
+    private string _editingBrand = "";
+    private string _editingModel = "";
+    private string _editingCategory = "";
+    private string _editingDescription = "";
     private double _editingPrice = 1.0;
     private int _editingStock = 0;
-    private string? _editingImageBase64 = string.Empty;
+    private string? _editingImageBase64 = "";
 
-    private string _error = string.Empty;
-    private string _errorImage = string.Empty;
+    private string _error = "";
+    private string _errorImage = "";
 
     private const long MaxImageBytes = 5 * 1024 * 1024;
 
-  
     private bool esOperario;
     private bool _isReserving = false;
     private ItemDTO? _reserveItem;
     private int _reserveQuantity = 1;
-    private string _reserveError = string.Empty;
+    private string _reserveError = "";
 
     protected override void OnInitialized()
     {
-        decodedTitle = Uri.UnescapeDataString(title ?? string.Empty);
-        _catalog = Catalogs.GetCatalogByTitle(decodedTitle);
+        decodedTitle = Uri.UnescapeDataString(title);
+
+        try
+        {
+            _catalog = Catalogs.GetCatalogByTitle(decodedTitle);
+        }
+        catch
+        {
+            _catalog = null;
+            return;
+        }
 
         esOperario = sessionManager.IsOperario();
 
-        var allItems = Catalogs.GetAllItemsFromCatalog(_catalog);
+        var catalogEntity = Catalogs.GetCatalogByTitleEntity(decodedTitle);
+        var allItems = Catalogs.GetAllItemsFromCatalog(catalogEntity);
 
         _items = esOperario
             ? Catalogs.ObtainCanonicalItemsFromClusters(_catalog)
             : allItems;
-        
 
         categories = _items
             .Where(i => !string.IsNullOrWhiteSpace(i.Category))
             .Select(i => i.Category)
             .Distinct()
             .ToList();
-
-        _error = string.Empty;
     }
 
     protected override void OnParametersSet()
     {
-        decodedTitle = Uri.UnescapeDataString(title ?? string.Empty);
-        _catalog = Catalogs.GetCatalogByTitle(decodedTitle);
+        decodedTitle = Uri.UnescapeDataString(title);
+
+        try
+        {
+            _catalog = Catalogs.GetCatalogByTitle(decodedTitle);
+        }
+        catch
+        {
+            _catalog = null;
+        }
     }
 
     private string DupStatus(ItemDTO item)
@@ -313,7 +341,6 @@ else
 
     void Close() => Nav.NavigateTo("/Item");
 
-    // ================== EDICIÓN (sin cambios) ==================
     private void StartEdit(ItemDTO item)
     {
         _editingItem = item;
@@ -322,37 +349,41 @@ else
         _editingModel = item.Model;
         _editingCategory = item.Category;
         _editingDescription = item.Description;
-        _editingPrice = item.Price > 0 ? item.Price : 1.0;
-        _editingStock = item.Stock >= 0 ? item.Stock : 0;
+        _editingPrice = item.Price;
+        _editingStock = item.Stock;
         _editingImageBase64 = item.Image;
-        _error = string.Empty;
-        _errorImage = string.Empty;
+
+        _error = "";
+        _errorImage = "";
     }
 
     private void ClearEditingImage()
     {
-        _editingImageBase64 = string.Empty;
-        _errorImage = string.Empty;
+        _editingImageBase64 = "";
+        _errorImage = "";
     }
 
     private void CancelEdit()
     {
         _editingItem = null;
-        _editingTitle = _editingModel = _editingBrand = _editingCategory = _editingDescription = string.Empty;
+        _editingTitle = "";
+        _editingBrand = "";
+        _editingModel = "";
+        _editingCategory = "";
+        _editingDescription = "";
         _editingPrice = 1.0;
         _editingStock = 0;
-        _editingImageBase64 = string.Empty;
-        _error = string.Empty;
-        _errorImage = string.Empty;
+        _editingImageBase64 = "";
+        _error = "";
+        _errorImage = "";
     }
 
     private async Task OnEditImageSelected(InputFileChangeEventArgs e)
     {
         try
         {
-            _errorImage = string.Empty;
+            _errorImage = "";
             var file = e.File;
-            if (file is null) { return; }
 
             if (file.Size > MaxImageBytes)
             {
@@ -407,7 +438,6 @@ else
             item.Price = _editingPrice;
             item.Stock = _editingStock;
             item.Image = string.IsNullOrEmpty(_editingImageBase64) ? null : _editingImageBase64;
-            item.Catalog = _catalog;
 
             Catalogs.UpdateItem(item);
 
@@ -419,9 +449,7 @@ else
 
             RefreshList();
 
-            _editingItem = null;
-            _error = string.Empty;
-            _errorImage = string.Empty;
+            CancelEdit();
         }
         catch (Exception ex)
         {
@@ -431,9 +459,19 @@ else
 
     private void RefreshList()
     {
-        _catalog = Catalogs.GetCatalogByTitle(decodedTitle);
+        try
+        {
+            _catalog = Catalogs.GetCatalogByTitle(decodedTitle);
+        }
+        catch
+        {
+            _catalog = null;
+            return;
+        }
 
-        var allItems = Catalogs.GetAllItemsFromCatalog(_catalog);
+        var catalogEntity = Catalogs.GetCatalogByTitleEntity(decodedTitle);
+
+        var allItems = Catalogs.GetAllItemsFromCatalog(catalogEntity);
 
         bool esOperarioActual = sessionManager.IsOperario();
 
@@ -471,7 +509,9 @@ else
                 );
             }
 
-            _items = Catalogs.GetAllItemsFromCatalog(_catalog);
+            var catalogEntity = Catalogs.GetCatalogByTitleEntity(decodedTitle);
+            _items = Catalogs.GetAllItemsFromCatalog(catalogEntity);
+
             StateHasChanged();
         }
         catch (Exception ex)
@@ -480,13 +520,12 @@ else
         }
     }
 
-    // ================== RESERVA ==================
     private void StartReserve(ItemDTO item)
     {
         _isReserving = true;
         _reserveItem = item;
         _reserveQuantity = 1;
-        _reserveError = string.Empty;
+        _reserveError = "";
     }
 
     private void CancelReserve()
@@ -494,7 +533,7 @@ else
         _isReserving = false;
         _reserveItem = null;
         _reserveQuantity = 1;
-        _reserveError = string.Empty;
+        _reserveError = "";
     }
 
     private void ConfirmReserve()
@@ -512,19 +551,24 @@ else
                 _reserveError = "La cantidad debe ser mayor que 0.";
                 return;
             }
-            var reserva = ReservationService.CreateReservation(_reserveItem.Title, _reserveQuantity);
+            if (_reserveQuantity > _reserveItem.Stock)
+            {
+                _reserveError = "La cantidad a reservar no puede superar el stock disponible.";
+                return;
+            }
 
-      
+            ReservationService.CreateReservation(_reserveItem.Title, _reserveQuantity);
+
             Audit.Register(
                 sessionManager.GetCurrentUserEmail(),
                 "Reserva creada",
                 $"Se reservaron {_reserveQuantity} unidades del ítem '{_reserveItem.Title}'."
             );
-            
+
             _isReserving = false;
             _reserveItem = null;
             _reserveQuantity = 1;
-            _reserveError = string.Empty;
+            _reserveError = "";
 
             RefreshList();
         }

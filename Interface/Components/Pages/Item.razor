@@ -39,7 +39,7 @@ else
             </div>
 
             <div class="text-center mt-5">
-                <button class="btn btn-success btn-lg px-5 py-2" @onclick="showAddItemToCatalog">
+                <button class="btn btn-success btn-lg px-5 py-2" @onclick="ShowAddItemToCatalog">
                     Agregar Ítem a Catálogo
                 </button>
             </div>
@@ -137,7 +137,7 @@ else
     private string _selectedCatalog = string.Empty;
     
     private double _price = 0.01;
-    private int _stock = 0;
+    private int _stock = 1;
     private string? _imageBase64 = string.Empty;
 
     private bool _showAddItemForm = false;
@@ -209,7 +209,7 @@ else
 
             _name = _description = _model = _brand = _category = _selectedCatalog = string.Empty;
             _price = 0.01;
-            _stock = 0;
+            _stock = 1;
             _imageBase64 = string.Empty;
 
             _error = string.Empty;
@@ -221,7 +221,7 @@ else
         }
     }
 
-    public void showAddItemToCatalog()
+    public void ShowAddItemToCatalog()
     {
         _showAddItemForm = true;
     }

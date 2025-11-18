@@ -42,7 +42,6 @@ public class CsvService
         if (dataLines.Count > 15)
             throw new Exception("El CSV no puede tener más de 15 ítems.");
 
-        // Verificar IDs explícitos únicos en CSV (solo para evitar duplicados en CSV mismo)
         var usedIds = new HashSet<int>();
         foreach (var line in dataLines)
         {
@@ -59,7 +58,6 @@ public class CsvService
 
         var importedItems = new List<Item>();
 
-        // Cache local de catálogos y acceso al contexto para búsquedas directas
         var catalogCache = new Dictionary<string, Catalog>(StringComparer.OrdinalIgnoreCase);
         var context = _catalogRepository._context;
 
@@ -93,10 +91,11 @@ public class CsvService
             if (!int.TryParse(stockStr, NumberStyles.Integer, CultureInfo.InvariantCulture, out int stock) || stock < 0)
                 throw new Exception($"Stock inválido en fila: {line}");
 
-            // Obtener o crear catálogo (no ejecutar SaveChanges aquí)
+            
             Catalog catalog;
             if (!catalogCache.TryGetValue(catalogTitle, out catalog))
             {
+                
                 catalog = _catalogRepository.FindByTitle(catalogTitle);
                 if (catalog == null)
                 {
@@ -110,14 +109,11 @@ public class CsvService
                 catalogCache[catalogTitle] = catalog;
             }
 
-            // Si el CSV trae un ID explícito, intentar encontrar la entidad existente.
             if (!string.IsNullOrWhiteSpace(idStr) && int.TryParse(idStr, out int csvId))
             {
-                // Buscar en BD el Item por id; si existe, actualizarlo (no crear uno nuevo con ID explícito)
                 var existing = await context.Items.FindAsync(csvId);
                 if (existing != null)
                 {
-                    // Actualizar propiedades del item existente
                     existing.Title = title;
                     existing.Brand = brand;
                     existing.Model = model;
@@ -127,22 +123,18 @@ public class CsvService
                     existing.Stock = stock;
                     existing.Image = string.IsNullOrWhiteSpace(imageStr) ? null : imageStr;
 
-                    // Asegurar relación con catálogo
                     if (existing.Catalog == null || existing.Catalog.Id != catalog.Id)
                     {
                         existing.Catalog = catalog;
-                        // también asegurar que el catálogo contenga la referencia si corresponde
                         if (!catalog.Items.Contains(existing))
                             catalog.Items.Add(existing);
                     }
 
                     importedItems.Add(existing);
-                    continue; // pasar a la siguiente fila
+                    continue; 
                 }
-                // si no existe en BD, NO asignar el ID explícito para evitar intentar insertarlo en SQL Server
             }
 
-            // Crear nuevo item sin asignar Id (Id = 0) para que EF/SQL Server genere el identity
             var newItem = new Item
             {
                 Id = 0,
@@ -161,7 +153,6 @@ public class CsvService
             importedItems.Add(newItem);
         }
 
-        // Guardar todo en una sola operación
         _catalogRepository.SaveChanges();
 
         return importedItems;

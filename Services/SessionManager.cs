@@ -31,11 +31,6 @@ public class SessionManager
         return _currentUser != null && _currentUser.Role == Role.Admin;
     }
 
-    public bool IsRevisor()
-    {
-        return _currentUser != null && _currentUser.Role == Role.Revisor;
-    }
-
     public bool IsOperario()
     {
         return _currentUser != null && _currentUser.Role == Role.Operario;

@@ -44,11 +44,11 @@ public class Catalog
         get => _description;
         set
         {
-            validateDescription(value);
+            ValidateDescription(value);
             _description = value;
         }
     }
-    private void validateDescription(string value)
+    private void ValidateDescription(string value)
     {
         if (value != null && value.Length > 400)
             throw new ArgumentException("La descripción debe de tener entre 1 y 400 caracteres.");
