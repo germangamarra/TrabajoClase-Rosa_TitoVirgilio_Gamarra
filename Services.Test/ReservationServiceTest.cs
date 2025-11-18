@@ -71,7 +71,19 @@ namespace Services.Tests
             Assert.AreEqual(cluster.Id, stored.ClusterId);
         }
 
-        
+        [TestMethod]
+        public void CreateReservation_NegativeQuantity_ShouldThrow()
+        {
+            Assert.ThrowsException<ArgumentNullException>(() =>
+                _service.CreateReservation("X", -5));
+        }
+
+        [TestMethod]
+        public void CreateReservation_ZeroQuantity_ShouldThrow()
+        {
+            Assert.ThrowsException<ArgumentException>(() =>
+                _service.CreateReservation("X", 0));
+        }
         
     }
 }

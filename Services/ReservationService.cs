@@ -24,7 +24,16 @@ namespace Services
             return _catalogRepository.FindClusterByCanonicalItemTitle(title);
         }
         
-  
+        public Reserva CreateReservation(string canonItem, int quantityToReserve)
+        {
+            Cluster cluster = GetClusterByCanonicalItemTitle(canonItem);
+            ValidateClusterNotNull(cluster);
+
+            Reserva reserva = Reserva.Create(cluster, quantityToReserve);
+            _reservationRepository.Add(reserva);
+
+            return reserva;
+        }
 
         private void ValidateClusterNotNull(Cluster cluster)
         {
