@@ -79,11 +79,14 @@ namespace Services.Tests
         }
 
         [TestMethod]
-        public void CreateReservation_ZeroQuantity_ShouldThrow()
+        public void CreateReservation_ClusterNotFound_ShouldThrow()
         {
-            Assert.ThrowsException<ArgumentException>(() =>
-                _service.CreateReservation("X", 0));
+            var ex = Assert.ThrowsException<ArgumentNullException>(() =>
+                _service.CreateReservation("NoExiste", 5));
+
+            Assert.AreEqual("cluster", ex.ParamName);
         }
+
         
     }
 }
