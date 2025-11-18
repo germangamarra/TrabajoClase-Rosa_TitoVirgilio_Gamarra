@@ -67,4 +67,19 @@ public class AuditoryRepositoryTests
         Assert.AreEqual("U2", result[1].User);
     }
 
+    [TestMethod]
+    public void AddAuditory_ShouldIncreaseContextCount()
+    {
+        Assert.AreEqual(0, _context.Auditories.Count());
+
+        _repo.addAuditory(new Auditory
+        {
+            User = "Tester",
+            Action = "Act",
+            Detail = "Det",
+            Timestamp = DateTime.UtcNow
+        });
+
+        Assert.AreEqual(1, _context.Auditories.Count());
+    }
 }
