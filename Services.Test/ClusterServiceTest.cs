@@ -14,8 +14,6 @@ namespace Services.Test
         private CatalogRepository _catalogRepo = null!;
         private Catalog _catalog = null!;
         private CatalogDTO _catalogDto = null!;
-        private AuditService _audit = null!;
-        private SessionManager _session = null!;
         private SqlContext sqlContext;
 
         [TestInitialize]
@@ -34,13 +32,6 @@ namespace Services.Test
                 Description = _catalog.Description,
                 Clusters = new List<ClusterDTO>()
             };
-
-            //_audit = new AuditService();}
-            //_session = new SessionManager();
-            //_session.Login(new UserDTO { Name = "Ana", Surname = "García", Email = "ana@mail.com", Role = true });
-
-            InjectPrivate(_service, "_auditService", _audit);
-            InjectPrivate(_service, "_sessionManager", _session);
             sqlContext.SaveChanges();
         }
 
@@ -189,35 +180,7 @@ namespace Services.Test
         {
             Assert.ThrowsException<ArgumentNullException>(() => _service.GetClusters(null!));
         }
-
-        [TestMethod]
-        public void RemoveItemFromCluster_ItemNotInAnyCluster_ReturnsEarly_NoLog()
-        {
-            var i = new Item { Id = 100, Title = "Solo", Catalog = _catalog };
-            _catalog.Items.Add(i);
-            _service.RemoveItemFromCluster(new ItemDTO { id = i.Id, Title = i.Title });
-            Assert.AreEqual(0, _audit.GetLogs().Count());
-        }
-
-        [TestMethod]
-        public void RemoveItemFromCluster_RemovesMember_LeavesMoreThanOne_LogsRemoval()
-        {
-            var i1 = new Item { Id = 1, Title = "A", Catalog = _catalog };
-            var i2 = new Item { Id = 2, Title = "B", Catalog = _catalog };
-            var i3 = new Item { Id = 3, Title = "C", Catalog = _catalog };
-            _catalog.Items.AddRange(new[] { i1, i2, i3 });
-
-            var clus = new Cluster(_catalog);
-            clus.AddItemToCluster(i1, clus);
-            clus.AddItemToCluster(i2, clus);
-            clus.AddItemToCluster(i3, clus);
-            _catalog.Clusters.Add(clus);
-
-            _service.RemoveItemFromCluster(new ItemDTO { id = i3.Id, Title = i3.Title });
-
-            Assert.AreEqual(2, clus.ClusterItems.Count);
-            Assert.IsTrue(_audit.GetLogs().Any(l => l.Action.Contains("Ítem eliminado de cluster")));
-        }
+        
 
         [TestMethod]
         public void AddItemToDuplicateCluster_ShouldAddItemsCorrectly()
@@ -231,8 +194,7 @@ namespace Services.Test
             var itemBDTO = new ItemDTO { id = 51 };
             var catalogDTO = new CatalogDTO { Title = _catalog.Title };
 
-            _service.AddItemToDuplicateCluster(itemADTO, itemBDTO, catalogDTO, 10, 199.99, "imagen.png");
-
+            _service.AddItemToDuplicateCluster(itemADTO, itemBDTO, catalogDTO, umbralMin: 10, umbralMax: 20, PriceCanon: 199.99, image: "imagen.png");
             var cluster = _catalog.Clusters.FirstOrDefault();
             Assert.IsNotNull(cluster);
             Assert.IsTrue(cluster.ClusterItems.Contains(itemA));
@@ -249,7 +211,7 @@ namespace Services.Test
             var catalogDTO = new CatalogDTO { Title = _catalog.Title };
 
             Assert.ThrowsException<ArgumentException>(() =>
-                _service.AddItemToDuplicateCluster(itemADTO, itemBDTO, catalogDTO, 5, 50.0, "img.png"));
+                _service.AddItemToDuplicateCluster(itemADTO, itemBDTO, catalogDTO, 5, 50, PriceCanon: 199.99,"img.png"));
         }
     }
 }

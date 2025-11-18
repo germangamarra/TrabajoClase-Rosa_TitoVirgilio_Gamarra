@@ -11,9 +11,6 @@ namespace Services.Test
         private CatalogRepository _catalogRepo = null!;
         private ItemService _service = null!;
         private Catalog _catalogEntity = null!;
-        private DetecDuplicateService _duplicateService = null!;
-        private AuditService _auditService = null!;
-        private SessionManager _session = null!;
         private SqlContext sqlContext;
         
         [TestInitialize]
@@ -21,11 +18,7 @@ namespace Services.Test
         {
             sqlContext = SqlContextFactory.CreateInMemoryContext();
             _catalogRepo = new CatalogRepository(sqlContext);
-            _duplicateService = new DetecDuplicateService(new DeteccionRepository(sqlContext), _catalogRepo);
-            _auditService = new AuditService();
-            _session = new SessionManager();
-
-            _service = new ItemService(_session, _catalogRepo);
+            _service = new ItemService(_catalogRepo);
 
             _catalogEntity = new Catalog("Catálogo Principal", "Descripción principal");
             _catalogRepo.Add(_catalogEntity);

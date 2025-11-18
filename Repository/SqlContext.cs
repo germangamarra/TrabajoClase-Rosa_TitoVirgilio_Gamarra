@@ -14,8 +14,8 @@ public class SqlContext : DbContext
     public DbSet<Auditory> Auditories { get; set; }
 
     public DbSet<Config> Configs { get; set; }
-
     
+    public DbSet<Cluster> Clusters { get; set; }
     public DbSet<Reserva> Reservas { get; set; }
     
     public SqlContext(DbContextOptions<SqlContext> options) : base(options)

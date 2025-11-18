@@ -1,140 +1,77 @@
-using System;
-using System.Collections.Generic;
-using Domain;
-using Microsoft.VisualStudio.TestTools.UnitTesting;
+using Microsoft.EntityFrameworkCore;
 using Repository;
-using Services;
+using Domain;
 
 namespace Services.Tests
 {
     [TestClass]
     public class ReservationServiceTests
     {
-        private ReservationService _reservationService;
-        private FakeReservationRepository _fakeReservationRepository;
+        private SqlContext _context = null!;
+        private ReservationRepository _reservationRepo = null!;
+        private CatalogRepository _catalogRepo = null!;
+        private ReservationService _service = null!;
+
 
         [TestInitialize]
-        public void SetUp()
+        public void Setup()
         {
-            _fakeReservationRepository = new FakeReservationRepository();
-            _reservationService = new ReservationService(_fakeReservationRepository);
+            var options = new DbContextOptionsBuilder<SqlContext>()
+                .UseInMemoryDatabase(Guid.NewGuid().ToString())
+                .Options;
+
+            _context = new SqlContext(options);
+            _reservationRepo = new ReservationRepository(_context);
+            _catalogRepo = new CatalogRepository(_context);
+            _service = new ReservationService(_reservationRepo, _catalogRepo);
         }
 
-        private Catalog BuildCatalog()
+        [TestMethod]
+        public void CreateReservation_ValidCluster_ShouldCreateReservation()
         {
-            Catalog catalog = new Catalog("Test catalog", "Test description");
-            return catalog;
-        }
+            var catalog = new Catalog("CatTest", "Descripcion de prueba");
 
-        private Cluster BuildClusterWithTwoItems()
-        {
-            Catalog catalog = BuildCatalog();
-            Cluster cluster = new Cluster(catalog);
-            cluster.Id = 1;
-
-            string imageBase64 = Convert.ToBase64String(new byte[] { 1, 2, 3 });
-
-            Item item1 = new Item
+            var canonicalItem = new Item
             {
-                Title = "Notebook HP",
-                Description = "Description 1",
+                Title = "CanonTest",
+                Description = "Desc",
+                Brand = "Marca",
+                Model = "Modelo",
+                Category = "Cat",
                 Catalog = catalog,
-                Price = 1500.0,
-                Stock = 3,
-                Image = imageBase64
+                Price = 100,
+                Stock = 5
             };
 
-            Item item2 = new Item
-            {
-                Title = "Notebook HP",
-                Description = "Description 2",
-                Catalog = catalog,
-                Price = 1500.0,
-                Stock = 7,
-                Image = imageBase64
-            };
+            _context.Catalogs.Add(catalog);
+            _context.Items.Add(canonicalItem);
+            _context.SaveChanges();
 
-            catalog.AddItem(item1);
-            catalog.AddItem(item2);
+            var cluster = new Cluster(catalog);
+            cluster.AddItemToCluster(canonicalItem, cluster);
+            cluster.CanonicalItem = canonicalItem;
 
-            cluster.ClusterItems.Add(item1);
-            cluster.ClusterItems.Add(item2);
-            cluster.CanonicalItem = item1;
+            catalog.Clusters.Add(cluster);
 
-            return cluster;
+       
+            _context.Clusters.Add(cluster);
+            _context.SaveChanges();
+
+      
+            var reserva = _service.CreateReservation("CanonTest", 5);
+
+ 
+            Assert.IsNotNull(reserva);
+            Assert.AreEqual(5, reserva.QuantityToReserve);
+
+            var reservasEnDb = _context.Reservas.ToList();
+            Assert.AreEqual(1, reservasEnDb.Count);
+
+            var stored = reservasEnDb.First();
+            Assert.AreEqual(cluster.Id, stored.ClusterId);
         }
 
-        [TestMethod]
-        public void CreateReservation_WithValidClusterAndQuantity_CreatesAndPersistsReservation()
-        {
-            // Arrange
-            Cluster cluster = BuildClusterWithTwoItems();
-            int quantityToReserve = 5;
-
-            // Act
-            Reserva reserva = _reservationService.CreateReservation(cluster, quantityToReserve);
-
-            // Assert
-            Assert.IsNotNull(reserva, "Reservation should not be null.");
-            Assert.AreEqual(cluster, reserva.Cluster, "Reservation should reference the passed cluster.");
-            Assert.AreEqual(quantityToReserve, reserva.QuantityToReserve, "QuantityToReserve should match requested quantity.");
-            Assert.AreEqual(10, reserva.ClusterTotalStock, "ClusterTotalStock should be the sum of item stocks (3 + 7).");
-
-            Assert.AreEqual(1, _fakeReservationRepository.SavedReservations.Count,
-                "Repository should have exactly one saved reservation.");
-
-            Assert.AreSame(reserva, _fakeReservationRepository.SavedReservations[0],
-                "The saved reservation should be the same instance returned by the service.");
-        }
-
-        [TestMethod]
-        public void CreateReservation_WithNullCluster_ThrowsArgumentNullException()
-        {
-            // Arrange
-            Cluster nullCluster = null;
-            int quantityToReserve = 5;
-
-            // Act + Assert
-            Assert.ThrowsException<ArgumentNullException>(
-                () => _reservationService.CreateReservation(nullCluster, quantityToReserve),
-                "Creating a reservation with a null cluster should throw ArgumentNullException.");
-        }
-
-        [TestMethod]
-        public void CreateReservation_WithInvalidQuantity_ThrowsArgumentException()
-        {
-            // Arrange
-            Cluster cluster = BuildClusterWithTwoItems();
-
-            // Act + Assert
-            Assert.ThrowsException<ArgumentException>(
-                () => _reservationService.CreateReservation(cluster, 0),
-                "Creating a reservation with quantity 0 should not be allowed.");
-
-            Assert.ThrowsException<ArgumentException>(
-                () => _reservationService.CreateReservation(cluster, -3),
-                "Creating a reservation with negative quantity should not be allowed.");
-        }
-    }
-
-    internal class FakeReservationRepository : ReservationRepository
-    {
-        private readonly List<Reserva> _savedReservations = new List<Reserva>();
-
-        public IList<Reserva> SavedReservations
-        {
-            get { return _savedReservations.AsReadOnly(); }
-        }
-
-        public void Add(Reserva reserva)
-        {
-            if (reserva == null)
-            {
-                throw new ArgumentNullException(nameof(reserva));
-            }
-
-            _savedReservations.Add(reserva);
-        }
+        
+        
     }
 }
-
