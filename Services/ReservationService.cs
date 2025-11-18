@@ -24,7 +24,7 @@ namespace Services
             return _catalogRepository.FindClusterByCanonicalItemTitle(title);
         }
         
-        public Reservation CreateReservation(string canonItem, int quantityToReserve)
+        public void CreateReservation(string canonItem, int quantityToReserve)
         {
             Cluster cluster = GetClusterByCanonicalItemTitle(canonItem);
             ValidateClusterNotNull(cluster);
@@ -32,7 +32,6 @@ namespace Services
             Reservation reservation = Reservation.Create(cluster, quantityToReserve);
             _reservationRepository.Add(reservation);
 
-            return reservation;
         }
 
         private void ValidateClusterNotNull(Cluster cluster)

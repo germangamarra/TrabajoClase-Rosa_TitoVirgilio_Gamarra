@@ -64,8 +64,7 @@ public class Catalog
         Description = descripcion;
         
     }
-
-
+    
     public void AddItem(Item item)
     {
         _items.Add(item);

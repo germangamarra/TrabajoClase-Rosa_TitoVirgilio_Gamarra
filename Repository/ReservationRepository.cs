@@ -39,10 +39,5 @@ namespace Repository
 
             return reserva;
         }
-
-        public void SaveChanges()
-        {
-            _context.SaveChanges();
-        }
     }
 }

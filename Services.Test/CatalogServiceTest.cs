@@ -11,18 +11,14 @@ namespace Services.Test
     {
         private CatalogRepository _repoCatalog;
         private CatalogService _service;
-        private AuditService _auditService;
-        private SessionManager _sessionManager;
         private SqlContext sqlContext;
 
-        [TestInitialize]
+        [TestInitialize] 
         public void Setup()
         {
             sqlContext = SqlContextFactory.CreateInMemoryContext();
             _repoCatalog = new CatalogRepository(sqlContext);
-            _auditService = new AuditService();
-            _sessionManager = new SessionManager();
-            _service = new CatalogService(_repoCatalog, _sessionManager);
+            _service = new CatalogService(_repoCatalog);
 
        
             var catalog = new Catalog("Electrónica", "Productos tecnológicos");
@@ -261,8 +257,11 @@ namespace Services.Test
         [TestMethod]
         public void GetAllItemsFromCatalog_ShouldReturnItemsDto()
         {
-            var dto = new CatalogDTO { Title = "Electrónica" };
-            var result = _service.GetAllItemsFromCatalog(dto);
+            var catalog = new Catalog("Electrónica", "Descripción");
+            catalog.AddItem(new Item { Title = "Monitor", Brand = "MarcaA", Model = "M1", Description = "Desc", Category = "Cat", Price = 100.0, Stock = 5 });
+            catalog.AddItem(new Item { Title = "Teclado", Brand = "MarcaB", Model = "K1", Description = "Desc", Category = "Cat", Price = 50.0, Stock = 10 });
+
+            var result = _service.GetAllItemsFromCatalog(catalog);
 
             Assert.AreEqual(2, result.Count);
             Assert.IsTrue(result.Any(i => i.Title == "Monitor"));
