@@ -51,5 +51,20 @@ public class AuditoryRepositoryTests
         Assert.IsNotNull(result);
         Assert.AreEqual(0, result.Count);
     }
+    [TestMethod]
+    public void GetAuditories_ShouldReturnAllEntries()
+    {
+        var a1 = new Auditory { User = "U1", Action = "A1", Detail = "D1", Timestamp = DateTime.UtcNow };
+        var a2 = new Auditory { User = "U2", Action = "A2", Detail = "D2", Timestamp = DateTime.UtcNow.AddMinutes(1) };
+
+        _repo.addAuditory(a1);
+        _repo.addAuditory(a2);
+
+        var result = _repo.GetAuditories();
+
+        Assert.AreEqual(2, result.Count);
+        Assert.AreEqual("U1", result[0].User);
+        Assert.AreEqual("U2", result[1].User);
+    }
 
 }
