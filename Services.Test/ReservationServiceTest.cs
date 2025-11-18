@@ -150,15 +150,42 @@ namespace Services.Tests
         public void ReservaCreate_ShouldCreateValidReserva()
         {
             var catalog = new Catalog("C1", "Desc");
-            var item = CreateValidItem("Canon", catalog);
+            
+            var item = new Item
+            {
+                Title = "Canon",
+                Description = "Desc",
+                Brand = "Marca",
+                Model = "Modelo",
+                Category = "Categoria",
+                Stock = 5,
+                Price = 10,
+                Catalog = catalog  
+            };
+
+         
+            _context.Catalogs.Add(catalog);
+            _context.Items.Add(item);
+            _context.SaveChanges();
+
+          
             var cluster = new Cluster(catalog);
+            cluster.AddItemToCluster(item, cluster);   
             cluster.CanonicalItem = item;
 
+            catalog.Clusters.Add(cluster);
+
+        
+            _context.Clusters.Add(cluster);
+            _context.SaveChanges();
+
+         
             var reserva = Reserva.Create(cluster, 5);
 
             Assert.IsNotNull(reserva);
             Assert.AreEqual(cluster.Id, reserva.ClusterId);
             Assert.AreEqual(5, reserva.QuantityToReserve);
         }
+
     }
 }
