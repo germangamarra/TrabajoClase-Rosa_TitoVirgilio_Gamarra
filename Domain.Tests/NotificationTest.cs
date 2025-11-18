@@ -1,8 +1,4 @@
-namespace Domain.Tests;
-
-public class NotificationTest
-{
-    using System;
+using System;
 using Domain;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
@@ -20,30 +16,33 @@ namespace Domain.Tests
             "El stock del producto 'X' bajó por debajo del umbral";
 
         [TestMethod]
-        public void CreateLowStock_ValidData_CreatesNotificationWithExpectedState()
+        public void CreateLowStock_ValidData_CreatesNotification()
         {
-            var before = DateTime.UtcNow;
+            DateTime before = DateTime.UtcNow;
 
-            var n = Notification.CreateLowStock(
-                userId: ValidUserId,
-                itemId: ValidItemId,
-                message: ValidMessage,
-                stockAtCreation: ValidStock,
-                threshold: ValidThreshold);
+            Notification n = Notification.CreateLowStock(
+                ValidUserId,
+                ValidItemId,
+                ValidMessage,
+                ValidStock,
+                ValidThreshold
+            );
 
-            var after = DateTime.UtcNow;
+            DateTime after = DateTime.UtcNow;
 
-            // Assert
             Assert.AreEqual(ValidUserId, n.UserId);
             Assert.AreEqual(ValidItemId, n.ItemId);
             Assert.AreEqual(NotificationType.LowStock, n.Type);
             Assert.AreEqual(ValidMessage, n.Message);
             Assert.AreEqual(ValidStock, n.StockAtCreation);
             Assert.AreEqual(ValidThreshold, n.Threshold);
+            Assert.IsFalse(n.IsRead, "Una notificación debe crearse como no leída.");
 
-            Assert.IsFalse(n.IsRead, "Una notificación nueva debe crearse como no leída.");
-
-            Assert.IsTrue(n.CreatedAt >= before && n.CreatedAt <= after,
-                "CreatedAt debe inicializarse con la fecha actual (UTC).");
+            Assert.IsTrue(
+                n.CreatedAt >= before && n.CreatedAt <= after,
+                "CreatedAt debe ser la fecha actual en UTC."
+            );
         }
+
     }
+}
