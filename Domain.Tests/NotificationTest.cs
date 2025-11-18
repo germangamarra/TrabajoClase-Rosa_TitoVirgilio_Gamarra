@@ -43,6 +43,23 @@ namespace Domain.Tests
                 "CreatedAt debe ser la fecha actual en UTC."
             );
         }
+        
+        [TestMethod]
+        public void CreateLowStock_InvalidUserId_ThrowsException()
+        {
+            int invalidUserId = 0;
 
+            Assert.ThrowsException<ArgumentException>(
+                () => Notification.CreateLowStock(
+                    invalidUserId,
+                    ValidItemId,
+                    ValidMessage,
+                    ValidStock,
+                    ValidThreshold
+                )
+            );
+        }
+
+        
     }
 }
