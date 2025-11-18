@@ -43,5 +43,13 @@ public class AuditoryRepositoryTests
         Assert.AreEqual("TestDetail", stored[0].Detail);
     }
     
-    
+    [TestMethod]
+    public void GetAuditories_InitiallyEmpty_ShouldReturnEmpty()
+    {
+        var result = _repo.GetAuditories();
+
+        Assert.IsNotNull(result);
+        Assert.AreEqual(0, result.Count);
+    }
+
 }
