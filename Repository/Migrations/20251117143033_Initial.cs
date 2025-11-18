@@ -130,6 +130,30 @@ namespace Repository.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "Reservas",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    ClusterId = table.Column<int>(type: "int", nullable: false),
+                    CanonicalTitle = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    CanonicalImage = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    CanonicalPrice = table.Column<double>(type: "float", nullable: false),
+                    QuantityToReserve = table.Column<int>(type: "int", nullable: false),
+                    ClusterTotalStock = table.Column<int>(type: "int", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Reservas", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_Reservas_Cluster_ClusterId",
+                        column: x => x.ClusterId,
+                        principalTable: "Cluster",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "DeteccionResultados",
                 columns: table => new
                 {
@@ -203,6 +227,11 @@ namespace Repository.Migrations
                 table: "Items",
                 column: "ClusterId");
 
+            migrationBuilder.CreateIndex(
+                name: "IX_Reservas_ClusterId",
+                table: "Reservas",
+                column: "ClusterId");
+
             migrationBuilder.AddForeignKey(
                 name: "FK_Cluster_Items_CanonicalItemId",
                 table: "Cluster",
@@ -234,6 +263,9 @@ namespace Repository.Migrations
 
             migrationBuilder.DropTable(
                 name: "DeteccionResultados");
+
+            migrationBuilder.DropTable(
+                name: "Reservas");
 
             migrationBuilder.DropTable(
                 name: "Users");

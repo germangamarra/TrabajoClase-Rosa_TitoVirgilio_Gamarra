@@ -72,7 +72,7 @@ namespace Domain
          var canon = CanonicalItem;
          var members = ClusterItems.Where(i => i.Id != canon.Id).ToList();
 
-         // 🔹 Campo: Título
+   
          if (string.IsNullOrWhiteSpace(canon.Title))
          {
              var mejorTitulo = members
@@ -83,7 +83,7 @@ namespace Domain
              canon.Title = mejorTitulo;
          }
 
-         // 🔹 Campo: Marca
+    
          if (string.IsNullOrWhiteSpace(canon.Brand))
          {
              var mejorMarca = members
@@ -94,7 +94,7 @@ namespace Domain
              canon.Brand = mejorMarca;
          }
 
-         // 🔹 Campo: Modelo
+  
          if (string.IsNullOrWhiteSpace(canon.Model))
          {
              var mejorModelo = members
@@ -105,7 +105,7 @@ namespace Domain
              canon.Model = mejorModelo;
          }
 
-         // 🔹 Campo: Descripción
+     
          if (string.IsNullOrWhiteSpace(canon.Description))
          {
              var mejorDescripcion = members
@@ -116,7 +116,7 @@ namespace Domain
              canon.Description = mejorDescripcion;
          }
 
-         // 🔹 Campo: Categoría
+
          if (string.IsNullOrWhiteSpace(canon.Category))
          {
              var mejorCategoria = members

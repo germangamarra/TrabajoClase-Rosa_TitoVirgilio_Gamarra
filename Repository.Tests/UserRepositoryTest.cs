@@ -27,7 +27,7 @@ public class UserRepositoryTest
         }
         catch
         {
-            // Ignorar si no existe Clear\(\)
+ 
         }
 
         repo = null;
@@ -152,12 +152,10 @@ public class UserRepositoryTest
     [TestMethod]
     public void UpdateUser_LastAdminChangingRole_ShouldThrowException()
     {
-
-        // Agregar el admin que vamos a testear antes de eliminar el por defecto
+        
         var admin = new User("Admin","A","admin2@admin.com", DateTime.Now, "Abc123!@", Role.Admin);
         repo.Add(admin);
-
-        // Ahora sí eliminar el admin por defecto
+        
         var defaultAdmin = repo.Find("admin@admin.com");
         repo.DeleteUser(defaultAdmin.Email);
 
@@ -186,7 +184,7 @@ public class UserRepositoryTest
     [TestMethod]
     public void CountAdmins_ShouldReturnCorrectNumber()
     {
-        Assert.AreEqual(1, repo.CountAdmins()); // admin original
+        Assert.AreEqual(1, repo.CountAdmins()); 
 
         var admin2 = new User("Admin2","B","admin2@mail.com", DateTime.Now, "Pass123!@", Role.Admin);
         repo.Add(admin2);

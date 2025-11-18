@@ -16,6 +16,8 @@ public class SqlContext : DbContext
     public DbSet<Config> Configs { get; set; }
 
     
+    public DbSet<Reserva> Reservas { get; set; }
+    
     public SqlContext(DbContextOptions<SqlContext> options) : base(options)
     {
        
