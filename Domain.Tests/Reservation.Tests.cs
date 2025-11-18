@@ -7,7 +7,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Domain;
 
 [TestClass]
-public class ReservaTests
+public class ReservationTests
 {
     private Catalog BuildCatalog()
     {
@@ -64,7 +64,7 @@ public class ReservaTests
         var quantityToReserve = 5;
 
 
-        var reserva = Reserva.Create(cluster, quantityToReserve);
+        var reserva = Reservation.Create(cluster, quantityToReserve);
 
         Assert.AreEqual(quantityToReserve, reserva.QuantityToReserve,
             "QuantityToReserve should be stored as given.");
@@ -88,11 +88,11 @@ public class ReservaTests
         var cluster = BuildCluster(new[] { 3, 7 });
         
         Assert.ThrowsException<ArgumentException>(
-            () => Reserva.Create(cluster, 0),
+            () => Reservation.Create(cluster, 0),
             "Creating a reservation with quantity 0 should not be allowed.");
 
         Assert.ThrowsException<ArgumentException>(
-            () => Reserva.Create(cluster, -1),
+            () => Reservation.Create(cluster, -1),
             "Creating a reservation with a negative quantity should not be allowed.");
     }
     
@@ -103,7 +103,7 @@ public class ReservaTests
         var quantityToReserve = 6;
         
         Assert.ThrowsException<ArgumentException>(
-            () => Reserva.Create(cluster, quantityToReserve),
+            () => Reservation.Create(cluster, quantityToReserve),
             "Creating a reservation with quantity greater than total cluster stock should not be allowed.");
     }
     [TestMethod]
@@ -126,7 +126,7 @@ public class ReservaTests
 
         var quantityToReserve = 4;
 
-        var reserva = Reserva.Create(cluster, quantityToReserve);
+        var reserva = Reservation.Create(cluster, quantityToReserve);
 
         
         Assert.AreSame(cluster, reserva.Cluster,

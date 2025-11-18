@@ -2,26 +2,26 @@ namespace Domain.Tests;
 using Domain;
 
 [TestClass]
-public class DeteccionResultadoTests
+public class DetecResultTests
 {
     [TestMethod]
     public void Classification_ShouldBeSuggestedDuplicate()
     {
-        var dr = new DeteccionResultado { Score = 0.8 };
+        var dr = new DetecResult { Score = 0.8 };
         Assert.AreEqual("Duplicado sugerido", dr.Clasificacion);
     }
 
     [TestMethod]
     public void Classification_ShouldBePossibleDuplicate()
     {
-        var dr = new DeteccionResultado { Score = 0.65 };
+        var dr = new DetecResult { Score = 0.65 };
         Assert.AreEqual("Posible duplicado", dr.Clasificacion);
     }
 
     [TestMethod]
     public void Classification_ShouldBeNoRelation()
     {
-        var dr = new DeteccionResultado { Score = 0.5 };
+        var dr = new DetecResult { Score = 0.5 };
         Assert.AreEqual("Sin relación", dr.Clasificacion);
     }
 
@@ -29,7 +29,7 @@ public class DeteccionResultadoTests
     [ExpectedException(typeof(NotImplementedException))]
     public void Classification_Set_ShouldThrowException()
     {
-        var dr = new DeteccionResultado();
+        var dr = new DetecResult();
         dr.Clasificacion = "something";
     }
 
@@ -40,14 +40,14 @@ public class DeteccionResultadoTests
         var item1 = new Item { Id = 1 };
         var item2 = new Item { Id = 2 };
 
-        var dr1 = new DeteccionResultado
+        var dr1 = new DetecResult
         {
             Catalogo = catalog,
             Item1 = item1,
             Item2 = item2
         };
 
-        var dr2 = new DeteccionResultado
+        var dr2 = new DetecResult
         {
             Catalogo = catalog,
             Item1 = item1,
@@ -65,14 +65,14 @@ public class DeteccionResultadoTests
         var item1 = new Item { Id = 1 };
         var item2 = new Item { Id = 2 };
 
-        var dr1 = new DeteccionResultado
+        var dr1 = new DetecResult
         {
             Catalogo = catalog1,
             Item1 = item1,
             Item2 = item2
         };
 
-        var dr2 = new DeteccionResultado
+        var dr2 = new DetecResult
         {
             Catalogo = catalog2,
             Item1 = item1,
@@ -89,14 +89,14 @@ public class DeteccionResultadoTests
         var item1 = new Item { Id = 1 };
         var item2 = new Item { Id = 2 };
 
-        var dr1 = new DeteccionResultado
+        var dr1 = new DetecResult
         {
             Catalogo = catalog,
             Item1 = item1,
             Item2 = item2
         };
 
-        var dr2 = new DeteccionResultado
+        var dr2 = new DetecResult
         {
             Catalogo = catalog,
             Item1 = item1,
@@ -113,7 +113,7 @@ public class DeteccionResultadoTests
         var item1 = new Item { Id = 1 };
         var item2 = new Item { Id = 2 };
 
-        var result1 = new DeteccionResultado
+        var result1 = new DetecResult
         {
             Catalogo = catalog,
             Item1 = item1,
@@ -125,7 +125,7 @@ public class DeteccionResultadoTests
             Score = 0.85
         };
 
-        var result2 = new DeteccionResultado
+        var result2 = new DetecResult
         {
             Catalogo = catalog,
             Item1 = item1,
@@ -137,7 +137,7 @@ public class DeteccionResultadoTests
             Score = 0.85
         };
 
-        var result3 = new DeteccionResultado
+        var result3 = new DetecResult
         {
             Catalogo = new Catalog("Cat2", "Desc2"),
             Item1 = new Item { Id = 3 },
@@ -159,7 +159,7 @@ public class DeteccionResultadoTests
     [TestMethod]
     public void NumericProperties_ShouldAssignAndReadCorrectly()
     {
-        var result = new DeteccionResultado();
+        var result = new DetecResult();
         result.J_Titulo = 1.0;
         result.J_Desc = 2.0;
         result.Marca_Eq = 3;

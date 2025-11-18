@@ -1,5 +1,5 @@
 namespace Domain;
-public class DeteccionResultado
+public class DetecResult
 
 {
     public int Id { get; set; }  
@@ -19,9 +19,9 @@ public class DeteccionResultado
     public int Modelo_Eq { get; set; }
     public double Score { get; set; }
 
-    public DeteccionResultado() { }
+    public DetecResult() { }
     
-    protected DeteccionResultado(DeteccionResultado other)
+    protected DetecResult(DetecResult other)
     {
         Catalogo = other.Catalogo;
         Item1 = other.Item1;
@@ -47,7 +47,7 @@ public class DeteccionResultado
     
     public override bool Equals(object obj)
     {
-        if (obj is DeteccionResultado other)
+        if (obj is DetecResult other)
         {
             return Catalogo?.Title == other.Catalogo?.Title &&
                    Item1?.Id == other.Item1?.Id &&

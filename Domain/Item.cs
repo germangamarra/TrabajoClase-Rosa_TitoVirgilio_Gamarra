@@ -11,8 +11,8 @@ public class Item
     private const int MaxDescriptionLength = 400;
     private const int MaxCategoryLength = 40;
     
-    public ICollection<DeteccionResultado> DeteccionesComoItem1 { get; set; } = new List<DeteccionResultado>();
-    public ICollection<DeteccionResultado> DeteccionesComoItem2 { get; set; } = new List<DeteccionResultado>();
+    public ICollection<DetecResult> DeteccionesComoItem1 { get; set; } = new List<DetecResult>();
+    public ICollection<DetecResult> DeteccionesComoItem2 { get; set; } = new List<DetecResult>();
     public int Id { get; set; }
     
     public int CatalogId { get; set; }

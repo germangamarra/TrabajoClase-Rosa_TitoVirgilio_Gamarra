@@ -2,7 +2,7 @@ using System;
 
 namespace Domain
 {
-    public class Auditory
+    public class Audit
     {
         public DateTime Timestamp { get; set; }
         public string User { get; set; }

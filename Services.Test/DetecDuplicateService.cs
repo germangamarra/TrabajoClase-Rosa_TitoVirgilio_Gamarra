@@ -100,7 +100,7 @@ namespace Services.Test
             _catalogRepo.Update(_catalogEntity);
 
             // Simulamos manualmente una detección
-            var detect = new DeteccionResultado
+            var detect = new DetecResult
             {
                 Catalogo = _catalogEntity,
                 Item1 = item1,

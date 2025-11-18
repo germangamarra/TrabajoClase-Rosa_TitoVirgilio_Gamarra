@@ -10,13 +10,13 @@ public class AuditoryRepository
         _context = context ?? throw new ArgumentNullException(nameof(context));
     }
     
-    public void addAuditory(Auditory auditory)
+    public void addAuditory(Audit audit)
     {
-        _context.Auditories.Add(auditory);
+        _context.Auditories.Add(audit);
         _context.SaveChanges();
     }
     
-    public List<Auditory> GetAuditories()
+    public List<Audit> GetAuditories()
     {
         return _context.Auditories.ToList();
     }

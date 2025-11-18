@@ -72,18 +72,18 @@ namespace Services.Tests
             int quantityToReserve = 5;
 
             // Act
-            Reserva reserva = _reservationService.CreateReservation(cluster, quantityToReserve);
+            Reservation reservation = _reservationService.CreateReservation(cluster, quantityToReserve);
 
             // Assert
-            Assert.IsNotNull(reserva, "Reservation should not be null.");
-            Assert.AreEqual(cluster, reserva.Cluster, "Reservation should reference the passed cluster.");
-            Assert.AreEqual(quantityToReserve, reserva.QuantityToReserve, "QuantityToReserve should match requested quantity.");
-            Assert.AreEqual(10, reserva.ClusterTotalStock, "ClusterTotalStock should be the sum of item stocks (3 + 7).");
+            Assert.IsNotNull(reservation, "Reservation should not be null.");
+            Assert.AreEqual(cluster, reservation.Cluster, "Reservation should reference the passed cluster.");
+            Assert.AreEqual(quantityToReserve, reservation.QuantityToReserve, "QuantityToReserve should match requested quantity.");
+            Assert.AreEqual(10, reservation.ClusterTotalStock, "ClusterTotalStock should be the sum of item stocks (3 + 7).");
 
             Assert.AreEqual(1, _fakeReservationRepository.SavedReservations.Count,
                 "Repository should have exactly one saved reservation.");
 
-            Assert.AreSame(reserva, _fakeReservationRepository.SavedReservations[0],
+            Assert.AreSame(reservation, _fakeReservationRepository.SavedReservations[0],
                 "The saved reservation should be the same instance returned by the service.");
         }
 
@@ -119,21 +119,21 @@ namespace Services.Tests
 
     internal class FakeReservationRepository : ReservationRepository
     {
-        private readonly List<Reserva> _savedReservations = new List<Reserva>();
+        private readonly List<Reservation> _savedReservations = new List<Reservation>();
 
-        public IList<Reserva> SavedReservations
+        public IList<Reservation> SavedReservations
         {
             get { return _savedReservations.AsReadOnly(); }
         }
 
-        public void Add(Reserva reserva)
+        public void Add(Reservation reservation)
         {
-            if (reserva == null)
+            if (reservation == null)
             {
-                throw new ArgumentNullException(nameof(reserva));
+                throw new ArgumentNullException(nameof(reservation));
             }
 
-            _savedReservations.Add(reserva);
+            _savedReservations.Add(reservation);
         }
     }
 }
