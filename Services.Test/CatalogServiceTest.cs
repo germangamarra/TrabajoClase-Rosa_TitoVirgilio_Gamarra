@@ -11,8 +11,6 @@ namespace Services.Test
     {
         private CatalogRepository _repoCatalog;
         private CatalogService _service;
-        private AuditService _auditService;
-        private SessionManager _sessionManager;
         private SqlContext sqlContext;
 
         [TestInitialize]
@@ -20,9 +18,7 @@ namespace Services.Test
         {
             sqlContext = SqlContextFactory.CreateInMemoryContext();
             _repoCatalog = new CatalogRepository(sqlContext);
-            _auditService = new AuditService();
-            _sessionManager = new SessionManager();
-            _service = new CatalogService(_repoCatalog, _sessionManager);
+            _service = new CatalogService(_repoCatalog);
 
        
             var catalog = new Catalog("Electrónica", "Productos tecnológicos");
