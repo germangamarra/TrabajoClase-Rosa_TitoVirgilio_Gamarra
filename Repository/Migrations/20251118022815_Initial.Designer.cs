@@ -12,7 +12,11 @@ using Repository;
 namespace Repository.Migrations
 {
     [DbContext(typeof(SqlContext))]
+<<<<<<<< HEAD:Repository/Migrations/20251118022815_Initial.Designer.cs
     [Migration("20251118022815_Initial")]
+========
+    [Migration("20251118180855_Initial")]
+>>>>>>>> 5f56f22ffca01e1c558a26461e3f9eeaf16eeccb:Repository/Migrations/20251118180855_Initial.Designer.cs
     partial class Initial
     {
         /// <inheritdoc />

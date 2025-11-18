@@ -56,6 +56,11 @@ public class SessionManager
         return _currentUser?.Email ?? "anonimo@mail.com";
     }
 
+    public bool IsRevisor()
+    {
+        return _currentUser != null && _currentUser.Role == Role.Revisor;
+    }
+
     public UserDTO? GetCurrentUser()
     {
         return _currentUser;
