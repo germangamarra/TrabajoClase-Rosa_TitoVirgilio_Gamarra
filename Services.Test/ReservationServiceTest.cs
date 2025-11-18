@@ -12,7 +12,21 @@ namespace Services.Tests
         private CatalogRepository _catalogRepo = null!;
         private ReservationService _service = null!;
 
-
+        private Item CreateValidItem(string title, Catalog catalog)
+        {
+            return new Item
+            {
+                Title = title,
+                Description = "Desc",
+                Brand = "Marca",
+                Model = "Modelo",
+                Category = "Categoria",
+                Price = 100,
+                Stock = 10,
+                Catalog = catalog
+            };
+        }
+        
         [TestInitialize]
         public void Setup()
         {
@@ -104,6 +118,47 @@ namespace Services.Tests
             Assert.ThrowsException<ArgumentNullException>(() =>
                 _service.CreateReservation("Algo", 5));
         }
+        [TestMethod]
+        public void CreateReservation_MultipleReservations_ShouldStoreAll()
+        {
+            var catalog = new Catalog("C1", "Desc");
+            var item = CreateValidItem("CanonTest", catalog);
 
+            _context.Catalogs.Add(catalog);
+            _context.Items.Add(item);
+            _context.SaveChanges();
+
+            var cluster = new Cluster(catalog);
+            cluster.AddItemToCluster(item, cluster);
+            cluster.CanonicalItem = item;
+
+            catalog.Clusters.Add(cluster);
+            _context.Clusters.Add(cluster);
+            _context.SaveChanges();
+
+            _service.CreateReservation("CanonTest", 3);
+            _service.CreateReservation("CanonTest", 7);
+
+            var all = _context.Reservas.ToList();
+
+            Assert.AreEqual(2, all.Count);
+            Assert.AreEqual(3, all[0].QuantityToReserve);
+            Assert.AreEqual(7, all[1].QuantityToReserve);
+        }
+
+        [TestMethod]
+        public void ReservaCreate_ShouldCreateValidReserva()
+        {
+            var catalog = new Catalog("C1", "Desc");
+            var item = CreateValidItem("Canon", catalog);
+            var cluster = new Cluster(catalog);
+            cluster.CanonicalItem = item;
+
+            var reserva = Reserva.Create(cluster, 5);
+
+            Assert.IsNotNull(reserva);
+            Assert.AreEqual(cluster.Id, reserva.ClusterId);
+            Assert.AreEqual(5, reserva.QuantityToReserve);
+        }
     }
 }
