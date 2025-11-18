@@ -3,7 +3,7 @@ using System.Linq;
 
 namespace Domain
 {
-    public class Reserva
+    public class Reservation
     {
         public int Id { get; set; }
 
@@ -17,11 +17,11 @@ namespace Domain
         public int ClusterTotalStock { get; set; }
 
    
-        protected Reserva()
+        protected Reservation()
         {
         }
 
-        private Reserva(
+        private Reservation(
             Cluster cluster,
             string canonicalTitle,
             string? canonicalImage,
@@ -39,7 +39,7 @@ namespace Domain
             ClusterTotalStock = clusterTotalStock;
         }
 
-        public static Reserva Create(Cluster cluster, int quantityToReserve)
+        public static Reservation Create(Cluster cluster, int quantityToReserve)
         {
             ValidateClusterNotNull(cluster);
             ValidateQuantityPositive(quantityToReserve);
@@ -60,7 +60,7 @@ namespace Domain
 
             cluster.StockTotal = totalStock;
 
-            return new Reserva(
+            return new Reservation(
                 cluster,
                 canonicalTitle,
                 canonicalImage,

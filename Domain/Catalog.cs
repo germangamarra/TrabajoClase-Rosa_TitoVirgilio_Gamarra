@@ -9,7 +9,7 @@ public class Catalog
     private List<Item> _items = new List<Item>();
     public List<Cluster> Clusters { get; } = new();
 
-    public ICollection<DeteccionResultado> DeteccionResultados { get; set; } = new List<DeteccionResultado>();
+    public ICollection<DetecResult> DeteccionResultados { get; set; } = new List<DetecResult>();
 
     public string Title
     {

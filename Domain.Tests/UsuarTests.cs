@@ -3,7 +3,7 @@ namespace Domain.Tests;
 using Domain;
 
 [TestClass]
-public class UsuarioTests
+public class UsuarTests
 {
     [TestMethod]
     public void CreateUser_WithValidData_ShouldCreateSuccessfully()

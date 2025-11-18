@@ -7,7 +7,7 @@ namespace Services;
 
 public class DetecDuplicateService
 {
-    private readonly DeteccionDuplicado _detector = new DeteccionDuplicado();
+    private readonly DetecDuplicate _detector = new DetecDuplicate();
     private readonly DeteccionRepository _repo;
     private readonly HashSet<int> _descartados = new();
     private readonly CatalogRepository _catalogRepo;
@@ -37,7 +37,7 @@ public class DetecDuplicateService
                    {
                     var (itemA, itemB, clasificacion,titulo, desc, marca, modelo, score) = _detector.DeteccionDuplicados(items[i], items[j]);
                   
-                    var resultado = new DeteccionResultado
+                    var resultado = new DetecResult
                     {
                         Catalogo = catalogo,
                         Item1 = itemA,

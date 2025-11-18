@@ -16,20 +16,20 @@ namespace Repository
             _context = context;
         }
 
-        public void Add(Reserva reserva)
+        public void Add(Reservation reservation)
         {
-            if (reserva == null)
+            if (reservation == null)
             {
-                throw new ArgumentNullException(nameof(reserva));
+                throw new ArgumentNullException(nameof(reservation));
             }
 
-            _context.Reservas.Add(reserva);
+            _context.Reservas.Add(reservation);
             _context.SaveChanges();
         }
 
-        public Reserva? GetById(int id)
+        public Reservation? GetById(int id)
         {
-            Reserva? reserva =
+            Reservation? reserva =
                 _context.Reservas
                     .Include(r => r.Cluster)
                     .ThenInclude(c => c.ClusterItems)

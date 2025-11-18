@@ -87,11 +87,11 @@ namespace Repository.Tests
             context.Catalogs.Add(catalog);
             context.SaveChanges();
 
-            Reserva reserva = Reserva.Create(cluster, 5);
-            reserva.Id = 100; 
+            Reservation reservation = Reservation.Create(cluster, 5);
+            reservation.Id = 100; 
 
             
-            repository.Add(reserva);
+            repository.Add(reservation);
 
           
             int count = context.Reservas.Count();
@@ -109,16 +109,16 @@ namespace Repository.Tests
             context.Catalogs.Add(catalog);
             context.SaveChanges();
 
-            Reserva reserva = Reserva.Create(cluster, 5);
-            reserva.Id = 200;
+            Reservation reservation = Reservation.Create(cluster, 5);
+            reservation.Id = 200;
 
-            context.Reservas.Add(reserva);
+            context.Reservas.Add(reservation);
             context.SaveChanges();
 
             ReservationRepository repository = new ReservationRepository(context);
 
         
-            Reserva loaded = repository.GetById(200);
+            Reservation loaded = repository.GetById(200);
 
       
             Assert.IsNotNull(loaded, "Reservation should be found by Id.");
@@ -136,7 +136,7 @@ namespace Repository.Tests
             ReservationRepository repository = new ReservationRepository(context);
 
         
-            Reserva loaded = repository.GetById(999);
+            Reservation loaded = repository.GetById(999);
 
  
             Assert.IsNull(loaded, "Non existing reservation Id should return null.");

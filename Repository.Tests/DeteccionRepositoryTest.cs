@@ -31,7 +31,7 @@ public class DeteccionRepositoryTest
     [TestMethod]
     public void SaveDetection_ShouldAddElement()
     {
-        var resultado = new DeteccionResultado
+        var resultado = new DetecResult
         {
             Catalogo = new Catalog("CatA", "DescA"),
             Item1 = new Item { Id = 1 },
@@ -52,7 +52,7 @@ public class DeteccionRepositoryTest
     public void DeleteDetection_ShouldRemoveElement()
     {
         
-        var resultado = new DeteccionResultado
+        var resultado = new DetecResult
         {
             Catalogo = new Catalog("CatB", "DescB"),
             Item1 = new Item { Id = 3 },
@@ -74,7 +74,7 @@ public class DeteccionRepositoryTest
     public void CleanDetect_ShouldRemoveAllElements()
     {
 
-        var resultado1 = new DeteccionResultado
+        var resultado1 = new DetecResult
         {
             Catalogo = new Catalog("Cat1", "Desc1"),
             Item1 = new Item { Id = 1 },
@@ -86,7 +86,7 @@ public class DeteccionRepositoryTest
             Score = 0.85
         };
 
-        var resultado2 = new DeteccionResultado
+        var resultado2 = new DetecResult
         {
             Catalogo = new Catalog("Cat2", "Desc2"),
             Item1 = new Item { Id = 3 },

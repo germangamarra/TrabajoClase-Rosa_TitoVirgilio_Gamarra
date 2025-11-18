@@ -16,7 +16,7 @@ namespace Services
 
         public void Register(string user, string action, string detail)
         {
-            var entry = new Auditory
+            var entry = new Audit
             {
                 Timestamp = DateTime.UtcNow,
                 User = user,
@@ -28,7 +28,7 @@ namespace Services
             Console.WriteLine(entry.ToString());
         }
 
-        public IEnumerable<Auditory> GetLogs()
+        public IEnumerable<Audit> GetLogs()
         {
             return _auditoryRepository.GetAuditories();
         }

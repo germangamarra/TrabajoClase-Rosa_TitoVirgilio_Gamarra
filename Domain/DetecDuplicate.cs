@@ -10,12 +10,12 @@ using Lucene.Net.Tartarus.Snowball.Ext;
 
 namespace Domain
 {
-    public class DeteccionDuplicado
+    public class DetecDuplicate
     {
         
         private static readonly CharArraySet StopWordsES = SpanishAnalyzer.DefaultStopSet;
 
-        public DeteccionDuplicado() { }
+        public DetecDuplicate() { }
 
         double T_alert = 0.60; 
         double T_dup   = 0.75; 

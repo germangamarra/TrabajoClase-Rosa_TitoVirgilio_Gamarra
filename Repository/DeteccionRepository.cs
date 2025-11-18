@@ -11,7 +11,7 @@ public class DeteccionRepository
 
 
 
-    public void SaveDetection(DeteccionResultado result)
+    public void SaveDetection(DetecResult result)
     {
         if (result == null) throw new ArgumentNullException(nameof(result));
 
@@ -35,7 +35,7 @@ public class DeteccionRepository
         }
     }
 
-    public List<DeteccionResultado> GetAllDetects()
+    public List<DetecResult> GetAllDetects()
     {
         return _context.DeteccionResultados
             .Include(d => d.Item1)
@@ -49,7 +49,7 @@ public class DeteccionRepository
         return _context.DeteccionResultados.Any(d => d.Item1.Id == id || d.Item2.Id == id);
     }
 
-    public void DeleteDetection(DeteccionResultado result)
+    public void DeleteDetection(DetecResult result)
     {
         _context.DeteccionResultados.Remove(result);
         _context.SaveChanges();

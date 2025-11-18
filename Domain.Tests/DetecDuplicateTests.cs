@@ -2,14 +2,14 @@
 namespace Domain.Tests
 {
     [TestClass]
-    public class DeteccionDuplicadoTests
+    public class DetecDuplicateTests
     {
-        private DeteccionDuplicado _dup;
+        private DetecDuplicate _dup;
 
         [TestInitialize]
         public void SetUp()
         {
-            _dup = new DeteccionDuplicado();
+            _dup = new DetecDuplicate();
         }
         [TestMethod]
         public void NormaliceText_Lowers_RemovesAccents_Punctuation_And_CollapsesSpaces()
