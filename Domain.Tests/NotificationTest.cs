@@ -75,5 +75,23 @@ namespace Domain.Tests
                 )
             );
         }
+        [DataTestMethod]
+        [DataRow(null)]
+        [DataRow("")]
+        [DataRow("   ")]
+        public void CreateLowStock_InvalidMessage_ThrowsException(string invalidMessage)
+        {
+            Assert.ThrowsException<ArgumentException>(
+                () => Notification.CreateLowStock(
+                    ValidUserId,
+                    ValidItemId,
+                    invalidMessage,
+                    ValidStock,
+                    ValidThreshold
+                )
+            );
+        }
+        
+        
     }
 }
