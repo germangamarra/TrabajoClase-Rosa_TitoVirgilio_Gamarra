@@ -109,6 +109,24 @@ namespace Domain.Tests
 
             Assert.IsTrue(notif.IsRead);
         }
+        
+        [TestMethod]
+        public void MarkAsRead_MultipleCalls_KeepsIsReadTrue()
+        {
+            Notification notif = Notification.CreateLowStock(
+                ValidUserId,
+                ValidItemId,
+                ValidMessage,
+                ValidStock,
+                ValidThreshold
+            );
+
+            notif.MarkAsRead();
+            notif.MarkAsRead();
+            notif.MarkAsRead();
+
+            Assert.IsTrue(notif.IsRead);
+        }
 
     }
 }
