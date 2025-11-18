@@ -127,6 +127,20 @@ namespace Domain.Tests
 
             Assert.IsTrue(notif.IsRead);
         }
+        
+        [TestMethod]
+        public void CreateLowStock_AlwaysSetsTypeToLowStock()
+        {
+            Notification notif = Notification.CreateLowStock(
+                ValidUserId,
+                ValidItemId,
+                ValidMessage,
+                ValidStock,
+                ValidThreshold
+            );
+
+            Assert.AreEqual(NotificationType.LowStock, notif.Type);
+        }
 
     }
 }
