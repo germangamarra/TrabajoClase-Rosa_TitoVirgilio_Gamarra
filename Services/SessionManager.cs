@@ -8,7 +8,14 @@ public class SessionManager
 {
     
     private UserDTO _currentUser;
+
+    private bool _lowStockNotification;
     
+    public bool LowStockNotificationsInitialized
+    {
+        get { return _lowStockNotification; }
+        set { _lowStockNotification = value; }
+    }
     
     public void Login(UserDTO user)
     {
@@ -65,4 +72,10 @@ public class SessionManager
     {
         return _currentUser;
     }
+    
+    public void SetLowStockNotificationFlag(bool flag)
+    {
+        _lowStockNotification = flag;
+    }
+    
 }

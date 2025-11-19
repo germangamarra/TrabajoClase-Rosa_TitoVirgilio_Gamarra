@@ -12,11 +12,7 @@ using Repository;
 namespace Repository.Migrations
 {
     [DbContext(typeof(SqlContext))]
-<<<<<<<< HEAD:Repository/Migrations/20251118022815_Initial.Designer.cs
-    [Migration("20251118022815_Initial")]
-========
-    [Migration("20251118180855_Initial")]
->>>>>>>> 5f56f22ffca01e1c558a26461e3f9eeaf16eeccb:Repository/Migrations/20251118180855_Initial.Designer.cs
+    [Migration("20251119050918_Initial")]
     partial class Initial
     {
         /// <inheritdoc />
@@ -91,6 +87,10 @@ namespace Repository.Migrations
 
                     b.Property<int?>("CatalogId")
                         .HasColumnType("int");
+
+                    b.Property<string>("OwnerUserID")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("StockTotal")
                         .HasColumnType("int");
@@ -227,6 +227,36 @@ namespace Repository.Migrations
                     b.HasIndex("ClusterId");
 
                     b.ToTable("Items");
+                });
+
+            modelBuilder.Entity("Domain.Notification", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsRead")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("ItemId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("itemTitle")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Notifications");
                 });
 
             modelBuilder.Entity("Domain.Reserva", b =>

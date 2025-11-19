@@ -10,7 +10,7 @@ namespace Domain
         public string Detail { get; set; }
         
         public int Id  { get; set; }
-        public override string ToString()
+        public override string ToString() 
         {
             return $"{Timestamp:O} | {User} | {Action} | {Detail}";
         }

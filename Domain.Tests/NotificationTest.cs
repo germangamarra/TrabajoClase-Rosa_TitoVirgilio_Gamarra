@@ -1,16 +1,13 @@
-using System;
-using Domain;
-using Microsoft.VisualStudio.TestTools.UnitTesting;
-
 namespace Domain.Tests
+
 {
     [TestClass]
     public class NotificationTests
     {
-        private const int ValidUserId = 10;
+        private const string ValidUserId = "mail@MailAddress.com";
         private const int ValidItemId = 5;
-        private const int ValidStock = 80;
-        private const int ValidThreshold = 100;
+        private const string ValidItemTitle = "title";
+   
 
         private const string ValidMessage =
             "El stock del producto 'X' bajó por debajo del umbral";
@@ -23,19 +20,14 @@ namespace Domain.Tests
             Notification n = Notification.CreateLowStock(
                 ValidUserId,
                 ValidItemId,
-                ValidMessage,
-                ValidStock,
-                ValidThreshold
+                ValidItemTitle
             );
 
             DateTime after = DateTime.UtcNow;
 
             Assert.AreEqual(ValidUserId, n.UserId);
             Assert.AreEqual(ValidItemId, n.ItemId);
-            Assert.AreEqual(NotificationType.LowStock, n.Type);
-            Assert.AreEqual(ValidMessage, n.Message);
-            Assert.AreEqual(ValidStock, n.StockAtCreation);
-            Assert.AreEqual(ValidThreshold, n.Threshold);
+          
             Assert.IsFalse(n.IsRead, "Una notificación debe crearse como no leída.");
 
             Assert.IsTrue(
@@ -47,15 +39,13 @@ namespace Domain.Tests
         [TestMethod]
         public void CreateLowStock_InvalidUserId_ThrowsException()
         {
-            int invalidUserId = 0;
+            string invalidUserId = "";
 
             Assert.ThrowsException<ArgumentException>(
                 () => Notification.CreateLowStock(
                     invalidUserId,
                     ValidItemId,
-                    ValidMessage,
-                    ValidStock,
-                    ValidThreshold
+                    ValidItemTitle
                 )
             );
         }
@@ -69,25 +59,7 @@ namespace Domain.Tests
                 () => Notification.CreateLowStock(
                     ValidUserId,
                     invalidItemId,
-                    ValidMessage,
-                    ValidStock,
-                    ValidThreshold
-                )
-            );
-        }
-        [DataTestMethod]
-        [DataRow(null)]
-        [DataRow("")]
-        [DataRow("   ")]
-        public void CreateLowStock_InvalidMessage_ThrowsException(string invalidMessage)
-        {
-            Assert.ThrowsException<ArgumentException>(
-                () => Notification.CreateLowStock(
-                    ValidUserId,
-                    ValidItemId,
-                    invalidMessage,
-                    ValidStock,
-                    ValidThreshold
+                    ValidItemTitle
                 )
             );
         }
@@ -98,9 +70,7 @@ namespace Domain.Tests
             Notification notif = Notification.CreateLowStock(
                 ValidUserId,
                 ValidItemId,
-                ValidMessage,
-                ValidStock,
-                ValidThreshold
+                ValidItemTitle
             );
 
             Assert.IsFalse(notif.IsRead, "La notificación debe iniciar como no leída.");
@@ -116,10 +86,7 @@ namespace Domain.Tests
             Notification notif = Notification.CreateLowStock(
                 ValidUserId,
                 ValidItemId,
-                ValidMessage,
-                ValidStock,
-                ValidThreshold
-            );
+                ValidItemTitle);
 
             notif.MarkAsRead();
             notif.MarkAsRead();
@@ -128,19 +95,5 @@ namespace Domain.Tests
             Assert.IsTrue(notif.IsRead);
         }
         
-        [TestMethod]
-        public void CreateLowStock_AlwaysSetsTypeToLowStock()
-        {
-            Notification notif = Notification.CreateLowStock(
-                ValidUserId,
-                ValidItemId,
-                ValidMessage,
-                ValidStock,
-                ValidThreshold
-            );
-
-            Assert.AreEqual(NotificationType.LowStock, notif.Type);
-        }
-
     }
 }

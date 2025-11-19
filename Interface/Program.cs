@@ -29,6 +29,8 @@ builder.Services.AddScoped<ReservationRepository>();
 builder.Services.AddScoped<ReservationService>();
 builder.Services.AddScoped<ConfigRepository>();
 builder.Services.AddScoped<ConfigService>();
+builder.Services.AddScoped<NotificatoionRepository>();
+builder.Services.AddScoped<NotificationService>();
 
 
 var app = builder.Build();

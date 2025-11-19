@@ -358,12 +358,10 @@ public class CatalogService
     }
     public List<ItemDTO> ObtainCanonicalItemsFromClusters(CatalogDTO catalogDto)
     {
-        // Este método DEBE validarse desde el principio
         Catalog? catalog = _catalogRepository.FindByTitle(catalogDto.Title);
         if (catalog == null)
             throw new ArgumentException($"El catálogo '{catalogDto.Title}' no existe.");
-
-        // Catálogo vacío = OK, no excepción
+        
         if (catalog.Items == null || catalog.Items.Count == 0)
             return new List<ItemDTO>();
 
@@ -378,5 +376,46 @@ public class CatalogService
                 return new ItemDTO(i);
             })
             .ToList();
+    }
+    
+    public List<ItemDTO> GetAllCanonincalItemsFromAllCatalogs()
+    {
+        List<Catalog> catalogs = _catalogRepository.GetCatalog();
+        List<ItemDTO> canonicalItems = new List<ItemDTO>();
+
+        foreach (var catalog in catalogs)
+        {
+            var items = catalog.Items
+                .Where(i => i.InCluster && !i.NonCanon)
+                .Select(i =>
+                {
+                    var cluster = _catalogRepository.FindClusterByCanonicalItemTitle(i.Title);
+                    if (cluster != null)
+                        i.Stock = cluster.StockTotal;
+
+                    return new ItemDTO(i);
+                })
+                .ToList();
+
+            canonicalItems.AddRange(items);
+        }
+
+        return canonicalItems;
+    }
+
+    public List<ItemDTO> ObtainCanonicalItemsFromClustersCreatedByUserWithLessStockThanWanted(string userId)
+    {
+        List <ItemDTO> allCanonItems = GetAllCanonincalItemsFromAllCatalogs();
+        List<ItemDTO> filteredItems = new List<ItemDTO>();
+        for (int i = 0; i < allCanonItems.Count; i++)
+        {
+            Cluster cluster = _catalogRepository.FindClusterByCanonicalItemTitle(allCanonItems[i].Title);
+            bool needsNotification = cluster != null && cluster.OwnerUserID == userId && cluster.StockTotal < cluster.UmbralCluster;
+            if (needsNotification)
+            {
+                filteredItems.Add(allCanonItems[i]);
+            }
+        }
+        return filteredItems;
     }
 }

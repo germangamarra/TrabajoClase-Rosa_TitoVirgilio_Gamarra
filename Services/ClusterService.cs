@@ -105,7 +105,7 @@ public class ClusterService
     int umbralMin,
     int umbralMax,
     double PriceCanon,
-    string? image)
+    string? image, string userId)
 {
   
     Catalog c = _catalogRepo.FindByTitle(catalog.Title);
@@ -161,8 +161,11 @@ public class ClusterService
         var newCluster = new Cluster(c);
 
         itemAEntity.InCluster = true;
+        
         itemBEntity.InCluster = true;
-
+        
+        newCluster.OwnerUserID = userId;
+        
         newCluster.AddItemToCluster(itemAEntity, newCluster);
         newCluster.AddItemToCluster(itemBEntity, newCluster);
 
