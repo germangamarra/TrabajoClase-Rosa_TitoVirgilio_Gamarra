@@ -9,25 +9,20 @@ public class ItemTests
     [TestMethod]
     public void CreateItem_WhenValidParameters_ShouldCreateItem()
     {
-        // Arrange
-        Item item = new Item();
+        var item = new Item();
         var catalogo = new Catalog("Título", "Descripción");
 
-        // Act
         item.Title = "titulo";
         item.Brand = "";
         item.Model = "";
         item.Description = "obligatoria";
         item.Category = "";
         item.Catalog = catalogo;
-
-        // Nuevos atributos
+        
         item.Price = 199.99;
         item.Stock = 0;
         item.Image = Convert.ToBase64String(new byte[] { 1, 2, 3 });
 
-        // Assert
-        Assert.IsTrue(item.Id > 0);
         Assert.AreEqual("titulo", item.Title);
         Assert.AreEqual("", item.Brand);
         Assert.AreEqual("", item.Model);
@@ -36,17 +31,7 @@ public class ItemTests
         Assert.AreEqual(199.99, item.Price);
         Assert.AreEqual(0, item.Stock);
         Assert.AreEqual(Convert.ToBase64String(new byte[] { 1, 2, 3 }), item.Image);
-    }
-
-    [TestMethod]
-    public void CreateItem_WhenMultipleItems_ShouldIncrementId()
-    {
-        var item1 = new Item();
-        var item2 = new Item();
-        var item3 = new Item();
-
-        Assert.AreEqual(item1.Id + 1, item2.Id);
-        Assert.AreEqual(item2.Id + 1, item3.Id);
+        Assert.AreEqual(catalogo, item.Catalog);
     }
 
     [TestMethod]

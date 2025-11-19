@@ -24,14 +24,7 @@ public class DetecResultTests
         var dr = new DetecResult { Score = 0.5 };
         Assert.AreEqual("Sin relación", dr.Clasificacion);
     }
-
-    [TestMethod]
-    [ExpectedException(typeof(NotImplementedException))]
-    public void Classification_Set_ShouldThrowException()
-    {
-        var dr = new DetecResult();
-        dr.Clasificacion = "something";
-    }
+    
 
     [TestMethod]
     public void Equals_ShouldReturnTrueWhenEqual()

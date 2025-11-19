@@ -79,7 +79,6 @@ public class ClusterTest
         cluster.AddItemToCluster(_item1, cluster);
         cluster.AddItemToCluster(_item3, cluster);
 
-        // La clase NO asigna CanonicalItem automáticamente
         cluster.CanonicalItem = cluster
             .ClusterItems
             .OrderByDescending(i => i.Description?.Length ?? 0)
@@ -99,7 +98,6 @@ public class ClusterTest
         cluster.AddItemToCluster(_item2, cluster);
         cluster.AddItemToCluster(_item3, cluster);
 
-        // Seteamos canonical según la lógica real de la clase
         cluster.CanonicalItem = cluster
             .ClusterItems
             .OrderByDescending(i => i.Description?.Length ?? 0)
