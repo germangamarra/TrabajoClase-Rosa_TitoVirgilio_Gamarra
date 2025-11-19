@@ -30,6 +30,7 @@ namespace Services
             ValidateClusterNotNull(cluster);
 
             Reservation reservation = Reservation.Create(cluster, quantityToReserve);
+            _catalogRepository.SaveChanges();
             _reservationRepository.Add(reservation);
 
         }

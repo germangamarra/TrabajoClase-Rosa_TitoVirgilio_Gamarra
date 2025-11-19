@@ -75,26 +75,14 @@ public class CatalogRepository
     
     public Cluster? FindClusterByCanonicalItemTitle(string title)
     {
-        var catalogs = _context.Catalogs
-            .Include(c => c.Clusters)
-            .ThenInclude(cl => cl.ClusterItems)
-            .Include(c => c.Clusters)
-            .ThenInclude(cl => cl.CanonicalItem)
-            .ToList();
-
-        foreach (var catalog in catalogs)
-        {
-            foreach (var cluster in catalog.Clusters)
-            {
-                if (cluster.CanonicalItem != null && cluster.CanonicalItem.Title == title)
-                    return cluster;
-
-                if (cluster.ClusterItems.Any(i => i.Title == title))
-                    return cluster;
-            }
-        }
-        return null;
+        return _context.Clusters
+            .Include(cl => cl.ClusterItems)
+            .Include(cl => cl.CanonicalItem)
+            .FirstOrDefault(cl =>
+                (cl.CanonicalItem != null && cl.CanonicalItem.Title == title) ||
+                cl.ClusterItems.Any(i => i.Title == title));
     }
+
     
     public void Update(Catalog catalog)
     {

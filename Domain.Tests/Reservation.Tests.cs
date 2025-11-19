@@ -70,10 +70,8 @@ public class ReservationTests
         Assert.AreEqual(canonicalImageBase64, reserva.CanonicalImage);
         Assert.AreEqual(canonicalPrice, reserva.CanonicalPrice);
 
-        // stock después del consumo: (3+7) - 5 = 5
         Assert.AreEqual(5, reserva.ClusterTotalStock);
 
-        // el cluster también debe haber sido actualizado
         Assert.AreEqual(5, cluster.StockTotal);
     }
 
@@ -105,7 +103,7 @@ public class ReservationTests
     [TestMethod]
     public void CreateReservation_ExposesAllRelevantInformation()
     {
-        var stocks = new[] { 3, 7 }; // total = 10
+        var stocks = new[] { 3, 7 };
         var canonicalTitle = "Notebook Dell";
         var canonicalDescription = "Dell XPS sample description";
         var canonicalPrice = 2000.0;
