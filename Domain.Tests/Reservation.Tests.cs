@@ -46,41 +46,37 @@ public class ReservationTests
     }
 
     [TestMethod]
-    public void CreateReservation_WithValidClusterAndQuantity_ComputesTotalStockAndCopiesCanonicalData()
+    public void CreateReservation_WithValidClusterAndQuantity_ComputesRemainingStockAndCopiesCanonicalData()
     {
         var canonicalTitle = "Notebook HP";
         var canonicalDescription = "HP Envy 15.6 sample description";
         var canonicalPrice = 1500.0;
-        var canonicalImageBase64 = System.Convert.ToBase64String(new byte[] { 10, 20, 30 });
+        var canonicalImageBase64 = Convert.ToBase64String(new byte[] { 10, 20, 30 });
 
         var cluster = BuildCluster(
-            new[] { 3, 7 }, 
-            canonicalTitle, 
-            canonicalDescription, 
-            canonicalPrice, 
-            canonicalImageBase64 
+            new[] { 3, 7 },
+            canonicalTitle,
+            canonicalDescription,
+            canonicalPrice,
+            canonicalImageBase64
         );
 
         var quantityToReserve = 5;
 
-
         var reserva = Reservation.Create(cluster, quantityToReserve);
 
-        Assert.AreEqual(quantityToReserve, reserva.QuantityToReserve,
-            "QuantityToReserve should be stored as given.");
+        Assert.AreEqual(quantityToReserve, reserva.QuantityToReserve);
+        Assert.AreEqual(canonicalTitle, reserva.CanonicalTitle);
+        Assert.AreEqual(canonicalImageBase64, reserva.CanonicalImage);
+        Assert.AreEqual(canonicalPrice, reserva.CanonicalPrice);
 
-        Assert.AreEqual(canonicalTitle, reserva.CanonicalTitle,
-            "CanonicalTitle should be copied from cluster.CanonicalItem.Title.");
+        // stock después del consumo: (3+7) - 5 = 5
+        Assert.AreEqual(5, reserva.ClusterTotalStock);
 
-        Assert.AreEqual(canonicalImageBase64, reserva.CanonicalImage,
-            "CanonicalImage should be copied from cluster.CanonicalItem.Image.");
+        // el cluster también debe haber sido actualizado
+        Assert.AreEqual(5, cluster.StockTotal);
+    }
 
-        Assert.AreEqual(canonicalPrice, reserva.CanonicalPrice,
-            "CanonicalPrice should be copied from cluster.CanonicalItem.Price.");
-
-        Assert.AreEqual(10, reserva.ClusterTotalStock,
-            "ClusterTotalStock should be the sum of all item stocks (3 + 7).");
-      }
     
     [TestMethod]
     public void CreateReservation_WithNonPositiveQuantity_ThrowsArgumentException()
@@ -109,7 +105,6 @@ public class ReservationTests
     [TestMethod]
     public void CreateReservation_ExposesAllRelevantInformation()
     {
-    
         var stocks = new[] { 3, 7 }; // total = 10
         var canonicalTitle = "Notebook Dell";
         var canonicalDescription = "Dell XPS sample description";
@@ -128,24 +123,20 @@ public class ReservationTests
 
         var reserva = Reservation.Create(cluster, quantityToReserve);
 
+        Assert.AreSame(cluster, reserva.Cluster);
+
+        Assert.AreEqual(canonicalTitle, reserva.CanonicalTitle);
+        Assert.AreEqual(canonicalImageBase64, reserva.CanonicalImage);
+        Assert.AreEqual(canonicalPrice, reserva.CanonicalPrice);
+
+        Assert.AreEqual(quantityToReserve, reserva.QuantityToReserve);
         
-        Assert.AreSame(cluster, reserva.Cluster,
-            "Reservation should keep a reference to the original cluster.");
+        Assert.AreEqual(6, reserva.ClusterTotalStock,
+            "ClusterTotalStock should reflect remaining stock after reservation.");
 
-        Assert.AreEqual(canonicalTitle, reserva.CanonicalTitle,
-            "CanonicalTitle should come from the cluster canonical item.");
-
-        Assert.AreEqual(canonicalImageBase64, reserva.CanonicalImage,
-            "CanonicalImage should come from the cluster canonical item.");
-
-        Assert.AreEqual(canonicalPrice, reserva.CanonicalPrice,
-            "CanonicalPrice should come from the cluster canonical item.");
-
-        Assert.AreEqual(quantityToReserve, reserva.QuantityToReserve,
-            "QuantityToReserve should be stored as given.");
-
-        Assert.AreEqual(10, reserva.ClusterTotalStock,
-            "ClusterTotalStock should be the sum of all item stocks.");
+        Assert.AreEqual(6, cluster.StockTotal,
+            "Cluster.StockTotal should also be updated to remaining stock.");
     }
+
 }
     

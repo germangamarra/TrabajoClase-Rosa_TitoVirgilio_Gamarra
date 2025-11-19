@@ -3,7 +3,6 @@ using System;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Metadata;
-using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using Repository;
 
@@ -12,11 +11,9 @@ using Repository;
 namespace Repository.Migrations
 {
     [DbContext(typeof(SqlContext))]
-    [Migration("20251118184833_Initial")]
-    partial class Initial
+    partial class SqlContextModelSnapshot : ModelSnapshot
     {
-        /// <inheritdoc />
-        protected override void BuildTargetModel(ModelBuilder modelBuilder)
+        protected override void BuildModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
             modelBuilder
@@ -25,7 +22,7 @@ namespace Repository.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
-            modelBuilder.Entity("Domain.Auditory", b =>
+            modelBuilder.Entity("Domain.Audit", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -103,7 +100,7 @@ namespace Repository.Migrations
 
                     b.HasIndex("CatalogId");
 
-                    b.ToTable("Cluster");
+                    b.ToTable("Clusters");
                 });
 
             modelBuilder.Entity("Domain.Config", b =>
@@ -123,7 +120,7 @@ namespace Repository.Migrations
                     b.ToTable("Configs");
                 });
 
-            modelBuilder.Entity("Domain.DeteccionResultado", b =>
+            modelBuilder.Entity("Domain.DetecResult", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -225,7 +222,7 @@ namespace Repository.Migrations
                     b.ToTable("Items");
                 });
 
-            modelBuilder.Entity("Domain.Reserva", b =>
+            modelBuilder.Entity("Domain.Reservation", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -307,7 +304,7 @@ namespace Repository.Migrations
                     b.Navigation("CanonicalItem");
                 });
 
-            modelBuilder.Entity("Domain.DeteccionResultado", b =>
+            modelBuilder.Entity("Domain.DetecResult", b =>
                 {
                     b.HasOne("Domain.Catalog", "Catalogo")
                         .WithMany("DeteccionResultados")
@@ -349,7 +346,7 @@ namespace Repository.Migrations
                     b.Navigation("Catalog");
                 });
 
-            modelBuilder.Entity("Domain.Reserva", b =>
+            modelBuilder.Entity("Domain.Reservation", b =>
                 {
                     b.HasOne("Domain.Cluster", "Cluster")
                         .WithMany()

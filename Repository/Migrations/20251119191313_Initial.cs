@@ -73,7 +73,7 @@ namespace Repository.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "Cluster",
+                name: "Clusters",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
@@ -86,9 +86,9 @@ namespace Repository.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_Cluster", x => x.Id);
+                    table.PrimaryKey("PK_Clusters", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_Cluster_Catalogs_CatalogId",
+                        name: "FK_Clusters_Catalogs_CatalogId",
                         column: x => x.CatalogId,
                         principalTable: "Catalogs",
                         principalColumn: "Id");
@@ -123,9 +123,9 @@ namespace Repository.Migrations
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
-                        name: "FK_Items_Cluster_ClusterId",
+                        name: "FK_Items_Clusters_ClusterId",
                         column: x => x.ClusterId,
-                        principalTable: "Cluster",
+                        principalTable: "Clusters",
                         principalColumn: "Id");
                 });
 
@@ -146,9 +146,9 @@ namespace Repository.Migrations
                 {
                     table.PrimaryKey("PK_Reservas", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_Reservas_Cluster_ClusterId",
+                        name: "FK_Reservas_Clusters_ClusterId",
                         column: x => x.ClusterId,
-                        principalTable: "Cluster",
+                        principalTable: "Clusters",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                 });
@@ -193,13 +193,13 @@ namespace Repository.Migrations
                 });
 
             migrationBuilder.CreateIndex(
-                name: "IX_Cluster_CanonicalItemId",
-                table: "Cluster",
+                name: "IX_Clusters_CanonicalItemId",
+                table: "Clusters",
                 column: "CanonicalItemId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_Cluster_CatalogId",
-                table: "Cluster",
+                name: "IX_Clusters_CatalogId",
+                table: "Clusters",
                 column: "CatalogId");
 
             migrationBuilder.CreateIndex(
@@ -233,8 +233,8 @@ namespace Repository.Migrations
                 column: "ClusterId");
 
             migrationBuilder.AddForeignKey(
-                name: "FK_Cluster_Items_CanonicalItemId",
-                table: "Cluster",
+                name: "FK_Clusters_Items_CanonicalItemId",
+                table: "Clusters",
                 column: "CanonicalItemId",
                 principalTable: "Items",
                 principalColumn: "Id");
@@ -244,16 +244,16 @@ namespace Repository.Migrations
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropForeignKey(
-                name: "FK_Cluster_Catalogs_CatalogId",
-                table: "Cluster");
+                name: "FK_Clusters_Catalogs_CatalogId",
+                table: "Clusters");
 
             migrationBuilder.DropForeignKey(
                 name: "FK_Items_Catalogs_CatalogId",
                 table: "Items");
 
             migrationBuilder.DropForeignKey(
-                name: "FK_Cluster_Items_CanonicalItemId",
-                table: "Cluster");
+                name: "FK_Clusters_Items_CanonicalItemId",
+                table: "Clusters");
 
             migrationBuilder.DropTable(
                 name: "Auditories");
@@ -277,7 +277,7 @@ namespace Repository.Migrations
                 name: "Items");
 
             migrationBuilder.DropTable(
-                name: "Cluster");
+                name: "Clusters");
         }
     }
 }
