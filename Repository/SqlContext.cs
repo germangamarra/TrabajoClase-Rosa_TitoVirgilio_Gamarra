@@ -18,6 +18,8 @@ public class SqlContext : DbContext
     public DbSet<Cluster> Clusters { get; set; }
     public DbSet<Reservation> Reservas { get; set; }
     
+    public DbSet<Notification> Notifications { get; set; }
+    
     public SqlContext(DbContextOptions<SqlContext> options) : base(options)
     {
        

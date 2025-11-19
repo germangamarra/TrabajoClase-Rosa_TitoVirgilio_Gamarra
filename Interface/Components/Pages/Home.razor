@@ -1,6 +1,115 @@
 ﻿@page "/home"
+@rendermode InteractiveServer
+@using Services
+@using Services.DTOs
+@inject CatalogService Catalogs
+@inject SessionManager sessionManager
+@inject NotificationService NotificationService
 
 <PageTitle>Home</PageTitle>
 
 <h1>Near Dup Finder</h1>
 
+@if (showPopup && currentNotification != null)
+{
+    <div class="modal-backdrop fade show"></div>
+    
+    <div class="modal d-block" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+
+                <div class="modal-header">
+                    <h5 class="modal-title">Alerta de stock bajo</h5>
+                    <button type="button"
+                            class="btn-close"
+                            aria-label="Close"
+                            @onclick="CloseWithoutRead">
+                    </button>
+                </div>
+
+                <div class="modal-body">
+                    
+                    @if (!string.IsNullOrEmpty(currentNotification.ItemTitle))
+                    {
+                        <p><strong>Producto:</strong> @currentNotification.ItemTitle</p>
+                    }
+                    
+                </div>
+
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" @onclick="CloseWithoutRead">
+                        Cerrar
+                    </button>
+                    <button class="btn btn-primary" @onclick="MarkAsRead">
+                        Marcar como leída
+                    </button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+}
+
+@code
+{
+    private List<ItemDTO> lowStockItems;
+    private List<NotificationDTO> notifications;
+    private NotificationDTO currentNotification;
+    private int currentIndex;
+    private bool showPopup;
+
+    protected override void OnInitialized()
+    {
+        if (!sessionManager.LowStockNotificationsInitialized)
+        {
+            string email = sessionManager.GetCurrentUserEmail();
+
+            lowStockItems = Catalogs.ObtainCanonicalItemsFromClustersCreatedByUserWithLessStockThanWanted(email);
+
+            NotificationService.createNotification(lowStockItems, email);
+
+            notifications = NotificationService.getAllUnreadNotificationsFromUser(email);
+
+            if (notifications != null && notifications.Count > 0)
+            {
+                currentIndex = 0;
+                currentNotification = notifications[currentIndex];
+                showPopup = true;
+            }
+            else
+            {
+                showPopup = false;
+            }
+        }
+    }
+    
+    private void MarkAsRead()
+    {
+        NotificationService.markNotificationsAsRead(currentNotification.Id);
+        ShowNextOrClose();
+    }
+
+    private void CloseWithoutRead()
+    {
+        ShowNextOrClose();
+    }
+
+    private void ShowNextOrClose()
+    {
+        currentIndex++;
+
+        if (notifications != null && currentIndex < notifications.Count)
+        {
+            currentNotification = notifications[currentIndex];
+            showPopup = true;
+        }
+        else
+        {
+            showPopup = false;
+            currentNotification = null;
+            sessionManager.SetLowStockNotificationFlag(true);
+        }
+
+        StateHasChanged();
+    }
+}
