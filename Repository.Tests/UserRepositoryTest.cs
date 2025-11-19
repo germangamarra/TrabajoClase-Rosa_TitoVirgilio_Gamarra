@@ -8,14 +8,14 @@ using Domain;
 [TestClass]
 public class UserRepositoryTest
 {
-    private UserRepository repo;
-    private SqlContext sqlContext;
+    private UserRepository _repo;
+    private SqlContext _sqlContext;
 
     [TestInitialize]
     public void Setup()
     {
-        sqlContext = SqlContextFactory.CreateInMemoryContext(); 
-        repo = new UserRepository(sqlContext);    }
+        _sqlContext = SqlContextFactory.CreateInMemoryContext(); 
+        _repo = new UserRepository(_sqlContext);    }
 
     [TestCleanup]
     public void Cleanup()
@@ -23,14 +23,14 @@ public class UserRepositoryTest
        
         try
         {
-            ((dynamic)repo).Clear();
+            ((dynamic)_repo).Clear();
         }
         catch
         {
  
         }
 
-        repo = null;
+        _repo = null;
     }
     [TestMethod]
     public void User_ShouldAddCorrectly()
@@ -45,9 +45,9 @@ public class UserRepositoryTest
             Role.Admin
         );
 
-        repo.Add(user);
+        _repo.Add(user);
 
-        CollectionAssert.Contains(repo.GetUsers(), user);
+        CollectionAssert.Contains(_repo.GetUsers(), user);
     }
 
     [TestMethod]
@@ -63,9 +63,9 @@ public class UserRepositoryTest
             Role.Admin
         );
 
-        repo.Add(user);
+        _repo.Add(user);
 
-        var foundUser = repo.Find("juan@correo.com");
+        var foundUser = _repo.Find("juan@correo.com");
 
         Assert.IsNotNull(foundUser);
         Assert.AreEqual(user.Email, foundUser.Email);
@@ -84,9 +84,9 @@ public class UserRepositoryTest
             "Password1!",
             Role.Admin
         );
-        repo.Add(user);
-        repo.DeleteUser("juan@correo.com");
-        CollectionAssert.DoesNotContain(repo.GetUsers(), user);
+        _repo.Add(user);
+        _repo.DeleteUser("juan@correo.com");
+        CollectionAssert.DoesNotContain(_repo.GetUsers(), user);
         
     }
 
@@ -110,11 +110,11 @@ public class UserRepositoryTest
             "Password2@",
             Role.Revisor
         );
-        repo.Add(user1);
+        _repo.Add(user1);
        
         var ex = Assert.ThrowsException<ArgumentException>(() =>
         {
-            repo.Add(user2);
+            _repo.Add(user2);
         });
         Assert.AreEqual("Email already exists", ex.Message);
     }
@@ -122,11 +122,11 @@ public class UserRepositoryTest
     [TestMethod]
     public void DeleteUser_LastAdmin_ShouldThrowException()
     {
-        var admin = repo.Find("admin@admin.com");
+        var admin = _repo.Find("admin@admin.com");
     
         var ex = Assert.ThrowsException<ArgumentException>(() =>
         {
-            repo.DeleteUser(admin.Email);
+            _repo.DeleteUser(admin.Email);
         });
     
         Assert.AreEqual("Cannot delete the last admin user.", ex.Message);
@@ -137,14 +137,14 @@ public class UserRepositoryTest
     {
         var u1 = new User("Juan","P","juan@mail.com", DateTime.Now.AddYears(-20), "Abc123!@", Role.Admin);
         var u2 = new User("Pedro","G","pedro@mail.com", DateTime.Now.AddYears(-25), "Xyz123!@", Role.Revisor);
-        repo.Add(u1);
-        repo.Add(u2);
+        _repo.Add(u1);
+        _repo.Add(u2);
 
         var updatedUser = new User("Juan","P","pedro@mail.com", DateTime.Now.AddYears(-20), "ContraseñaNoCambio123!__", Role.Admin);
     
         var ex = Assert.ThrowsException<ArgumentException>(() =>
         {
-            repo.UpdateUser(updatedUser, "juan@mail.com");
+            _repo.UpdateUser(updatedUser, "juan@mail.com");
         });
         Assert.AreEqual("Email already exists", ex.Message);
     }
@@ -154,16 +154,16 @@ public class UserRepositoryTest
     {
         
         var admin = new User("Admin","A","admin2@admin.com", DateTime.Now, "Abc123!@", Role.Admin);
-        repo.Add(admin);
+        _repo.Add(admin);
         
-        var defaultAdmin = repo.Find("admin@admin.com");
-        repo.DeleteUser(defaultAdmin.Email);
+        var defaultAdmin = _repo.Find("admin@admin.com");
+        _repo.DeleteUser(defaultAdmin.Email);
 
         var updatedAdmin = new User("Admin","A","admin2@admin.com", DateTime.Now, "ContraseñaNoCambio123!__", Role.Revisor);
 
         var ex = Assert.ThrowsException<ArgumentException>(() =>
         {
-            repo.UpdateUser(updatedAdmin, "admin2@admin.com");
+            _repo.UpdateUser(updatedAdmin, "admin2@admin.com");
         });
         Assert.AreEqual("There should be at least one admin.", ex.Message);
     }
@@ -173,23 +173,23 @@ public class UserRepositoryTest
     public void UpdateUser_PasswordNotChanged_ShouldKeepOriginal()
     {
         var user = new User("Juan","P","juan2@mail.com", DateTime.Now.AddYears(-20), "Original1!", Role.Admin);
-        repo.Add(user);
+        _repo.Add(user);
 
         var updated = new User("Juan","P","juan2@mail.com", DateTime.Now.AddYears(-20), "ContraseñaNoCambio123!__", Role.Admin);
-        repo.UpdateUser(updated, "juan2@mail.com");
+        _repo.UpdateUser(updated, "juan2@mail.com");
 
-        var result = repo.Find("juan2@mail.com");
+        var result = _repo.Find("juan2@mail.com");
         Assert.AreEqual("Original1!", result.Password);
     }
     [TestMethod]
     public void CountAdmins_ShouldReturnCorrectNumber()
     {
-        Assert.AreEqual(1, repo.CountAdmins()); 
+        Assert.AreEqual(1, _repo.CountAdmins()); 
 
         var admin2 = new User("Admin2","B","admin2@mail.com", DateTime.Now, "Pass123!@", Role.Admin);
-        repo.Add(admin2);
+        _repo.Add(admin2);
 
-        Assert.AreEqual(2, repo.CountAdmins());
+        Assert.AreEqual(2, _repo.CountAdmins());
     }
 
 }

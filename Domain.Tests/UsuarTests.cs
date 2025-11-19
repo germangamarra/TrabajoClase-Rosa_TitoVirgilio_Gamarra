@@ -8,7 +8,6 @@ public class UsuarTests
     [TestMethod]
     public void CreateUser_WithValidData_ShouldCreateSuccessfully()
     {
-        // Arrange
         string Name = "Juan";
         string Surname = "Pérez";
         string email = "juanperez@mail.com";
@@ -16,10 +15,8 @@ public class UsuarTests
         string Password = "Ort2025!";
         Role Role = Role.Revisor;
 
-        // Act
         User usuario = new User(Name, Surname, email, Date, Password, Role);
 
-        // Assert
         Assert.AreEqual(Name, usuario.Name);
         Assert.AreEqual(Surname, usuario.Surname);
         Assert.AreEqual(email, usuario.Email);

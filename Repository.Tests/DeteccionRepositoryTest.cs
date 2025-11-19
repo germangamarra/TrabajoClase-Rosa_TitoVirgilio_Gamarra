@@ -27,15 +27,22 @@ public class DeteccionRepositoryTest
         repo = null;
     }
 
-    
     [TestMethod]
     public void SaveDetection_ShouldAddElement()
     {
+        var catalogo = new Catalog("CatA", "DescA");
+        sqlContext.Catalogs.Add(catalogo);
+
+        var item1 = new Item { Title="A", Description="A", Catalog=catalogo };
+        var item2 = new Item { Title="B", Description="B", Catalog=catalogo };
+        sqlContext.Items.AddRange(item1, item2);
+        sqlContext.SaveChanges();
+
         var resultado = new DetecResult
         {
-            Catalogo = new Catalog("CatA", "DescA"),
-            Item1 = new Item { Id = 1 },
-            Item2 = new Item { Id = 2 },
+            Catalogo = catalogo,
+            Item1 = item1,
+            Item2 = item2,
             J_Titulo = 0.9,
             J_Desc = 0.8,
             Marca_Eq = 1,
@@ -44,10 +51,15 @@ public class DeteccionRepositoryTest
         };
 
         repo.SaveDetection(resultado);
+        
+        var saved = repo.GetAllDetects().First();
 
-        Assert.IsTrue(repo.GetAllDetects().Contains(resultado));
+        Assert.AreEqual(item1.Id, saved.Item1Id);
+        Assert.AreEqual(item2.Id, saved.Item2Id);
+        Assert.AreEqual(catalogo.Id, saved.CatalogoId);
+        Assert.AreEqual(0.95, saved.Score);
     }
-
+    
     [TestMethod]
     public void DeleteDetection_ShouldRemoveElement()
     {
