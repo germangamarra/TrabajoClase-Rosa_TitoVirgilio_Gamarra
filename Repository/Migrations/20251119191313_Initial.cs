@@ -55,6 +55,23 @@ namespace Repository.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "Notifications",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    UserId = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    itemTitle = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    ItemId = table.Column<int>(type: "int", nullable: false),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    IsRead = table.Column<bool>(type: "bit", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Notifications", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "Users",
                 columns: table => new
                 {
@@ -79,6 +96,7 @@ namespace Repository.Migrations
                     Id = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
                     CanonicalItemId = table.Column<int>(type: "int", nullable: true),
+                    OwnerUserID = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     StockTotal = table.Column<int>(type: "int", nullable: false),
                     UmbralCluster = table.Column<int>(type: "int", nullable: false),
                     UmbralMaxCluster = table.Column<int>(type: "int", nullable: false),
@@ -263,6 +281,9 @@ namespace Repository.Migrations
 
             migrationBuilder.DropTable(
                 name: "DeteccionResultados");
+
+            migrationBuilder.DropTable(
+                name: "Notifications");
 
             migrationBuilder.DropTable(
                 name: "Reservas");

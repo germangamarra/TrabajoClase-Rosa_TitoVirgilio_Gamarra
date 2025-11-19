@@ -83,6 +83,7 @@
     
     private void LogOut()
     {
+        Session.SetLowStockNotificationFlag(false);
         Session.Logout();
         Nav.NavigateTo("/login", true);
     }

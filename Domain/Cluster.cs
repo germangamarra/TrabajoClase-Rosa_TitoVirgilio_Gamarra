@@ -6,7 +6,8 @@ namespace Domain
         public List<Item> ClusterItems { get; init; } = new();
         public Catalog Catalog { get; } = catalog;
         public Item? CanonicalItem { get; set; }
-        
+
+        public string OwnerUserID { get; set;}
 
         protected Cluster() : this(default!)
         {
