@@ -1,9 +1,10 @@
 ﻿@page "/home"
+@rendermode InteractiveServer
 @using Services
 @using Services.DTOs
-@inject CatalogService Catalogs;
-@inject SessionManager sessionManager;
-@inject NotificationService NotificationService;
+@inject CatalogService Catalogs
+@inject SessionManager sessionManager
+@inject NotificationService NotificationService
 
 <PageTitle>Home</PageTitle>
 
@@ -51,45 +52,40 @@
 
 @code
 {
-   
     private List<ItemDTO> lowStockItems;
     private List<NotificationDTO> notifications;
     private NotificationDTO currentNotification;
     private int currentIndex;
     private bool showPopup;
 
- 
     protected override void OnInitialized()
     {
-        if(!sessionManager.LowStockNotificationsInitialized){
-             string email = sessionManager.GetCurrentUserEmail();
+        if (!sessionManager.LowStockNotificationsInitialized)
+        {
+            string email = sessionManager.GetCurrentUserEmail();
 
             lowStockItems = Catalogs.ObtainCanonicalItemsFromClustersCreatedByUserWithLessStockThanWanted(email);
 
-     
             NotificationService.createNotification(lowStockItems, email);
 
-       
             notifications = NotificationService.getAllUnreadNotificationsFromUser(email);
 
-             if (notifications != null && notifications.Count > 0)
+            if (notifications != null && notifications.Count > 0)
             {
-             currentIndex = 0;
-              currentNotification = notifications[currentIndex];
-             showPopup = true;
+                currentIndex = 0;
+                currentNotification = notifications[currentIndex];
+                showPopup = true;
             }
             else
             {
-             showPopup = false;
+                showPopup = false;
             }
-        sessionManager.SetLowStockNotificationFlag(true);
         }
     }
     
     private void MarkAsRead()
     {
         NotificationService.markNotificationsAsRead(currentNotification.Id);
-
         ShowNextOrClose();
     }
 
@@ -111,6 +107,7 @@
         {
             showPopup = false;
             currentNotification = null;
+            sessionManager.SetLowStockNotificationFlag(true);
         }
 
         StateHasChanged();

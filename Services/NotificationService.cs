@@ -37,16 +37,37 @@ public class NotificationService
 
         return notiDtos;
     }
+
     public void createNotification(List<ItemDTO> itemDtos, string userId)
     {
         bool listIsEmpty = itemDtos == null || itemDtos.Count == 0;
-       
+
         if (listIsEmpty) return;
-        
+
         foreach (ItemDTO itemDto in itemDtos)
         {
-            Notification notification = Notification.CreateLowStock(userId, itemDto.id, itemDto.Title);
-            _notificatoRepository.Add(notification);
+            if (!NotificationAlreadyExists(userId, itemDto))
+            {
+                {
+                    Notification notification = Notification.CreateLowStock(userId, itemDto.id, itemDto.Title);
+                    _notificatoRepository.Add(notification);
+                }
+            }
         }
+    }
+
+    public bool NotificationAlreadyExists(string userId, ItemDTO possibleDUP) 
+    {
+        List<NotificationDTO> notiDtos = getAllUnreadNotificationsFromUser(userId);
+        
+        foreach (NotificationDTO notiDto in notiDtos)
+        {
+                if (notiDto.ItemId == possibleDUP.id && userId == notiDto.UserId)
+                {
+                    return true;
+            }
+        }
+
+        return false;
     }
 }
