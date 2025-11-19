@@ -229,8 +229,7 @@ else
     {
         <div class="alert alert-danger mt-2">@_error</div>
     }
-
-    @* MODAL DE RESERVA *@
+    
     @if (_isReserving && _reserveItem is not null)
     {
         <div class="modal-backdrop fade show"></div>
@@ -603,7 +602,7 @@ else
                 return;
             }
 
-            ReservationService.CreateReservation(_reserveItem.Title, _reserveQuantity);
+            ReservationService.CreateReservation(_reserveItem.id, _reserveQuantity);
 
             Audit.Register(
                 sessionManager.GetCurrentUserEmail(),

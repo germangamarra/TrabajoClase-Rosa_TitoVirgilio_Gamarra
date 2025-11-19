@@ -19,14 +19,14 @@ namespace Services
             _catalogRepository = catalogRepository;
         }
         
-        public Cluster GetClusterByCanonicalItemTitle(string title)
+        public Cluster GetClusterByCanonicalItemId(int id)
         {
-            return _catalogRepository.FindClusterByCanonicalItemTitle(title);
+            return _catalogRepository.FindClusterByCanonicalItemId(id);
         }
         
-        public void CreateReservation(string canonItem, int quantityToReserve)
+        public void CreateReservation(int canonItem, int quantityToReserve)
         {
-            Cluster cluster = GetClusterByCanonicalItemTitle(canonItem);
+            Cluster cluster = GetClusterByCanonicalItemId(canonItem);
             ValidateClusterNotNull(cluster);
 
             Reservation reservation = Reservation.Create(cluster, quantityToReserve);

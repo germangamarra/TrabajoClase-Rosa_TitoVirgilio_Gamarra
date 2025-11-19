@@ -362,7 +362,7 @@ public class CatalogService
             .Where(i => i.InCluster && !i.NonCanon)
             .Select(i =>
             {
-                var cluster = _catalogRepository.FindClusterByCanonicalItemTitle(i.Title);
+                var cluster = _catalogRepository.FindClusterByCanonicalItemId(i.Id);
                 if (cluster != null)
                     i.Stock = cluster.StockTotal;
 
