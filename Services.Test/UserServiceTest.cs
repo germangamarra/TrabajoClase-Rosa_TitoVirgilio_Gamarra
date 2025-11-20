@@ -18,6 +18,29 @@ public class UserServiceTest
     }
     
     [TestMethod]
+    public void AddUser_ShouldAddUserToRepository()
+    {
+        _service.AddUser(
+            "Juan",
+            "Pérez",
+            "juan@mail.com",
+            new DateTime(1990, 1, 1),
+            "Pass123!",
+            Role.Admin
+        );
+
+        var users = repoUser.GetUsers();
+
+        Assert.AreEqual(2, users.Count);
+
+        var u = users[1];
+        Assert.AreEqual("Juan", u.Name);
+        Assert.AreEqual("Pérez", u.Surname);
+        Assert.AreEqual("juan@mail.com", u.Email);
+        Assert.AreEqual(Role.Admin, u.Role);
+    }
+
+    [TestMethod]
     public void CreateUser_WhenValidUser_ShouldAddToRepository()
     { 
         var service = new UserService(repoUser);

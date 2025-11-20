@@ -13,7 +13,6 @@ public class UserService
         _users = users;
     }
 
-    
     public List<UserDTO> GetAllUsers()
     {
         List<User> list = _users.GetUsers();
@@ -56,6 +55,7 @@ public class UserService
         User newUser = new(name, surname, email, birthDate, password, role);
         _users.Add(newUser);
     }
+    
 
     public UserDTO GetUser(string email)
     {
