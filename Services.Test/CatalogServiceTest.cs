@@ -511,6 +511,46 @@ namespace Services.Test
             Assert.IsTrue(result.Any(i => i.Title == "Canon1"));
             Assert.IsTrue(result.Any(i => i.Title == "Canon2"));
         }
-        
+        [TestMethod]
+        public void ObtainCanonicalItemsFromClustersCreatedByUserWithLessStock_ShouldReturnMatchingItems()
+        {
+            string userId = "user@test.com";
+
+            var catalog = new Catalog("CatNotif", "Desc");
+
+            var item = new Item
+            {
+                Id = 10,
+                Title = "CanonItem",
+                Description = "Desc",
+                Brand = "B",
+                Model = "M",
+                Category = "Cat",
+                Catalog = catalog,
+                InCluster = true,
+                NonCanon = false
+            };
+
+            catalog.Items.Add(item);
+            
+            var cluster = new Cluster(catalog)
+            {
+                CanonicalItem = item,
+                StockTotal = 2,       
+                UmbralCluster = 5,
+                OwnerUserID = userId
+            };
+            cluster.ClusterItems.Add(item);
+
+            catalog.Clusters.Add(cluster);
+            _repoCatalog.Add(catalog);
+            sqlContext.SaveChanges();
+            
+            var result = _service.ObtainCanonicalItemsFromClustersCreatedByUserWithLessStockThanWanted(userId);
+            
+            Assert.AreEqual(1, result.Count);
+            Assert.AreEqual("CanonItem", result[0].Title);
+        }
+
     }
 }
