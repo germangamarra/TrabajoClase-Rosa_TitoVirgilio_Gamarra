@@ -1,5 +1,6 @@
 using Repository;
 using Repository.Tests.ContextFactory;
+using Services.DTOs;
 
 namespace Services.Test;
 
@@ -25,5 +26,22 @@ public class NotificationServiceTests
         Assert.AreEqual(0, result.Count);
     }
 
+    [TestMethod]
+    public void CreateNotification_ShouldAddNotification()
+    {
+        var item = new ItemDTO
+        {
+            id = 10,
+            Title = "Mouse"
+        };
+
+        _service.createNotification(new List<ItemDTO> { item }, "user1");
+
+        var notis = _repo.GetAllUnreadNotificationsFromUser("user1");
+
+        Assert.AreEqual(1, notis.Count);
+        Assert.AreEqual(10, notis[0].ItemId);
+        Assert.AreEqual("Mouse", notis[0].itemTitle);
+    }
 
 }
