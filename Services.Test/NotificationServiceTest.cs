@@ -51,5 +51,16 @@ public class NotificationServiceTests
 
         Assert.AreEqual(0, _repo.GetAllUnreadNotificationsFromUser("user1").Count);
     }
+    [TestMethod]
+    public void NotificationAlreadyExists_ShouldReturnTrue()
+    {
+        var item = new ItemDTO { id = 5, Title = "Monitor" };
+
+        _service.createNotification(new List<ItemDTO> { item }, "user1");
+
+        bool exists = _service.NotificationAlreadyExists("user1", item);
+
+        Assert.IsTrue(exists);
+    }
 
 }
