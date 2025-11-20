@@ -29,5 +29,13 @@ public class ConfigServiceTest
 
  
 
-    
+    [TestMethod]
+    public void SetDefaultPassword_ShouldPersistPassword()
+    {
+        _configService.SetDefaultPassword("Ort2025!");
+
+        var stored = _configService.GetDefaultPassword();
+
+        Assert.AreEqual("Ort2025!", stored);
+    }
 }
