@@ -340,6 +340,19 @@ namespace Services.Test
             int after = _repoCatalog.GetCatalog().Count;
             Assert.AreEqual(before, after);
         }
+     
+        [TestMethod]
+        public void GetAllItemsFromCatalog_EmptyCatalog_ShouldReturnEmptyList()
+        {
+            var catalog = new Catalog("Vacio", "Sin items");
+            _repoCatalog.Add(catalog);
+            sqlContext.SaveChanges();
+
+            var result = _service.GetAllItemsFromCatalog(catalog);
+
+            Assert.IsNotNull(result);
+            Assert.AreEqual(0, result.Count);
+        }
 
     }
 }
