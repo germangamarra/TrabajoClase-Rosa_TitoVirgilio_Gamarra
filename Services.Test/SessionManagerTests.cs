@@ -179,6 +179,17 @@ public class SessionManagerTests
         Assert.AreEqual(user, sm.GetCurrentUser());
     }
 
+    [TestMethod]
+    public void SetLowStockNotificationFlag_ShouldSetFlagCorrectly()
+    {
+        var sm = new SessionManager();
+
+        sm.SetLowStockNotificationFlag(true);
+        Assert.IsTrue(sm.LowStockNotificationsInitialized);
+
+        sm.SetLowStockNotificationFlag(false);
+        Assert.IsFalse(sm.LowStockNotificationsInitialized);
+    }
 
 
 }
