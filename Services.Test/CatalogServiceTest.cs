@@ -431,5 +431,14 @@ namespace Services.Test
             Assert.IsFalse(canon.InCluster);
             Assert.IsFalse(canon.NonCanon);
         }
+        
+        [TestMethod]
+        public void ObtainCanonicalItemsFromClusters_WhenCatalogDoesNotExist_ShouldThrow()
+        {
+            var dto = new CatalogDTO { Title = "NoExiste" };
+
+            Assert.ThrowsException<ArgumentException>(() =>
+                _service.ObtainCanonicalItemsFromClusters(dto));
+        }
     }
 }
