@@ -50,16 +50,7 @@
   &lt;/TestAncestor&gt;&#xD;
 &lt;/SessionState&gt;</s:String>
 	<s:String x:Key="/Default/Environment/UnitTesting/UnitTestSessionStore/Sessions/=3fe81e6f_002D33fc_002D4303_002D97a4_002D8fe1a70d3274/@EntryIndexedValue">&lt;SessionState ContinuousTestingMode="0" IsActive="True" Name="AuditServiceTests" xmlns="urn:schemas-jetbrains-com:jetbrains-ut-session"&gt;&#xD;
-  &lt;TestAncestor&gt;&#xD;
-    &lt;TestId&gt;MSTest::1AD28BA2-223B-4BF9-AB98-A28C3E445432::net8.0::Services.Test.AuditServiceTests&lt;/TestId&gt;&#xD;
-    &lt;TestId&gt;MSTest::1AD28BA2-223B-4BF9-AB98-A28C3E445432::net8.0::Services.Test.SessionManagerTests.IsOperario_WhenUserIsOperario_ShouldReturnTrue&lt;/TestId&gt;&#xD;
-    &lt;TestId&gt;MSTest::1AD28BA2-223B-4BF9-AB98-A28C3E445432::net8.0::Services.Test.SessionManagerTests.IsOperario_WhenUserIsNotOperario_ShouldReturnFalse&lt;/TestId&gt;&#xD;
-    &lt;TestId&gt;MSTest::1AD28BA2-223B-4BF9-AB98-A28C3E445432::net8.0::Services.Test.SessionManagerTests.IsRevisor_WhenUserIsRevisor_ShouldReturnTrue&lt;/TestId&gt;&#xD;
-    &lt;TestId&gt;MSTest::1AD28BA2-223B-4BF9-AB98-A28C3E445432::net8.0::Services.Test.SessionManagerTests.GetCurrentUser_WhenLoggedIn_ShouldReturnUser&lt;/TestId&gt;&#xD;
-    &lt;TestId&gt;MSTest::1AD28BA2-223B-4BF9-AB98-A28C3E445432::net8.0::Services.Test.SessionManagerTests.SetLowStockNotificationFlag_ShouldSetFlagCorrectly&lt;/TestId&gt;&#xD;
-    &lt;TestId&gt;MSTest::1AD28BA2-223B-4BF9-AB98-A28C3E445432::net8.0::Services.Test.UserServiceTest&lt;/TestId&gt;&#xD;
-    &lt;TestId&gt;MSTest::1AD28BA2-223B-4BF9-AB98-A28C3E445432::net8.0::Services.Test.SessionManagerTests&lt;/TestId&gt;&#xD;
-  &lt;/TestAncestor&gt;&#xD;
+  &lt;Project Location="C:\Users\brumo\RiderProjects\318321_285554_305773\Services.Test" Presentation="&amp;lt;Services.Test&amp;gt;" /&gt;&#xD;
 &lt;/SessionState&gt;</s:String>
 	
 	

@@ -279,13 +279,16 @@ namespace Services.Test
         [TestMethod]
         public void GetCatalogClustersByTitle_ShouldMapProperly()
         {
-            // Arrange
             var catalogo = new Catalog("Test", "Desc");
 
-            var cluster1 = new Cluster(catalogo); // canonical nulo, items vacío
+            var cluster1 = new Cluster(catalogo)
+            {
+                OwnerUserID = "owner1"
+            };
 
             var cluster2 = new Cluster(catalogo)
             {
+                OwnerUserID = "owner2",
                 CanonicalItem = new Item
                 {
                     Id = 5,
@@ -317,15 +320,25 @@ namespace Services.Test
             _repoCatalog.Add(catalogo);
             sqlContext.SaveChanges();
 
-            // Act
             var resultado = _service.GetCatalogClustersByTitle("Test");
 
-            // Assert
             Assert.AreEqual(2, resultado.Count);
             Assert.AreEqual(0, resultado[0]._canonical.id);
             Assert.AreEqual(0, resultado[0]._items.Count);
             Assert.AreEqual(5, resultado[1]._canonical.id);
             Assert.AreEqual("Item6", resultado[1]._items[0].Title);
+        }
+
+        [TestMethod]
+        public void DeleteCatalog_WhenCatalogDoesNotExist_ShouldNotThrow_AndDoNothing()
+        {
+            int before = _repoCatalog.GetCatalog().Count;
+
+            _service.DeleteCatalog("NoExiste");
+            sqlContext.SaveChanges();
+
+            int after = _repoCatalog.GetCatalog().Count;
+            Assert.AreEqual(before, after);
         }
 
     }
