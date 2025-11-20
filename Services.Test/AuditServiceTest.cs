@@ -135,5 +135,17 @@ namespace Services.Test
             Assert.AreEqual("Timestamp;User;Action;Detail", lines[0].Trim());
         }
 
+        [TestMethod]
+        public void ExportXlsx_ReturnsNonEmptyByteArray()
+        {
+            var now = DateTime.UtcNow;
+            _audit.Register("U", "A", "D");
+
+            byte[] file = _audit.ExportXlsx(now.AddMinutes(-1), now.AddMinutes(1));
+
+            Assert.IsNotNull(file);
+            Assert.IsTrue(file.Length > 0);
+        }
+
     }
 }
