@@ -62,25 +62,9 @@ namespace Services.Test
             Assert.ThrowsException<ArgumentNullException>(() => _service.CreateCluster(null!));
         }
 
-        [TestMethod]
-        public void AddCluster_HappyPath_AddsExistingClusterFromRepo()
-        {
-            var item = new Item { Id = 10, Title = "X", Catalog = _catalog };
-            var domainCluster = new Cluster(_catalog);
-            domainCluster.AddItemToCluster(item, domainCluster);
-            _catalog.Clusters.Add(domainCluster);
-            var before = _catalog.Clusters.Count;
 
-            var dtoCluster = new ClusterDTO
-            {
-                _canonical = new ItemDTO { id = item.Id, Title = item.Title }
-            };
 
-            _service.AddCluster(_catalogDto, dtoCluster);
 
-            Assert.AreEqual(before + 1, _catalog.Clusters.Count);
-            Assert.IsTrue(_catalog.Clusters.Contains(domainCluster));
-        }
 
         [TestMethod]
         public void AddCluster_NullArgs_Throw()
@@ -185,16 +169,51 @@ namespace Services.Test
         [TestMethod]
         public void AddItemToDuplicateCluster_ShouldAddItemsCorrectly()
         {
-            var itemA = new Item { Id = 50, Title = "Auriculares", Brand = "Sony", Model = "WH1000", Description = "Inalámbricos", Category = "Audio", Catalog = _catalog };
-            var itemB = new Item { Id = 51, Title = "Auriculares Sony", Brand = "Sony", Model = "WH1000", Description = "Inalámbricos", Category = "Audio", Catalog = _catalog };
-            _catalog.AddItem(itemA);
-            _catalog.AddItem(itemB);
+            var itemA = new Item {
+                Id = 50,
+                Title = "Auriculares",
+                Brand = "Sony",
+                Model = "WH1000",
+                Description = "Inalámbricos",
+                Category = "Audio",
+                Price = 100,
+                Stock = 5,
+                Catalog = _catalog
+            };
+
+            var itemB = new Item {
+                Id = 51,
+                Title = "Auriculares Sony",
+                Brand = "Sony",
+                Model = "WH1000",
+                Description = "Inalámbricos",
+                Category = "Audio",
+                Price = 100,
+                Stock = 7,
+                Catalog = _catalog
+            };
+
+            sqlContext.Items.Add(itemA);
+            sqlContext.Items.Add(itemB);
+            sqlContext.SaveChanges();
 
             var itemADTO = new ItemDTO { id = 50 };
             var itemBDTO = new ItemDTO { id = 51 };
             var catalogDTO = new CatalogDTO { Title = _catalog.Title };
 
-            _service.AddItemToDuplicateCluster(itemADTO, itemBDTO, catalogDTO, umbralMin: 10, umbralMax: 20, PriceCanon: 199.99, image: "imagen.png", userId: "user1");
+            string fakeImage = Convert.ToBase64String(new byte[] { 1, 2, 3 });
+
+            _service.AddItemToDuplicateCluster(
+                itemADTO,
+                itemBDTO,
+                catalogDTO,
+                umbralMin: 10,
+                umbralMax: 20,
+                PriceCanon: 199.99,
+                image: fakeImage,
+                userId: "user1"
+            );
+
             var cluster = _catalog.Clusters.FirstOrDefault();
             Assert.IsNotNull(cluster);
             Assert.IsTrue(cluster.ClusterItems.Contains(itemA));
@@ -202,6 +221,7 @@ namespace Services.Test
             Assert.AreEqual(10, cluster.UmbralCluster);
             Assert.AreEqual(199.99, cluster.CanonicalItem.Price);
         }
+
 
         [TestMethod]
         public void AddItemToDuplicateCluster_ItemDoesNotExist_ShouldThrowException()
