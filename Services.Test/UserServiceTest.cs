@@ -97,8 +97,26 @@ public class UserServiceTest
         var user = _service.GetUser("no@mail.com");
         Assert.IsNull(user);
     }
-    
-    
+
+    [TestMethod]
+    public void DeleteUser_WhenUserExists_ShouldRemoveUser()
+    {
+        _service.CreateUser(
+            "Juan",
+            "Perez",
+            "delete@mail.com",
+            new DateTime(2000,1,1),
+            "Ort2025!",
+            Role.Revisor
+        );
+
+        _service.DeleteUser("delete@mail.com");
+
+        Assert.IsNull(_service.GetUser("delete@mail.com"));
+        Assert.AreEqual(1, repoUser.GetUsers().Count); // No 0: queda el admin seed
+    }
+
+
 
     [TestMethod]
     public void DeleteUser_WhenUserDoesNotExist_ShouldNotFail()
