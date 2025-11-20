@@ -121,5 +121,19 @@ namespace Services.Test
             Assert.AreEqual("D", entry.Detail);
         }
 
+        [TestMethod]
+        public void ExportCsv_Empty_ReturnsOnlyHeaders()
+        {
+            DateTime from = DateTime.UtcNow.AddDays(-1);
+            DateTime to = DateTime.UtcNow.AddDays(1);
+
+            string csv = _audit.ExportCsv(from, to);
+
+            var lines = csv.Split('\n', StringSplitOptions.RemoveEmptyEntries);
+
+            Assert.AreEqual(1, lines.Length);
+            Assert.AreEqual("Timestamp;User;Action;Detail", lines[0].Trim());
+        }
+
     }
 }
