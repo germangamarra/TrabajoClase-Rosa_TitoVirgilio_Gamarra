@@ -167,6 +167,18 @@ public class SessionManagerTests
 
         Assert.IsTrue(sm.IsRevisor());
     }
+    
+    [TestMethod]
+    public void GetCurrentUser_WhenLoggedIn_ShouldReturnUser()
+    {
+        var sm = new SessionManager();
+        var user = MakeUser();
+
+        sm.Login(user);
+
+        Assert.AreEqual(user, sm.GetCurrentUser());
+    }
+
 
 
 }
