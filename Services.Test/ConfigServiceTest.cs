@@ -26,9 +26,7 @@ public class ConfigServiceTest
         var result = _configService.GetDefaultPassword();
         Assert.AreEqual("", result);
     }
-
- 
-
+    
     [TestMethod]
     public void SetDefaultPassword_ShouldPersistPassword()
     {
@@ -37,5 +35,16 @@ public class ConfigServiceTest
         var stored = _configService.GetDefaultPassword();
 
         Assert.AreEqual("Ort2025!", stored);
+    }
+    
+    [TestMethod]
+    public void SetDefaultPassword_ShouldUpdateExistingRecord()
+    {
+        _configService.SetDefaultPassword("Primera");
+        _configService.SetDefaultPassword("Segunda");
+
+        var stored = _configService.GetDefaultPassword();
+
+        Assert.AreEqual("Segunda", stored);
     }
 }
