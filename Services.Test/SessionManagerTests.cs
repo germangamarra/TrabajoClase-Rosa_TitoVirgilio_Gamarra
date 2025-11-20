@@ -147,6 +147,16 @@ public class SessionManagerTests
         Assert.IsFalse(sm.IsAdmin());
         Assert.IsFalse(sm.IsRevisor());
     }
+    [TestMethod]
+    public void IsOperario_WhenUserIsNotOperario_ShouldReturnFalse()
+    {
+        var sm = new SessionManager();
+        var user = MakeUser(role: Role.Revisor);
+
+        sm.Login(user);
+
+        Assert.IsFalse(sm.IsOperario());
+    }
 
 
 }
