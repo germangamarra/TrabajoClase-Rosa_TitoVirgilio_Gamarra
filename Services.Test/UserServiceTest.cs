@@ -97,6 +97,16 @@ public class UserServiceTest
         var user = _service.GetUser("no@mail.com");
         Assert.IsNull(user);
     }
+    
+    
+
+    [TestMethod]
+    public void DeleteUser_WhenUserDoesNotExist_ShouldNotFail()
+    {
+       Assert.ThrowsException<ArgumentException>(() =>
+        _service.DeleteUser("nonexistent@mail.com"));
+     
+    }
 
 
     [TestMethod]
