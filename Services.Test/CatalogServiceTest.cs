@@ -440,5 +440,21 @@ namespace Services.Test
             Assert.ThrowsException<ArgumentException>(() =>
                 _service.ObtainCanonicalItemsFromClusters(dto));
         }
+        
+        [TestMethod]
+        public void ObtainCanonicalItemsFromClusters_EmptyCatalog_ShouldReturnEmptyList()
+        {
+            var catalog = new Catalog("EmptyCat", "Desc");
+            _repoCatalog.Add(catalog);
+            sqlContext.SaveChanges();
+
+            var dto = new CatalogDTO { Title = "EmptyCat" };
+
+            var result = _service.ObtainCanonicalItemsFromClusters(dto);
+
+            Assert.IsNotNull(result);
+            Assert.AreEqual(0, result.Count);
+        }
+
     }
 }
