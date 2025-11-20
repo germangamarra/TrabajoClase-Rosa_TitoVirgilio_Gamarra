@@ -76,5 +76,22 @@ public class NotificationServiceTests
 
         Assert.IsTrue(stored.IsRead);
     }
+    [TestMethod]
+    public void GetAllUnreadNotifications_ShouldReturnOnlyUnread()
+    {
+        var n1 = Notification.CreateLowStock("user1", 1, "Item1");
+        var n2 = Notification.CreateLowStock("user1", 2, "Item2");
+
+        _repo.Add(n1);
+        _repo.Add(n2);
+
+        _repo.markAsRead(n1);
+
+        var unread = _service.getAllUnreadNotificationsFromUser("user1");
+
+        Assert.AreEqual(1, unread.Count);
+        Assert.AreEqual(2, unread[0].ItemId);
+    }
+
 
 }
