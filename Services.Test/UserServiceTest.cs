@@ -7,13 +7,14 @@ using Repository;
 public class UserServiceTest
 {
     private UserRepository repoUser = null!;
-    private UserService service = null!;  
+    private UserService _service ;  
     
     [TestInitialize]
     public void Setup()
     {
         var sqlContext = Repository.Tests.ContextFactory.SqlContextFactory.CreateInMemoryContext();
         repoUser = new UserRepository(sqlContext);
+        _service = new UserService(repoUser);
     }
     
     [TestMethod]
@@ -26,7 +27,7 @@ public class UserServiceTest
         var date = new DateTime(2000, 12, 31);
         string password = "Ort2025!";
 
-        // Cambiado: antes pasabas true, ahora un Role
+      
         service.CreateUser(name, surname, email, date, password, Role.Admin);
 
         var users = service.GetAllUsers();
@@ -90,6 +91,13 @@ public class UserServiceTest
 
         Assert.AreEqual(service.UserValid(email, "Pepe2025"), false);
     }
+    [TestMethod]
+    public void GetUser_WhenUserDoesNotExist_ShouldReturnNull()
+    {
+        var user = _service.GetUser("no@mail.com");
+        Assert.IsNull(user);
+    }
+
 
     [TestMethod]
     public void GetUser_WhenEmailAndPasswordAreInvalid_ShouldReturnFalse()
@@ -113,4 +121,6 @@ public class UserServiceTest
         service.UpdateUser("Pepe", surname, email, date, password, Role.Revisor, email);
         Assert.AreEqual(service.GetUser(email).Name, "Pepe");
     }
+    
+    
 }

@@ -27,15 +27,6 @@ public class SessionManagerTests
             Role = role
         };
     }
-   
-    [TestInitialize]
-    public void Setup()
-    {
-        _context = SqlContextFactory.CreateInMemoryContext();
-        _repo = new UserRepository(_context);
-        _service = new UserService(_repo);
-    }
-
 
     [TestMethod]
     public void NewSessionManager_ShouldStartLoggedOut()
@@ -74,7 +65,7 @@ public class SessionManagerTests
 
        
         Assert.IsFalse(sm.IsAdmin());
-        Assert.AreEqual("Admin", sm.GetRoleName());
+        Assert.AreEqual("Revisor", sm.GetRoleName());
     }
     [TestMethod]
     public void Logout_ShouldClearSessionAndReturnDefaults()
@@ -107,13 +98,12 @@ public class SessionManagerTests
         Assert.IsFalse(sm.IsAdmin());
         Assert.IsNull(sm.GetCurrentUser());
     }
+    
     [TestMethod]
     public void GetCurrentUserName_ShouldConcatenateNombreYApellido()
     {
-        
         var sm = new SessionManager();
         var user = MakeUser(name: "Ana", surname: "García", email: "ana@mail.com", role: Role.Revisor);
-
         
         sm.Login(user);
         var name = sm.GetCurrentUserName();
