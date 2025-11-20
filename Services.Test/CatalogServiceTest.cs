@@ -383,6 +383,53 @@ namespace Services.Test
             Assert.IsTrue(deleted);
             Assert.AreEqual(0, catalog.Clusters.Count);
         }
+        [TestMethod]
+        public void DeleteClusterIfEmpty_WhenClusterEndsWithSingleItem_ShouldCleanFlagsAndRemoveCluster()
+        {
+            var catalog = new Catalog("CatClusters", "Desc");
+            
+            var canon = new Item
+            {
+                Id = 1,
+                Title = "Canon",
+                Description = "Desc canon",
+                Brand = "B",
+                Model = "M",
+                Category = "Cat",
+                Catalog = catalog,
+                InCluster = true
+            };
+            var other = new Item
+            {
+                Id = 2,
+                Title = "Other",
+                Description = "Desc other",
+                Brand = "B",
+                Model = "M",
+                Category = "Cat",
+                Catalog = catalog,
+                InCluster = true,
+                NonCanon = true
+            };
 
+            catalog.Items.Add(canon);
+            catalog.Items.Add(other);
+
+            var cluster = new Cluster(catalog)
+            {
+                CanonicalItem = canon
+            };
+            cluster.ClusterItems.Add(canon);
+            cluster.ClusterItems.Add(other);
+
+            catalog.Clusters.Add(cluster);
+
+            bool deleted = _service.DeleteClusterIfEmpty(catalog, other);
+
+            Assert.IsTrue(deleted);
+            Assert.AreEqual(0, catalog.Clusters.Count);
+            Assert.IsFalse(canon.InCluster);
+            Assert.IsFalse(canon.NonCanon);
+        }
     }
 }
