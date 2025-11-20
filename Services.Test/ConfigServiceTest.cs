@@ -1,0 +1,33 @@
+using Repository;
+using Services;
+using Repository.Tests.ContextFactory;
+
+namespace Services.Test;
+
+    [TestClass]
+public class ConfigServiceTest
+{
+    private ConfigRepository _configRepository;
+    private ConfigService _configService;
+    private SqlContext _context;
+
+    [TestInitialize]
+    public void Setup()
+    {
+        _context = SqlContextFactory.CreateInMemoryContext();
+        _configRepository = new ConfigRepository(_context);
+        _configService = new ConfigService(_configRepository);
+        
+    }
+    
+    [TestMethod]
+    public void GetDefaultPassword_WhenNoConfigExists_ShouldReturnEmptyString()
+    {
+        var result = _configService.GetDefaultPassword();
+        Assert.AreEqual("", result);
+    }
+
+ 
+
+    
+}

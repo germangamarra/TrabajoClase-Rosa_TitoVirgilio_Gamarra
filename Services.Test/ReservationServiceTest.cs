@@ -61,8 +61,10 @@ namespace Services.Tests
             _context.Items.Add(canonicalItem);
             _context.SaveChanges();
 
-            var cluster = new Cluster(catalog);
-            cluster.AddItemToCluster(canonicalItem, cluster);
+            var cluster = new Cluster(catalog)
+            {
+                OwnerUserID = "test-user"  
+            };            cluster.AddItemToCluster(canonicalItem, cluster);
             cluster.CanonicalItem = canonicalItem;
 
             catalog.Clusters.Add(cluster);
@@ -151,7 +153,11 @@ namespace Services.Tests
             _context.Items.Add(item);
             _context.SaveChanges();
 
-            var cluster = new Cluster(catalog);
+            var cluster = new Cluster(catalog)
+            {
+                OwnerUserID = "test-user"
+            };
+
             cluster.AddItemToCluster(item, cluster);
             cluster.CanonicalItem = item;
 
@@ -161,7 +167,6 @@ namespace Services.Tests
 
             _service.CreateReservation(item.Id, 3);
             _service.CreateReservation(item.Id, 7);
-
 
             var all = _context.Reservas.ToList();
 
@@ -193,7 +198,10 @@ namespace Services.Tests
             _context.SaveChanges();
 
           
-            var cluster = new Cluster(catalog);
+            var cluster = new Cluster(catalog)
+            {
+                OwnerUserID = "test-user"   
+            };
             cluster.AddItemToCluster(item, cluster);   
             cluster.CanonicalItem = item;
 
