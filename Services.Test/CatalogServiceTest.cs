@@ -456,5 +456,61 @@ namespace Services.Test
             Assert.AreEqual(0, result.Count);
         }
 
+        [TestMethod]
+        public void GetAllCanonicalItemsFromAllCatalogs_ShouldReturnCanonicalItemsAcrossCatalogs()
+        {
+            var cat1 = new Catalog("Cat1", "Desc");
+            var cat2 = new Catalog("Cat2", "Desc");
+        
+            var item1 = new Item
+            {
+                Title = "Canon1",
+                Description = "Desc1",
+                Catalog = cat1,
+                InCluster = true,
+                NonCanon = false
+            };
+            var item2 = new Item
+            {
+                Title = "Canon2",
+                Description = "Desc2",
+                Catalog = cat2,
+                InCluster = true,
+                NonCanon = false
+            };
+        
+            cat1.Items.Add(item1);
+            cat2.Items.Add(item2);
+        
+            var cluster1 = new Cluster(cat1)
+            {
+                OwnerUserID = "owner1",
+                CanonicalItem = item1,
+                StockTotal = 5
+            };
+            cluster1.ClusterItems.Add(item1);
+        
+            var cluster2 = new Cluster(cat2)
+            {
+                OwnerUserID = "owner2",
+                CanonicalItem = item2,
+                StockTotal = 7
+            };
+            cluster2.ClusterItems.Add(item2);
+        
+            cat1.Clusters.Add(cluster1);
+            cat2.Clusters.Add(cluster2);
+        
+            _repoCatalog.Add(cat1);
+            _repoCatalog.Add(cat2);
+            sqlContext.SaveChanges();
+        
+            var result = _service.GetAllCanonincalItemsFromAllCatalogs();
+        
+            Assert.AreEqual(2, result.Count);
+            Assert.IsTrue(result.Any(i => i.Title == "Canon1"));
+            Assert.IsTrue(result.Any(i => i.Title == "Canon2"));
+        }
+        
     }
 }
