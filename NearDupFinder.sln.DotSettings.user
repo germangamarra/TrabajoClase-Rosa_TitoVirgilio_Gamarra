@@ -49,6 +49,11 @@
     &lt;TestId&gt;MSTest::44134E0E-D3AA-4A5D-8627-4A0BC6D80F38::net8.0::Repository.Tests.ReservationRepositoryTests&lt;/TestId&gt;&#xD;
   &lt;/TestAncestor&gt;&#xD;
 &lt;/SessionState&gt;</s:String>
+	<s:String x:Key="/Default/Environment/UnitTesting/UnitTestSessionStore/Sessions/=3fe81e6f_002D33fc_002D4303_002D97a4_002D8fe1a70d3274/@EntryIndexedValue">&lt;SessionState ContinuousTestingMode="0" IsActive="True" Name="AuditServiceTests" xmlns="urn:schemas-jetbrains-com:jetbrains-ut-session"&gt;&#xD;
+  &lt;TestAncestor&gt;&#xD;
+    &lt;TestId&gt;MSTest::1AD28BA2-223B-4BF9-AB98-A28C3E445432::net8.0::Services.Test.AuditServiceTests&lt;/TestId&gt;&#xD;
+  &lt;/TestAncestor&gt;&#xD;
+&lt;/SessionState&gt;</s:String>
 	
 	
 	

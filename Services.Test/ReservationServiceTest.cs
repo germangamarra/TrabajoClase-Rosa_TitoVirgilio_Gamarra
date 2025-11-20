@@ -70,7 +70,7 @@ namespace Services.Tests
             _context.Clusters.Add(cluster);
             _context.SaveChanges();
             
-            _service.CreateReservation("CanonTest", 5);
+            _service.CreateReservation(canonicalItem.Id, 5);
 
             var reservasEnDb = _context.Reservas.ToList();
             Assert.AreEqual(1, reservasEnDb.Count);
@@ -86,14 +86,14 @@ namespace Services.Tests
         public void CreateReservation_NegativeQuantity_ShouldThrow()
         {
             Assert.ThrowsException<ArgumentNullException>(() =>
-                _service.CreateReservation("X", -5));
+                _service.CreateReservation(9999, -5));
         }
 
         [TestMethod]
         public void CreateReservation_ClusterNotFound_ShouldThrow()
         {
             var ex = Assert.ThrowsException<ArgumentNullException>(() =>
-                _service.CreateReservation("NoExiste", 5));
+                _service.CreateReservation(9999, 5));
 
             Assert.AreEqual("cluster", ex.ParamName);
         }
@@ -113,7 +113,9 @@ namespace Services.Tests
             _context.SaveChanges();
 
             Assert.ThrowsException<ArgumentNullException>(() =>
-                _service.CreateReservation("Algo", 5));
+                _service.CreateReservation(9999, 5)
+            );
+
         }
         [TestMethod]
         public void CreateReservation_MultipleReservations_ShouldStoreAll()
@@ -133,8 +135,9 @@ namespace Services.Tests
             _context.Clusters.Add(cluster);
             _context.SaveChanges();
 
-            _service.CreateReservation("CanonTest", 3);
-            _service.CreateReservation("CanonTest", 7);
+            _service.CreateReservation(item.Id, 3);
+            _service.CreateReservation(item.Id, 7);
+
 
             var all = _context.Reservas.ToList();
 

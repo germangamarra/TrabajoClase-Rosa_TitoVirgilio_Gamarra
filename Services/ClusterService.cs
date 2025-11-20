@@ -105,7 +105,8 @@ public class ClusterService
     int umbralMin,
     int umbralMax,
     double PriceCanon,
-    string? image, string userId)
+    string? image, 
+    string userId)
 {
   
     Catalog c = _catalogRepo.FindByTitle(catalog.Title);

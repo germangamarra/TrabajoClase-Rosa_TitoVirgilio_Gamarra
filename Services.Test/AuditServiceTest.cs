@@ -1,11 +1,8 @@
-using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Microsoft.EntityFrameworkCore;
 using Repository;
+using Repository.Tests.ContextFactory;
 using Services;
-using Domain;
-using System;
-using System.IO;
-using System.Linq;
+
 
 namespace Services.Test
 {
@@ -13,18 +10,14 @@ namespace Services.Test
     public class AuditServiceTests
     {
         private AuditService _audit = null!;
-        private SqlContext _context = null!;
+        private SqlContext sqlContext;
 
         [TestInitialize]
         public void Setup()
         {
-            var options = new DbContextOptionsBuilder<SqlContext>()
-                .UseInMemoryDatabase(databaseName: Guid.NewGuid().ToString())
-                .Options;
+            sqlContext = SqlContextFactory.CreateInMemoryContext();
 
-            _context = new SqlContext(options);
-
-            var repo = new AuditoryRepository(_context);
+            var repo = new AuditoryRepository(sqlContext);
             _audit = new AuditService(repo);
         }
 
@@ -97,20 +90,36 @@ namespace Services.Test
         }
 
         [TestMethod]
-        public void ObtenerLogs_ReturnsLiveView_ShouldReflectNewEntries()
+        public void ObtenerLogs_ReturnsLiveDataAfterNewEntry()
         {
-            var enumerable = _audit.GetLogs();
-
-            Assert.AreEqual(0, enumerable.Count());
+            Assert.AreEqual(0, _audit.GetLogs().Count());
 
             _audit.Register("U", "A", "D");
 
-            Assert.AreEqual(1, enumerable.Count());
+            var logs = _audit.GetLogs();
 
-            var entry = enumerable.Single();
+            Assert.AreEqual(1, logs.Count());
+
+            var entry = logs.Single();
             Assert.AreEqual("U", entry.User);
             Assert.AreEqual("A", entry.Action);
             Assert.AreEqual("D", entry.Detail);
         }
+        [TestMethod]
+        public void ObtenerLogs_ReturnsLogsAfterRegister()
+        {
+            Assert.AreEqual(0, _audit.GetLogs().Count());
+
+            _audit.Register("U", "A", "D");
+
+            var logs = _audit.GetLogs();
+            Assert.AreEqual(1, logs.Count());
+
+            var entry = logs.Single();
+            Assert.AreEqual("U", entry.User);
+            Assert.AreEqual("A", entry.Action);
+            Assert.AreEqual("D", entry.Detail);
+        }
+
     }
 }

@@ -194,7 +194,7 @@ namespace Services.Test
             var itemBDTO = new ItemDTO { id = 51 };
             var catalogDTO = new CatalogDTO { Title = _catalog.Title };
 
-            _service.AddItemToDuplicateCluster(itemADTO, itemBDTO, catalogDTO, umbralMin: 10, umbralMax: 20, PriceCanon: 199.99, image: "imagen.png");
+            _service.AddItemToDuplicateCluster(itemADTO, itemBDTO, catalogDTO, umbralMin: 10, umbralMax: 20, PriceCanon: 199.99, image: "imagen.png", userId: "user1");
             var cluster = _catalog.Clusters.FirstOrDefault();
             Assert.IsNotNull(cluster);
             Assert.IsTrue(cluster.ClusterItems.Contains(itemA));
@@ -211,7 +211,7 @@ namespace Services.Test
             var catalogDTO = new CatalogDTO { Title = _catalog.Title };
 
             Assert.ThrowsException<ArgumentException>(() =>
-                _service.AddItemToDuplicateCluster(itemADTO, itemBDTO, catalogDTO, 5, 50, PriceCanon: 199.99,"img.png"));
+                _service.AddItemToDuplicateCluster(itemADTO, itemBDTO, catalogDTO, 5, 50, PriceCanon: 199.99,"img.png","user1"));
         }
     }
 }
