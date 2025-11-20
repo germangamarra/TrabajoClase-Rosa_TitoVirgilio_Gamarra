@@ -1,3 +1,6 @@
+using Repository;
+using Repository.Tests.ContextFactory;
+
 namespace Services.Test;
 using Services;
 using Domain;
@@ -7,6 +10,9 @@ using Services.DTOs;
 [TestClass]
 public class SessionManagerTests
 {
+    private SqlContext _context = null!;
+    private UserRepository _repo = null!;
+    private UserService _service = null!;
     private static UserDTO MakeUser(
         string name = "Juan",
         string surname = "Pérez",
@@ -21,6 +27,15 @@ public class SessionManagerTests
             Role = role
         };
     }
+   
+    [TestInitialize]
+    public void Setup()
+    {
+        _context = SqlContextFactory.CreateInMemoryContext();
+        _repo = new UserRepository(_context);
+        _service = new UserService(_repo);
+    }
+
 
     [TestMethod]
     public void NewSessionManager_ShouldStartLoggedOut()
@@ -119,6 +134,20 @@ public class SessionManagerTests
         // Assert
         Assert.AreEqual("custom@mail.com", sm.GetCurrentUserEmail());
     }
+    
+    [TestMethod]
+    public void IsOperario_WhenUserIsOperario_ShouldReturnTrue()
+    {
+        var sm = new SessionManager();
+        var user = MakeUser(role: Role.Operario);
+
+        sm.Login(user);
+
+        Assert.IsTrue(sm.IsOperario());
+        Assert.IsFalse(sm.IsAdmin());
+        Assert.IsFalse(sm.IsRevisor());
+    }
+
 
 }
 
