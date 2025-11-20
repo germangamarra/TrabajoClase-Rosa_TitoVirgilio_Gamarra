@@ -43,5 +43,13 @@ public class NotificationServiceTests
         Assert.AreEqual(10, notis[0].ItemId);
         Assert.AreEqual("Mouse", notis[0].itemTitle);
     }
+  
+    [TestMethod]
+    public void CreateNotification_EmptyList_ShouldDoNothing()
+    {
+        _service.createNotification(new List<ItemDTO>(), "user1");
+
+        Assert.AreEqual(0, _repo.GetAllUnreadNotificationsFromUser("user1").Count);
+    }
 
 }
