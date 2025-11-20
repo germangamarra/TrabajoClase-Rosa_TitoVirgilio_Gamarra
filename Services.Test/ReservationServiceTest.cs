@@ -100,23 +100,47 @@ namespace Services.Tests
 
         
         [TestMethod]
-        public void CreateReservation_ClusterWithoutCanonical_ShouldThrow()
+        public void CreateReservation_ClusterWithoutCanonical_ShouldUseFirstItemAsCanonical()
         {
             var catalog = new Catalog("C1", "Desc");
             _context.Catalogs.Add(catalog);
             _context.SaveChanges();
 
-            var cluster = new Cluster(catalog); 
+            var item = new Item
+            {
+                Title = "Item1",
+                Description = "Desc",
+                Brand = "B",
+                Model = "M",
+                Category = "Cat",
+                Stock = 5,
+                Price = 10,
+                Catalog = catalog
+            };
 
+            _context.Items.Add(item);
+            _context.SaveChanges();
+
+            var cluster = new Cluster(catalog)
+            {
+                OwnerUserID = "test-user"
+            };
+
+            cluster.AddItemToCluster(item, cluster);
             catalog.Clusters.Add(cluster);
             _context.Clusters.Add(cluster);
             _context.SaveChanges();
 
-            Assert.ThrowsException<ArgumentNullException>(() =>
-                _service.CreateReservation(9999, 5)
-            );
+            _service.CreateReservation(item.Id, 3);
 
+            var r = _context.Reservas.First();
+
+            Assert.AreEqual("Item1", r.CanonicalTitle);
+            Assert.AreEqual(3, r.QuantityToReserve);
         }
+
+
+        
         [TestMethod]
         public void CreateReservation_MultipleReservations_ShouldStoreAll()
         {

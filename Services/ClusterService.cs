@@ -37,20 +37,7 @@ public class ClusterService
         _catalogRepo.SaveChanges();
     }
 
-    
-    public Cluster CreateCluster(CatalogDTO catalog)
-    {
-        if (catalog == null)
-            throw new ArgumentNullException(nameof(catalog), "El catálogo no puede ser nulo.");
-        Catalog c = _catalogRepo.FindByTitle(catalog.Title);
-        var cluster = new Cluster(c);
-        c.Clusters.Add(cluster);
-        _catalogRepo.Update(c); 
-        
-        return cluster;
-    }
 
-    
     public void AddCluster(CatalogDTO catalog, ClusterDTO cluster)
     {
         if (catalog == null)

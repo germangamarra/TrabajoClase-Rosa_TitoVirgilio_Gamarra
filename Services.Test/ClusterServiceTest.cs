@@ -41,30 +41,7 @@ namespace Services.Test
             Assert.IsNotNull(f, $"No se encontró el campo '{fieldName}' por reflexión.");
             f!.SetValue(target, value);
         }
-
-        [TestMethod]
-        public void CreateCluster_HappyPath_AddsToCatalog()
-        {
-            var created = _service.CreateCluster(new CatalogDTO
-            {
-                Title = _catalog.Title,
-                Description = _catalog.Description
-            });
-
-            Assert.IsNotNull(created);
-            Assert.AreSame(_catalog, created.Catalog);
-            Assert.IsTrue(_catalog.Clusters.Contains(created));
-        }
-
-        [TestMethod]
-        public void CreateCluster_Null_Throws()
-        {
-            Assert.ThrowsException<ArgumentNullException>(() => _service.CreateCluster(null!));
-        }
-
-
-
-
+        
 
         [TestMethod]
         public void AddCluster_NullArgs_Throw()
@@ -104,15 +81,53 @@ namespace Services.Test
         [TestMethod]
         public void MergeMember_ShouldUpdateCanonicalAndMergeFields()
         {
-            var canonical = new Item { Id = 1, Title = "", Description = "desc corta", Brand = "", Model = "", Category = "", Catalog = _catalog };
-            var member1 = new Item { Id = 2, Title = "Laptop Lenovo", Description = "Descripción más larga", Brand = "Lenovo", Model = "ThinkPad", Category = "Computadoras", Catalog = _catalog };
+            var canonical = new Item
+            {
+                Id = 1,
+                Title = "Canon",
+                Description = "desc corta",
+                Brand = "Brand",
+                Model = "M1",
+                Category = "Cat",
+                Catalog = _catalog
+            };
 
+            var member1 = new Item
+            {
+                Id = 2,
+                Title = "Laptop Lenovo",
+                Description = "Descripción más larga",
+                Brand = "Lenovo",
+                Model = "ThinkPad",
+                Category = "Computadoras",
+                Catalog = _catalog
+            };
+
+    
+            sqlContext.Items.Add(canonical);
+            sqlContext.Items.Add(member1);
+            sqlContext.SaveChanges();
+            
             var cluster = new Cluster(_catalog);
-            cluster.AddItemToCluster(canonical, cluster);
-            cluster.AddItemToCluster(member1, cluster);
+            cluster.OwnerUserID = "u1";
+            
             _catalog.Clusters.Add(cluster);
 
-            var clusterDto = new ClusterDTO { _canonical = new ItemDTO { id = canonical.Id } };
+            sqlContext.Clusters.Add(cluster);
+            sqlContext.SaveChanges();
+
+         
+            cluster.AddItemToCluster(canonical, cluster);
+            cluster.AddItemToCluster(member1, cluster);
+            
+            cluster.CanonicalItem = canonical;
+            
+            sqlContext.SaveChanges();
+
+            var clusterDto = new ClusterDTO
+            {
+                _canonical = new ItemDTO { id = canonical.Id }
+            };
 
             _service.MergeMember(clusterDto);
 
@@ -120,6 +135,8 @@ namespace Services.Test
             Assert.AreEqual("Lenovo", cluster.CanonicalItem.Brand);
             Assert.AreEqual("ThinkPad", cluster.CanonicalItem.Model);
         }
+
+
 
         [TestMethod]
         public void RemoveCluster_HappyPath_RemovesExisting()
