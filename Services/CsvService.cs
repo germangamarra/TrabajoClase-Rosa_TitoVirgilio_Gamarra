@@ -1,106 +1,160 @@
-namespace Services;
-
 using System.Globalization;
-using System.IO;
-using System.Linq;
-using System.Collections.Generic;
 using System.Text;
 using Domain;
+using Repository;
 
-
+namespace Services;
 
 public class CsvService
-    {
-        private readonly CatalogService _catalogService;
-
-        public CsvService(CatalogService catalogService)
-        {
-            _catalogService = catalogService;
-        }
-
-       public async Task<List<Item>> ImportCsvAsync(Stream csvStream)
 {
-    using var reader = new StreamReader(csvStream, Encoding.UTF8);
-    var lines = new List<string>();
-    string? line;
-    while ((line = await reader.ReadLineAsync()) != null)
-        lines.Add(line);
+    private readonly CatalogRepository _catalogRepository;
 
-    if (lines.Count == 0)
-        throw new Exception("CSV vacío.");
-
-    const string expectedHeader = "id,titulo,marca,modelo,descripcion,categoria,catalogo";
-    if (lines[0].Trim().ToLower() != expectedHeader)
-        throw new Exception($"Encabezados inválidos. Deben ser: {expectedHeader}");
-
-    var csvIds = new List<int>();
-    foreach (var l in lines.Skip(1))
+    public CsvService(CatalogRepository catalogRepository)
     {
-        var fields = l.Split(',');
-        if (fields.Length != 7)
-            throw new Exception($"Fila inválida: {l}");
-
-        string idStr = fields[0].Trim();
-        if (!string.IsNullOrEmpty(idStr))
-            csvIds.Add(int.Parse(idStr));
+        _catalogRepository = catalogRepository ?? throw new ArgumentNullException(nameof(catalogRepository));
     }
 
-    int nextId = _catalogService.GetNextItemId(csvIds);
-
-    // Obtener todos los IDs existentes en los catálogos
-    var allExistingIds = _catalogService
-        .GetAllCatalogs()
-        .SelectMany(dto => _catalogService.GetAllItemsFromCatalog(dto))
-        .Select(dto => dto.id)
-        .ToHashSet();
-
-    var importedItems = new List<Item>();
-    var idsSet = new HashSet<int>();
-
-    foreach (var l in lines.Skip(1))
+    public async Task<List<Item>> ImportCsvAsync(Stream csvStream)
     {
-        var fields = l.Split(',');
-        string idStr = fields[0].Trim();
-        string titulo = fields[1].Trim();
-        string marca = fields[2].Trim();
-        string modelo = fields[3].Trim();
-        string descripcion = fields[4].Trim();
-        string categoria = fields[5].Trim();
-        string catalogoTitulo = fields[6].Trim();
+        if (csvStream == null)
+            throw new ArgumentNullException(nameof(csvStream));
 
-        if (string.IsNullOrEmpty(titulo) || string.IsNullOrEmpty(descripcion) || string.IsNullOrEmpty(catalogoTitulo))
-            throw new Exception("Título, descripción y catálogo son obligatorios.");
+        using var reader = new StreamReader(csvStream, Encoding.UTF8, true, leaveOpen: true);
+        var content = await reader.ReadToEndAsync();
 
-        int id = string.IsNullOrEmpty(idStr) ? nextId++ : int.Parse(idStr);
+        if (string.IsNullOrWhiteSpace(content))
+            throw new Exception("El CSV está vacío.");
 
-        if (!idsSet.Add(id))
-            throw new Exception($"Id duplicado: {id}");
+        var lines = content.Replace("\r\n", "\n").Replace('\r', '\n')
+            .Split('\n', StringSplitOptions.RemoveEmptyEntries)
+            .Select(l => l.Trim())
+            .ToList();
 
-        var catalog = _catalogService.GetCatalogByTitleEntity(catalogoTitulo);
-        if (catalog == null)
+        if (lines.Count < 2)
+            throw new Exception("El CSV no contiene datos válidos.");
+
+        const string expectedHeader = "id,titulo,marca,modelo,descripcion,categoria,catalogo,precio,stock,imagen";
+        if (!string.Equals(lines[0], expectedHeader, StringComparison.OrdinalIgnoreCase))
+            throw new Exception($"Encabezados inválidos. Se esperaba exactamente: {expectedHeader}");
+
+        var dataLines = lines.Skip(1).ToList();
+
+        if (dataLines.Count > 15)
+            throw new Exception("El CSV no puede tener más de 15 ítems.");
+
+        var usedIds = new HashSet<int>();
+        foreach (var line in dataLines)
         {
-            _catalogService.AddCatalog(catalogoTitulo, "Catálogo creado desde importación");
-            catalog = _catalogService.GetCatalogByTitleEntity(catalogoTitulo);
+            var parts = line.Split(',');
+            var idStr = parts[0].Trim();
+            if (!string.IsNullOrEmpty(idStr))
+            {
+                if (!int.TryParse(idStr, out var idVal) || idVal <= 0)
+                    throw new Exception($"Id inválido en fila: {line}");
+                if (!usedIds.Add(idVal))
+                    throw new Exception($"Id duplicado en CSV: {idVal}");
+            }
         }
 
-        var item = new Item
+        var importedItems = new List<Item>();
+
+        var catalogCache = new Dictionary<string, Catalog>(StringComparer.OrdinalIgnoreCase);
+        var context = _catalogRepository._context;
+
+        foreach (var line in dataLines)
         {
-           
-            Title = titulo,
-            Brand = marca,
-            Model = modelo,
-            Description = descripcion,
-            Category = categoria,
-            Catalog = catalog
-        };
+            var parts = line.Split(',');
+            if (parts.Length != 10)
+                throw new Exception($"Fila inválida: {line}");
 
-        importedItems.Add(item);
-        catalog.Items.Add(item);
+            string idStr = parts[0].Trim();
+            string title = parts[1].Trim();
+            string brand = parts[2].Trim();
+            string model = parts[3].Trim();
+            string description = parts[4].Trim();
+            string category = parts[5].Trim();
+            string catalogTitle = parts[6].Trim();
+            string priceStr = parts[7].Trim();
+            string stockStr = parts[8].Trim();
+            string imageStr = parts[9].Trim();
+
+            if (string.IsNullOrWhiteSpace(title))
+                throw new Exception("El título es obligatorio.");
+            if (string.IsNullOrWhiteSpace(description))
+                throw new Exception("La descripción es obligatoria.");
+            if (string.IsNullOrWhiteSpace(catalogTitle))
+                throw new Exception("El catálogo es obligatorio.");
+
+            if (!double.TryParse(priceStr, NumberStyles.Float, CultureInfo.InvariantCulture, out double price) || price <= 0)
+                throw new Exception($"Precio inválido en fila: {line}");
+
+            if (!int.TryParse(stockStr, NumberStyles.Integer, CultureInfo.InvariantCulture, out int stock) || stock < 0)
+                throw new Exception($"Stock inválido en fila: {line}");
+
+            
+            Catalog catalog;
+            if (!catalogCache.TryGetValue(catalogTitle, out catalog))
+            {
+                
+                catalog = _catalogRepository.FindByTitle(catalogTitle);
+                if (catalog == null)
+                {
+                    catalog = new Catalog(catalogTitle, "Creado automáticamente desde CSV");
+                    _catalogRepository.Add(catalog);
+                }
+
+                if (catalog.Items == null)
+                    catalog.Items = new List<Item>();
+
+                catalogCache[catalogTitle] = catalog;
+            }
+
+            if (!string.IsNullOrWhiteSpace(idStr) && int.TryParse(idStr, out int csvId))
+            {
+                var existing = await context.Items.FindAsync(csvId);
+                if (existing != null)
+                {
+                    existing.Title = title;
+                    existing.Brand = brand;
+                    existing.Model = model;
+                    existing.Description = description;
+                    existing.Category = category;
+                    existing.Price = price;
+                    existing.Stock = stock;
+                    existing.Image = string.IsNullOrWhiteSpace(imageStr) ? null : imageStr;
+
+                    if (existing.Catalog == null || existing.Catalog.Id != catalog.Id)
+                    {
+                        existing.Catalog = catalog;
+                        if (!catalog.Items.Contains(existing))
+                            catalog.Items.Add(existing);
+                    }
+
+                    importedItems.Add(existing);
+                    continue; 
+                }
+            }
+
+            var newItem = new Item
+            {
+                Id = 0,
+                Title = title,
+                Brand = brand,
+                Model = model,
+                Description = description,
+                Category = category,
+                Catalog = catalog,
+                Price = price,
+                Stock = stock,
+                Image = string.IsNullOrWhiteSpace(imageStr) ? null : imageStr
+            };
+
+            catalog.Items.Add(newItem);
+            importedItems.Add(newItem);
+        }
+
+        _catalogRepository.SaveChanges();
+
+        return importedItems;
     }
-
-    if (importedItems.Count > 15)
-        throw new Exception("El CSV no puede tener más de 15 ítems.");
-
-    return importedItems;
 }
-    }

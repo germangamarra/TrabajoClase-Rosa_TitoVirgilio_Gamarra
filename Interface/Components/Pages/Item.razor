@@ -2,7 +2,8 @@
 @using Services
 @using Services.DTOs
 @inject CatalogService Catalogs
-@inject ItemService ItemService
+@inject AuditService audit
+@inject SessionManager sessionManager
 @inject NavigationManager Nav
 
 <h3 class="text-center my-4">Catálogos Disponibles</h3>
@@ -38,7 +39,7 @@ else
             </div>
 
             <div class="text-center mt-5">
-                <button class="btn btn-success btn-lg px-5 py-2" @onclick="showAddItemToCatalog">
+                <button class="btn btn-success btn-lg px-5 py-2" @onclick="ShowAddItemToCatalog">
                     Agregar Ítem a Catálogo
                 </button>
             </div>
@@ -47,7 +48,7 @@ else
     else
     {
         <div class="container py-4">
-            <div class="card shadow-lg mx-auto" style="max-width: 600px;">
+            <div class="card shadow-lg mx-auto" style="max-width: 700px;">
                 <div class="card-body">
                     <h4 class="text-center mb-4">Agregar nuevo ítem</h4>
 
@@ -57,42 +58,66 @@ else
                     }
 
                     <form @onsubmit="AddItemToCatalog">
-                        <div class="mb-3">
-                            <label class="form-label">Título del Ítem</label>
-                            <input type="text" class="form-control" @bind="_name" required />
-                        </div>
+                        <div class="row">
+                            <div class="col-12 mb-3">
+                                <label class="form-label">Título del Ítem</label>
+                                <input type="text" class="form-control" @bind="_name" required />
+                            </div>
 
-                        <div class="mb-3">
-                            <label class="form-label">Descripción</label>
-                            <input type="text" class="form-control" @bind="_description" required />
-                        </div>
+                            <div class="col-12 mb-3">
+                                <label class="form-label">Descripción</label>
+                                <input type="text" class="form-control" @bind="_description" required />
+                            </div>
 
-                        <div class="mb-3">
-                            <label class="form-label">Modelo</label>
-                            <input type="text" class="form-control" @bind="_model" />
-                        </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Modelo</label>
+                                <input type="text" class="form-control" @bind="_model" />
+                            </div>
 
-                        <div class="mb-3">
-                            <label class="form-label">Marca</label>
-                            <input type="text" class="form-control" @bind="_brand" />
-                        </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Marca</label>
+                                <input type="text" class="form-control" @bind="_brand" />
+                            </div>
 
-                        <div class="mb-3">
-                            <label class="form-label">Categoría</label>
-                            <input type="text" class="form-control" @bind="_category" />
-                        </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Categoría</label>
+                                <input type="text" class="form-control" @bind="_category" />
+                            </div>
 
-                        <div class="mb-3">
-                            <label class="form-label">Catálogo</label>
-                            <select class="form-select" @bind="_selectedCatalog" required>
-                                @foreach (var catalog in _catalogs)
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Catálogo</label>
+                                <select class="form-select" @bind="_selectedCatalog" required>
+                                    @foreach (var catalog in _catalogs)
+                                    {
+                                        <option value="@catalog.Title">@catalog.Title</option>
+                                    }
+                                </select>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Precio</label>
+                                <input type="number" class="form-control" @bind="_price" step="0.01" min="0.01" required />
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Stock</label>
+                                <input type="number" class="form-control" @bind="_stock" min="0" required />
+                            </div>
+
+                            <div class="col-12 mb-3">
+                                <label class="form-label">Imagen</label>
+                                <InputFile OnChange="OnImageSelected" accept="image/*" />
+                                @if (!string.IsNullOrEmpty(_imageBase64))
                                 {
-                                    <option value="@catalog.Title">@catalog.Title</option>
+                                    <div class="mt-2">
+                                        <img src="data:image/*;base64,@_imageBase64" alt="preview" style="max-width: 200px; max-height: 200px;" />
+                                    </div>
                                 }
-                            </select>
+                                <small class="text-muted d-block">Se guarda en Base64. Si no cargás nada, se deja vacío.</small>
+                            </div>
                         </div>
 
-                        <button type="submit" class="btn btn-primary w-100">Agregar</button>
+                        <button type="submit" class="btn btn-primary w-100 mt-2">Agregar</button>
                     </form>
                 </div>
             </div>
@@ -103,13 +128,21 @@ else
 @code {
     private List<CatalogDTO> _catalogs = new();
     private string _error = string.Empty;
+
     private string _name = string.Empty;
     private string _description = string.Empty; 
     private string _model = string.Empty;
     private string _brand = string.Empty;
     private string _category = string.Empty;
     private string _selectedCatalog = string.Empty;
+    
+    private double _price = 0.01;
+    private int _stock = 1;
+    private string? _imageBase64 = string.Empty;
+
     private bool _showAddItemForm = false;
+    
+    private const long MaxImageBytes = 5 * 1024 * 1024;
 
     protected override void OnInitialized()
     {
@@ -122,26 +155,73 @@ else
         Nav.NavigateTo(url);
     }
 
-    public void AddItemToCatalog()
+    private async Task OnImageSelected(InputFileChangeEventArgs e)
     {
         try
         {
-            Catalogs.AddItemToCatalog(_name, _brand, _model, _description, _category, _selectedCatalog);
+            var file = e.File;
+            if (file is null)
+            {
+                _imageBase64 = string.Empty;
+                return;
+            }
 
-            _name = _description = _model = _brand = _category = _selectedCatalog = string.Empty;
+            if (file.Size > MaxImageBytes)
+            {
+                _error = "La imagen supera el tamaño máximo de 5 MB.";
+                _imageBase64 = string.Empty;
+                return;
+            }
+
+            using var stream = file.OpenReadStream(MaxImageBytes); 
+            using var ms = new MemoryStream();
+            await stream.CopyToAsync(ms);
+            _imageBase64 = Convert.ToBase64String(ms.ToArray());
             _error = string.Empty;
-            _showAddItemForm = false;
         }
         catch (Exception ex)
         {
-            _error = ex.Message;
+            _error = $"Error al procesar la imagen: {ex.Message}";
+            _imageBase64 = string.Empty;
         }
     }
 
-    public void showAddItemToCatalog()
+    public void AddItemToCatalog()
+    {
+        if (sessionManager.IsOperario())
+        {
+            
+            _error = "El operario no tiene permisos para crear ítems.";
+            return;
+        }
+            Catalogs.AddItemToCatalog(
+                _name,
+                _brand,
+                _model,
+                _description,
+                _category,
+                _selectedCatalog,
+                _price,
+                _stock,
+                _imageBase64
+            );
+            audit.Register(
+                sessionManager.GetCurrentUserEmail(),
+                "Alta de ítem",
+                $"Se agregó el ítem '{_name}' al catálogo '{_selectedCatalog}'."
+            );
+
+            _name = _description = _model = _brand = _category = _selectedCatalog = string.Empty;
+            _price = 0.01;
+            _stock = 1;
+            _imageBase64 = string.Empty;
+
+            _error = string.Empty;
+            _showAddItemForm = false;
+    }
+
+    public void ShowAddItemToCatalog()
     {
         _showAddItemForm = true;
     }
-    
-    
 }

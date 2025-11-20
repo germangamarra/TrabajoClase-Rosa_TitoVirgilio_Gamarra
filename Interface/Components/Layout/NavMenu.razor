@@ -29,13 +29,13 @@
                 <span class="bi bi-file-plus fs-5" aria-hidden="true"></span> Items
             </NavLink>
         </div>
-        
+        @if(Session.IsRevisor()){
         <div class="nav-item px-3">
             <NavLink class="nav-link" href="Deteccion">
                 <span class="bi bi-table fs-5" aria-hidden="true"></span> Tabla De Detecciones
             </NavLink>
         </div>
-        
+        }
         <div class="nav-item px-3">
             <NavLink class="nav-link" href="Csv">
                 <span class="bi bi-filetype-csv fs-5" aria-hidden="true"></span> CSV Import
@@ -56,14 +56,21 @@
 
         
      
-        @if(Session.GetRole())
+        @if (Session.IsAdmin())
         {
             <div class="nav-item px-3">
                 <NavLink class="nav-link" href="ABM">
-                    <span class="bi bi-person fs-5" aria-hidden="true"></span> ABM
+                    <span class="bi bi-person fs-5" aria-hidden="false"></span> ABM
                 </NavLink>
             </div>
         }
+        
+            <div class="nav-item px-3">
+                <NavLink class="nav-link" href="config-password">
+                    <span class="bi bi-key fs-5" aria-hidden="false"></span> Configurar Contraseña
+                </NavLink>
+            </div>
+        
         <div class="nav-item px-3">
             <NavLink class="nav-link" href="Item" @onclick="LogOut">
                 <span class="bi bi-box-arrow-in-left fs-5" aria-hidden="true"></span> Log Out
@@ -72,10 +79,11 @@
         </div>
     </nav>
 </div>
-@code {
+@code { 
     
     private void LogOut()
     {
+        Session.SetLowStockNotificationFlag(false);
         Session.Logout();
         Nav.NavigateTo("/login", true);
     }

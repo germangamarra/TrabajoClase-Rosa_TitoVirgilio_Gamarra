@@ -3,23 +3,20 @@ namespace Domain.Tests;
 using Domain;
 
 [TestClass]
-public class UsuarioTests
+public class UsuarTests
 {
     [TestMethod]
     public void CreateUser_WithValidData_ShouldCreateSuccessfully()
     {
-        // Arrange
         string Name = "Juan";
         string Surname = "Pérez";
         string email = "juanperez@mail.com";
         var Date = new DateTime(2000, 12, 31);
         string Password = "Ort2025!";
-        Role Role = Role.Editor;
+        Role Role = Role.Revisor;
 
-        // Act
         User usuario = new User(Name, Surname, email, Date, Password, Role);
 
-        // Assert
         Assert.AreEqual(Name, usuario.Name);
         Assert.AreEqual(Surname, usuario.Surname);
         Assert.AreEqual(email, usuario.Email);
@@ -34,7 +31,7 @@ public class UsuarioTests
     public void Equals_MismoEmail_True()
     {
         var u1 = new User("A", "B", "test@mail.com", DateTime.Now.AddYears(-20), "Abc123!@", Role.Admin);
-        var u2 = new User("C", "D", "test@mail.com", DateTime.Now.AddYears(-30), "Xyz456!@", Role.Editor);
+        var u2 = new User("C", "D", "test@mail.com", DateTime.Now.AddYears(-30), "Xyz456!@", Role.Revisor);
         Assert.IsTrue(u1.Equals(u2));
     }
 
@@ -56,17 +53,17 @@ public class UsuarioTests
             new
             {
                 Name = "Juan", Surname = "Perez", Email = "", Date = new DateTime(2000, 12, 31), Password = "1234",
-                Role = Role.Editor, Mensaje = "Email must look like: name@mail.com"
+                Role = Role.Revisor, Mensaje = "Email must look like: name@mail.com"
             },
             new
             {
                 Name = "Juan", Surname = "Perez", Email = "juanperez@mail.com", Date = DateTime.MinValue,
-                Password = "Ort2025!", Role = Role.Editor, Mensaje = "Date can not be empty"
+                Password = "Ort2025!", Role = Role.Revisor, Mensaje = "Date can not be empty"
             },
             new
             {
                 Name = "Juan", Surname = "Perez", Email = "juanperez@mail.com", Date = DateTime.Now.AddMonths(2),
-                Password = "Ort2025!", Role = Role.Editor, Mensaje = "Date can not be in the future"
+                Password = "Ort2025!", Role = Role.Revisor, Mensaje = "Date can not be in the future"
             },
             new
             {
@@ -79,7 +76,7 @@ public class UsuarioTests
             new
             {
                 Name = "Juan", Surname = "Perez", Email = "juanperez@mail.com", Date = new DateTime(2000, 12, 31),
-                Password = "Ort2025!", Role = Role.Editor, Mensaje = (string)null
+                Password = "Ort2025!", Role = Role.Revisor, Mensaje = (string)null
             }
         };
 
@@ -169,7 +166,7 @@ public class UsuarioTests
     public void Equals_DistintoEmail_False()
     {
         var u1 = new User("A", "B", "uno@mail.com", DateTime.Now.AddYears(-20), "Abc123!@", Role.Admin);
-        var u2 = new User("C", "D", "dos@mail.com", DateTime.Now.AddYears(-30), "Xyz456!@", Role.Editor);
+        var u2 = new User("C", "D", "dos@mail.com", DateTime.Now.AddYears(-30), "Xyz456!@", Role.Revisor);
         Assert.IsFalse(u1.Equals(u2));
     }
 
@@ -196,7 +193,7 @@ public void IsValidEmail_DeberiaRetornarTrue_SiEmailValido()
     public void GetHashCode_MismoEmail_Igual()
     {
         var u1 = new User("A", "B", "test@mail.com", DateTime.Now.AddYears(-20), "Abc123!@", Role.Admin);
-        var u2 = new User("C", "D", "test@mail.com", DateTime.Now.AddYears(-30), "Xyz456!@", Role.Editor);
+        var u2 = new User("C", "D", "test@mail.com", DateTime.Now.AddYears(-30), "Xyz456!@", Role.Revisor);
         Assert.AreEqual(u1.GetHashCode(), u2.GetHashCode());
     }
     
@@ -204,7 +201,7 @@ public void IsValidEmail_DeberiaRetornarTrue_SiEmailValido()
     public void GetHashCode_DistintoEmail_Distinto()
     {
         var u1 = new User("A", "B", "test1@mail.com", DateTime.Now.AddYears(-20), "Abc123!@", Role.Admin);
-        var u2 = new User("C", "D", "test2@mail.com", DateTime.Now.AddYears(-30), "Xyz456!@", Role.Editor);
+        var u2 = new User("C", "D", "test2@mail.com", DateTime.Now.AddYears(-30), "Xyz456!@", Role.Revisor);
         Assert.AreNotEqual(u1.GetHashCode(), u2.GetHashCode());
     }
     

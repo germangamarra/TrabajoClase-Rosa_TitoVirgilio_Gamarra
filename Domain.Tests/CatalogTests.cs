@@ -6,12 +6,9 @@ public class CatalogTests
     [TestMethod]
     public void CreateCatalogo_WhenValidParameters_ShouldCreateCatalogo()
     {
-        //Act
         Catalog catalog = new Catalog("titulo", "descripcion");
-        //Arrange
         catalog.Title = "titulo";
         catalog.Description = "";
-        //Asserts
         Assert.AreEqual("titulo", catalog.Title);
         Assert.AreEqual("", catalog.Description);
     }

@@ -1,0 +1,91 @@
+@page "/audit"
+@inject Services.AuditService AuditService
+
+<h3>Auditoría del sistema</h3>
+
+<div class="row g-3 mb-3">
+    <div class="col-auto">
+        <label class="form-label">Desde</label>
+        <input class="form-control" type="datetime-local" @bind="fromLocal" />
+    </div>
+    <div class="col-auto">
+        <label class="form-label">Hasta</label>
+        <input class="form-control" type="datetime-local" @bind="toLocal" />
+    </div>
+    <div class="col-auto align-self-end">
+        <a class="btn btn-outline-primary me-2"
+           href="@GetCsvUrl()"
+           target="_blank"
+           onclick="return @(!RangeIsValid() ? "false" : "true")">
+            Exportar CSV
+        </a>
+
+        <a class="btn btn-primary"
+           href="@GetXlsxUrl()"
+           target="_blank"
+           onclick="return @(!RangeIsValid() ? "false" : "true")">
+            Exportar XLSX
+        </a>
+    </div>
+</div>
+
+@if (!RangeIsValid())
+{
+    <div class="alert alert-warning py-2">
+        Seleccioná un rango válido (Desde &le; Hasta).
+    </div>
+}
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Timestamp</th>
+            <th>Usuario</th>
+            <th>Acción</th>
+            <th>Detalle</th>
+        </tr>
+    </thead>
+    <tbody>
+    @foreach (var log in logs)
+    {
+        <tr>
+            <td>@log.Timestamp.ToString("yyyy-MM-dd HH:mm:ss")</td>
+            <td>@log.User</td>
+            <td>@log.Action</td>
+            <td>@log.Detail</td>
+        </tr>
+    }
+    </tbody>
+</table>
+
+@code {
+    private IEnumerable<Domain.Audit> logs = Enumerable.Empty<Domain.Audit>();
+    private DateTime? fromLocal = DateTime.Now.AddDays(-7);
+    private DateTime? toLocal   = DateTime.Now;
+
+    protected override void OnInitialized()
+    {
+        logs = AuditService.GetLogs();
+    }
+
+    private bool RangeIsValid()
+        => fromLocal is not null && toLocal is not null && fromLocal <= toLocal;
+
+    private string GetCsvUrl()
+    {
+        if (!RangeIsValid()) return "#";
+        var (fromUtc, toUtc) = ToUtcRange(fromLocal!.Value, toLocal!.Value);
+        return $"/audit/export/csv?from={fromUtc:o}&to={toUtc:o}";
+    }
+
+    private string GetXlsxUrl()
+    {
+        if (!RangeIsValid()) return "#";
+        var (fromUtc, toUtc) = ToUtcRange(fromLocal!.Value, toLocal!.Value);
+        return $"/audit/export/xlsx?from={fromUtc:o}&to={toUtc:o}";
+    }
+
+    private static (DateTime fromUtc, DateTime toUtc) ToUtcRange(DateTime fromL, DateTime toL)
+        => (DateTime.SpecifyKind(fromL, DateTimeKind.Local).ToUniversalTime(),
+            DateTime.SpecifyKind(toL,   DateTimeKind.Local).ToUniversalTime());
+}

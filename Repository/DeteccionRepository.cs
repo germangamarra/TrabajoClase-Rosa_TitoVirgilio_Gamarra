@@ -1,37 +1,88 @@
 using Domain;
+using Microsoft.EntityFrameworkCore;
 
 namespace Repository;
 
 public class DeteccionRepository
 {
-    private readonly List<DeteccionResultado> _detecciones = new();
+    private readonly SqlContext _context;
 
-    public void SaveDetection(DeteccionResultado result)
+    public DeteccionRepository(SqlContext context) => _context = context;
+
+
+
+    public void SaveDetection(DetecResult result)
     {
-        bool yaExiste = _detecciones.Any(d =>
-            (d.Item1.Id == result.Item1.Id && d.Item2.Id == result.Item2.Id) ||
-            (d.Item1.Id == result.Item2.Id && d.Item2.Id == result.Item1.Id));
+        if (result == null) throw new ArgumentNullException(nameof(result));
+
+        if (result.Item1 != null && result.Item1Id == 0) result.Item1Id = result.Item1.Id;
+        if (result.Item2 != null && result.Item2Id == 0) result.Item2Id = result.Item2.Id;
+        if (result.Catalogo != null && result.CatalogoId == 0) result.CatalogoId = result.Catalogo.Id;
+
+        bool yaExiste = _context.DeteccionResultados.Any(d =>
+            (d.Item1Id == result.Item1Id && d.Item2Id == result.Item2Id) ||
+            (d.Item1Id == result.Item2Id && d.Item2Id == result.Item1Id));
 
         if (!yaExiste)
-            _detecciones.Add(result);
+        {
+            
+            result.Item1 = null;
+            result.Item2 = null;
+            result.Catalogo = null;
+
+            _context.DeteccionResultados.Add(result);
+            _context.SaveChanges();
+        }
     }
 
-    public List<DeteccionResultado> GetAllDetects()
+    public List<DetecResult> GetAllDetects()
     {
-        return _detecciones;
+        return _context.DeteccionResultados
+            .Include(d => d.Item1)
+            .Include(d => d.Item2)
+            .Include(d => d.Catalogo)
+            .ToList();
     }
 
     public bool SearchIdInDetections(int id)
     {
-        return _detecciones.Any(d => d.Item1.Id == id || d.Item2.Id == id);
+        return _context.DeteccionResultados.Any(d => d.Item1.Id == id || d.Item2.Id == id);
     }
-    public void DeleteDetection(DeteccionResultado result)
+
+    public void DeleteDetection(DetecResult result)
     {
-        _detecciones.Remove(result);
+        _context.DeteccionResultados.Remove(result);
+        _context.SaveChanges();
+
     }
 
     public void CleanDetect()
     {
-        _detecciones.Clear();
-    }
+        if (_context.Database.IsInMemory())
+        {
+            var detects = _context.DeteccionResultados.ToList();
+            if (detects.Count > 0)
+            {
+                _context.DeteccionResultados.RemoveRange(detects);
+                _context.SaveChanges();
+            }
+            return;
+        }
+
+        var strategy = _context.Database.CreateExecutionStrategy();
+
+        strategy.Execute(() =>
+        {
+            var all = _context.DeteccionResultados.ToList();
+            if (all.Count > 0)
+            {
+                _context.DeteccionResultados.RemoveRange(all);
+                _context.SaveChanges();
+            }
+        });
+        
+
+}
+
+
 }

@@ -5,11 +5,13 @@ namespace Domain;
 public enum Role
 {
     Admin,
-    Editor
+    Revisor,
+    Operario
 }
 public class User
 {
-    
+    public int Id { get; set; }  
+
     private string _name;
     private string _surname;
     private string _email;
@@ -17,7 +19,8 @@ public class User
     private string _password;
     private Role _role;
 
-
+    protected User() { }
+    
     public string Name
     {
         get => _name;

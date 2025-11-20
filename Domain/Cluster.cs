@@ -2,11 +2,38 @@ namespace Domain
 {
     public class Cluster(Catalog catalog)
     {
+        public int Id { get; set; }
         public List<Item> ClusterItems { get; init; } = new();
         public Catalog Catalog { get; } = catalog;
         public Item? CanonicalItem { get; set; }
+
+        public string OwnerUserID { get; set;}
+
+        protected Cluster() : this(default!)
+        {
+        }
+
+        private int _stockTotal;
         
-     
+
+        public int StockTotal
+        {
+            get => _stockTotal;
+            set
+            {
+                if (value < 0)
+                    throw new ArgumentException("El stock total no puede ser negativo.");
+                _stockTotal = value;
+            }
+        }
+
+        private int _umbralCluster;
+        private int _UmbralMaxCluster;
+
+
+        public int UmbralCluster { get; set; }
+        public int UmbralMaxCluster { get; set; }
+
 
         private Item? CalculateCanonicalItem()
         {
@@ -24,7 +51,7 @@ namespace Domain
             if (item.Catalog != Catalog) throw new InvalidOperationException("El ítem pertenece a otro catálogo.");
 
             cluster.ClusterItems.Add(item);
-            cluster.CanonicalItem = cluster.CalculateCanonicalItem(); 
+           
         }
 
         public void RemoveItemFromCluster(Item item)
@@ -32,18 +59,81 @@ namespace Domain
             if (item == null) throw new ArgumentNullException(nameof(item));
             if (!ClusterItems.Contains(item)) throw new InvalidOperationException("El ítem no está en el clúster.");
 
+            bool wasCanonical = item == CanonicalItem;
             ClusterItems.Remove(item);
-            CanonicalItem = CalculateCanonicalItem(); 
-        }
 
-        public static Cluster MergeWith(Cluster clusterA, Cluster clusterB)
-        {
-            foreach (var item in clusterB.ClusterItems)
-                if (!clusterA.ClusterItems.Contains(item))
-                    clusterA.AddItemToCluster(item, clusterA);
-
-            clusterA.CanonicalItem = clusterA.CalculateCanonicalItem(); // 🔁 actualiza canónico tras la fusión
-            return clusterA;
+            if (wasCanonical)
+                CanonicalItem = CalculateCanonicalItem();
         }
-    }
+        
+        public void MergeCanonicalFields(){
+         if (CanonicalItem == null || ClusterItems.Count == 0)
+             return;
+
+         var canon = CanonicalItem;
+         var members = ClusterItems.Where(i => i.Id != canon.Id).ToList();
+
+   
+         if (string.IsNullOrWhiteSpace(canon.Title))
+         {
+             var mejorTitulo = members
+                 .Where(i => !string.IsNullOrWhiteSpace(i.Title))
+                 .OrderByDescending(i => i.Title!.Length)
+                 .Select(i => i.Title)
+                 .FirstOrDefault();
+             canon.Title = mejorTitulo;
+         }
+
+    
+         if (string.IsNullOrWhiteSpace(canon.Brand))
+         {
+             var mejorMarca = members
+                 .Where(i => !string.IsNullOrWhiteSpace(i.Brand))
+                 .OrderByDescending(i => i.Brand!.Length)
+                 .Select(i => i.Brand)
+                 .FirstOrDefault();
+             canon.Brand = mejorMarca;
+         }
+
+  
+         if (string.IsNullOrWhiteSpace(canon.Model))
+         {
+             var mejorModelo = members
+                 .Where(i => !string.IsNullOrWhiteSpace(i.Model))
+                 .OrderByDescending(i => i.Model!.Length)
+                 .Select(i => i.Model)
+                 .FirstOrDefault();
+             canon.Model = mejorModelo;
+         }
+
+     
+         if (string.IsNullOrWhiteSpace(canon.Description))
+         {
+             var mejorDescripcion = members
+                 .Where(i => !string.IsNullOrWhiteSpace(i.Description))
+                 .OrderByDescending(i => i.Description!.Length)
+                 .Select(i => i.Description)
+                 .FirstOrDefault();
+             canon.Description = mejorDescripcion;
+         }
+
+
+         if (string.IsNullOrWhiteSpace(canon.Category))
+         {
+             var mejorCategoria = members
+                 .Where(i => !string.IsNullOrWhiteSpace(i.Category))
+                 .OrderByDescending(i => i.Category!.Length)
+                 .Select(i => i.Category)
+                 .FirstOrDefault();
+             canon.Category = mejorCategoria;
+         }
+
+         canon.NonCanon = false;
+         foreach (var item in members)
+             item.NonCanon = true;
 }
+
+
+    }
+    }
+

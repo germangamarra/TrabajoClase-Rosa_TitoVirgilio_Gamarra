@@ -3,8 +3,10 @@
 @using Services.DTOs
 @inject CatalogService Catalogs
 @inject DetecDuplicateService DetService
+@inject AuditService Audit
+@inject SessionManager sessionManager
 @inject NavigationManager Nav
-
+@inject ReservationService ReservationService
 
 <h3 class="mb-3">Catálogo: @decodedTitle</h3>
 
@@ -28,106 +30,250 @@ else
             </select>
         </div>
     </div>
-<div class="table-responsive">
-    <table class="table table-striped align-middle">
-        <thead class="table-dark">
-            <tr>
-                <th>Título</th>
-                <th>Modelo</th>
-                <th>Marca</th>
-                <th>Categoría</th>
-                <th>Descripción</th>
-                <th>Estado de duplicación</th>
-                <th>Acciones</th>
-            </tr>
-        </thead>
-        <tbody>
-        @if (_catalog is null || !FilteredItems.Any())
-        {
-            <tr>
-                <td colspan="7" class="text-muted text-center">Este catálogo no tiene ítems aún.</td>
-            </tr>
-        }
-        else
-        {
-            @foreach (var it in FilteredItems)
+
+    <div class="table-responsive">
+        <table class="table table-striped align-middle">
+            <thead class="table-dark">
+                <tr>
+                    <th style="width:110px;">Imagen</th>
+                    <th>Título</th>
+                    <th>Modelo</th>
+                    <th>Marca</th>
+                    <th>Categoría</th>
+                    <th>Descripción</th>
+                    <th style="width:110px;">Precio</th>
+                    <th style="width:90px;">Stock</th>
+                    <th>Estado de duplicación</th>
+                    <th style="width:180px;">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+            @if (_catalog is null || !FilteredItems.Any())
             {
                 <tr>
-                    <td>
-                        @if (_editingItem == it)
-                        {
-                            <input class="form-control" @bind="_editingTitle" />
-                        }
-                        else
-                        {
-                            @it.Title
-                        }
-                    </td>
-
-                    <td>
-                        @if (_editingItem == it)
-                        {
-                            <input class="form-control" @bind="_editingModel" />
-                        }
-                        else
-                        {
-                            @it.Model
-                        }
-                    </td>
-
-                    <td>
-                        @if (_editingItem == it)
-                        {
-                            <input class="form-control" @bind="_editingBrand" />
-                        }
-                        else
-                        {
-                            @it.Brand
-                        }
-                    </td>
-
-                    <td>
-                        @if (_editingItem == it)
-                        {
-                            <input class="form-control" @bind="_editingCategory" />
-                        }
-                        else
-                        {
-                            @it.Category
-                        }
-                    </td>
-
-                    <td>
-                        @if (_editingItem == it)
-                        {
-                            <input class="form-control" @bind="_editingDescription" />
-                        }
-                        else
-                        {
-                            @it.Description
-                        }
-                    </td>
-
-                    <td>@DupStatus(it)</td>
-
-                    <td>
-                        @if (_editingItem == it)
-                        {
-                            <button class="btn btn-success btn-sm me-1" @onclick="() => SaveEdit(it)">Guardar</button>
-                            <button class="btn btn-secondary btn-sm" @onclick="CancelEdit">Cancelar</button>
-                        }
-                        else
-                        {
-                            <button class="btn btn-warning btn-sm me-1" @onclick="() => StartEdit(it)">Editar</button>
-                            <button class="btn btn-danger btn-sm" @onclick="() => DeleteItem(it)">Eliminar</button>
-                        }
-                    </td>
+                    <td colspan="10" class="text-muted text-center">Este catálogo no tiene ítems aún.</td>
                 </tr>
             }
-        }
-        </tbody>
-    </table>
-</div>
+            else
+            {
+                @foreach (var it in FilteredItems)
+                {
+                    <tr>
+
+                        <td>
+                            @if (_editingItem == it)
+                            {
+                                <div class="d-flex flex-column gap-1">
+                                    <div>
+                                        @if (!string.IsNullOrEmpty(_editingImageBase64))
+                                        {
+                                            <img src="data:image/*;base64,@_editingImageBase64"
+                                                 style="width:100px;height:100px;object-fit:cover;border-radius:8px;" />
+                                        }
+                                        else if (!string.IsNullOrEmpty(it.Image))
+                                        {
+                                            <img src="data:image/*;base64,@it.Image"
+                                                 style="width:100px;height:100px;object-fit:cover;border-radius:8px;" />
+                                        }
+                                        else
+                                        {
+                                            <div class="text-muted small">Sin imagen</div>
+                                        }
+                                    </div>
+
+                                    <InputFile OnChange="OnEditImageSelected" accept="image/*" />
+                                    <button class="btn btn-sm btn-outline-secondary"
+                                            @onclick="ClearEditingImage">Quitar imagen</button>
+
+                                    @if (!string.IsNullOrEmpty(_errorImage))
+                                    {
+                                        <div class="text-danger small">@_errorImage</div>
+                                    }
+                                </div>
+                            }
+                            else
+                            {
+                                @if (!string.IsNullOrEmpty(it.Image))
+                                {
+                                    <img src="data:image/*;base64,@it.Image"
+                                         style="width:100px;height:100px;object-fit:cover;border-radius:8px;" />
+                                }
+                                else
+                                {
+                                    <span class="text-muted small">Sin imagen</span>
+                                }
+                            }
+                        </td>
+
+                        <td>
+                            @if (_editingItem == it)
+                            {
+                                <input class="form-control" @bind="_editingTitle" />
+                            }
+                            else
+                            {
+                                @it.Title
+                            }
+                        </td>
+
+                        <td>
+                            @if (_editingItem == it)
+                            {
+                                <input class="form-control" @bind="_editingModel" />
+                            }
+                            else
+                            {
+                                @it.Model
+                            }
+                        </td>
+
+
+                        <td>
+                            @if (_editingItem == it)
+                            {
+                                <input class="form-control" @bind="_editingBrand" />
+                            }
+                            else
+                            {
+                                @it.Brand
+                            }
+                        </td>
+
+
+                        <td>
+                            @if (_editingItem == it)
+                            {
+                                <input class="form-control" @bind="_editingCategory" />
+                            }
+                            else
+                            {
+                                @it.Category
+                            }
+                        </td>
+
+
+                        <td>
+                            @if (_editingItem == it)
+                            {
+                                <input class="form-control" @bind="_editingDescription" />
+                            }
+                            else
+                            {
+                                @it.Description
+                            }
+                        </td>
+
+
+                        <td>
+                            @if (_editingItem == it)
+                            {
+                                <input type="number" class="form-control"
+                                       @bind="_editingPrice" min="0.01" step="0.01" />
+                            }
+                            else
+                            {
+                                @it.Price.ToString("0.00")
+                            }
+                        </td>
+
+                        <td>
+                            @if (_editingItem == it)
+                            {
+                                <input type="number" class="form-control"
+                                       @bind="_editingStock" min="0" />
+                            }
+                            else
+                            {
+                                @it.Stock
+                            }
+                        </td>
+
+                        <td>@DupStatus(it)</td>
+
+                        <td>
+                            @if (esOperario)
+                            {
+                                <button class="btn btn-primary btn-sm"
+                                        @onclick="() => StartReserve(it)">
+                                    Reservar
+                                </button>
+                            }
+                            else
+                            {
+                                @if (_editingItem == it)
+                                {
+                                    <button class="btn btn-success btn-sm me-1"
+                                            @onclick="() => SaveEdit(it)">Guardar</button>
+
+                                    <button class="btn btn-secondary btn-sm"
+                                            @onclick="CancelEdit">Cancelar</button>
+                                }
+                                else
+                                {
+                                    <button class="btn btn-warning btn-sm me-1"
+                                            @onclick="() => StartEdit(it)">Editar</button>
+
+                                    <button class="btn btn-danger btn-sm"
+                                            @onclick="() => DeleteItem(it)">Eliminar</button>
+                                }
+                            }
+                        </td>
+                    </tr>
+                }
+            }
+            </tbody>
+        </table>
+    </div>
+
+    @if (!string.IsNullOrEmpty(_error))
+    {
+        <div class="alert alert-danger mt-2">@_error</div>
+    }
+    
+    @if (_isReserving && _reserveItem is not null)
+    {
+        <div class="modal-backdrop fade show"></div>
+
+        <div class="modal show d-block" tabindex="-1">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Reservar ítem</h5>
+                        <button type="button" class="btn-close"
+                                @onclick="CancelReserve"></button>
+                    </div>
+
+                    <div class="modal-body">
+                        <p>
+                            Ítem: <strong>@_reserveItem.Title</strong><br />
+                            Stock actual: <strong>@_reserveItem.Stock</strong>
+                        </p>
+
+                        <div class="mb-3">
+                            <label class="form-label">Cantidad a reservar</label>
+                            <input type="number" min="1" class="form-control"
+                                   @bind="_reserveQuantity" />
+                        </div>
+
+                        @if (!string.IsNullOrEmpty(_reserveError))
+                        {
+                            <div class="alert alert-danger py-1">@_reserveError</div>
+                        }
+                    </div>
+
+                    <div class="modal-footer">
+                        <button class="btn btn-secondary" @onclick="CancelReserve">
+                            Cancelar
+                        </button>
+
+                        <button class="btn btn-primary" @onclick="ConfirmReserve">
+                            Confirmar
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
 
     <div class="text-end mt-3">
         <button class="btn btn-outline-secondary" @onclick="Close">Cerrar</button>
@@ -135,34 +281,80 @@ else
 }
 
 @code {
+
     [Parameter] public string title { get; set; }
     private string decodedTitle = string.Empty;
-    private CatalogDTO _catalog;
+
+    private CatalogDTO? _catalog;
     private List<ItemDTO> _items = new();
+
     private string searchText = "";
     private string selectedCategory = "";
     private List<string> categories = new();
     private ItemDTO? _editingItem;
-    private string _editingTitle = string.Empty;
-    private string _editingBrand = string.Empty;
-    private string _editingModel = string.Empty;
-    private string _editingCategory = string.Empty;
-    private string _editingDescription = string.Empty;
-    private string _error = string.Empty;
-    
-    
+
+    private string _editingTitle = "";
+    private string _editingBrand = "";
+    private string _editingModel = "";
+    private string _editingCategory = "";
+    private string _editingDescription = "";
+    private double _editingPrice = 1.0;
+    private int _editingStock = 0;
+    private string? _editingImageBase64 = "";
+
+    private string _error = "";
+    private string _errorImage = "";
+
+    private const long MaxImageBytes = 5 * 1024 * 1024;
+
+    private bool esOperario;
+    private bool _isReserving = false;
+    private ItemDTO? _reserveItem;
+    private int _reserveQuantity = 1;
+    private string _reserveError = "";
+
     protected override void OnInitialized()
     {
-        decodedTitle = Uri.UnescapeDataString(title ?? string.Empty);
-        _catalog = Catalogs.GetCatalogByTitle(decodedTitle);
-        _items = Catalogs.GetAllItemsFromCatalog(_catalog);
-        categories = _items.Select(i => i.Category).Distinct().ToList();
+        decodedTitle = Uri.UnescapeDataString(title);
+
+        try
+        {
+            _catalog = Catalogs.GetCatalogByTitle(decodedTitle);
+        }
+        catch
+        {
+            _catalog = null;
+            return;
+        }
+
+        esOperario = sessionManager.IsOperario();
+
+        var catalogEntity = Catalogs.GetCatalogByTitleEntity(decodedTitle);
+        var allItems = Catalogs.GetAllItemsFromCatalog(catalogEntity);
+
+        _items = esOperario
+            ? Catalogs.ObtainCanonicalItemsFromClusters(_catalog)
+            : allItems;
+
+        categories = _items
+            .Where(i => !string.IsNullOrWhiteSpace(i.Category))
+            .Select(i => i.Category)
+            .Distinct()
+            .ToList();
     }
 
     protected override void OnParametersSet()
     {
-        decodedTitle = Uri.UnescapeDataString(title ?? string.Empty);
-        _catalog = Catalogs.GetCatalogByTitle(decodedTitle);
+        decodedTitle = Uri.UnescapeDataString(title);
+
+        try
+        {
+            _catalog = Catalogs.GetCatalogByTitle(decodedTitle);
+        }
+        catch
+        {
+            _catalog = null;
+        }
     }
 
     private string DupStatus(ItemDTO item)
@@ -172,88 +364,262 @@ else
         if (DetService.SearchIdInDetections(item.id))
             return "Con candidatos";
         return "Sin candidatos";
-
     }
 
     private IEnumerable<ItemDTO> FilteredItems =>
         _items.Where(it =>
             (string.IsNullOrWhiteSpace(searchText) ||
-             it.Title.Contains(searchText, StringComparison.OrdinalIgnoreCase) ||
-             it.Model.Contains(searchText, StringComparison.OrdinalIgnoreCase) ||
-             it.Brand.Contains(searchText, StringComparison.OrdinalIgnoreCase) ||
-             it.Description.Contains(searchText, StringComparison.OrdinalIgnoreCase)
+             it.Title?.Contains(searchText, StringComparison.OrdinalIgnoreCase) == true ||
+             it.Model?.Contains(searchText, StringComparison.OrdinalIgnoreCase) == true ||
+             it.Brand?.Contains(searchText, StringComparison.OrdinalIgnoreCase) == true ||
+             it.Description?.Contains(searchText, StringComparison.OrdinalIgnoreCase) == true
             ) &&
             (string.IsNullOrWhiteSpace(selectedCategory) || it.Category == selectedCategory)
         );
 
     void Close() => Nav.NavigateTo("/Item");
-    
-    
+
     private void StartEdit(ItemDTO item)
-    {
-        _editingItem = item;
+    {   
+        if (sessionManager.IsOperario())
+        {
+            
+            _error = "El operario no tiene permisos para editar ítems.";
+            return;
+        }
+        _editingItem = item;   
         _editingTitle = item.Title;
         _editingBrand = item.Brand;
         _editingModel = item.Model;
         _editingCategory = item.Category;
         _editingDescription = item.Description;
-        _error = string.Empty;
+        _editingPrice = item.Price;
+        _editingStock = item.Stock;
+        _editingImageBase64 = item.Image;
+
+        _error = "";
+        _errorImage = "";
     }
-    
+
+    private void ClearEditingImage()
+    {
+        _editingImageBase64 = "";
+        _errorImage = "";
+    }
+
     private void CancelEdit()
     {
         _editingItem = null;
-        _editingTitle = _editingModel = _editingBrand = _editingCategory = _editingDescription = string.Empty;
-        _error = string.Empty;
+        _editingTitle = "";
+        _editingBrand = "";
+        _editingModel = "";
+        _editingCategory = "";
+        _editingDescription = "";
+        _editingPrice = 1.0;
+        _editingStock = 0;
+        _editingImageBase64 = "";
+        _error = "";
+        _errorImage = "";
+    }
+
+    private async Task OnEditImageSelected(InputFileChangeEventArgs e)
+    {
+        try
+        {
+            _errorImage = "";
+            var file = e.File;
+
+            if (file.Size > MaxImageBytes)
+            {
+                _errorImage = "La imagen supera el tamaño máximo de 5 MB.";
+                return;
+            }
+
+            using var stream = file.OpenReadStream(MaxImageBytes);
+            using var ms = new MemoryStream();
+            await stream.CopyToAsync(ms);
+            _editingImageBase64 = Convert.ToBase64String(ms.ToArray());
+        }
+        catch (Exception ex)
+        {
+            _errorImage = $"Error al procesar la imagen: {ex.Message}";
+            _editingImageBase64 = _editingItem?.Image;
+        }
     }
 
     private void SaveEdit(ItemDTO item)
     {
-        try
-        {
+       
             if (_editingItem == null) return;
+            if (sessionManager.IsOperario())
+            {
+            
+                _error = "El operario no tiene permisos para editar ítems.";
+                return;
+            }
 
-            // Actualizar propiedades del ítem
+            if (string.IsNullOrWhiteSpace(_editingTitle))
+            {
+                _error = "El título no puede estar vacío.";
+                return;
+            }
+            if (_editingPrice <= 0)
+            {
+                _error = "El precio debe ser mayor que 0.";
+                return;
+            }
+            if (_editingStock < 0)
+            {
+                _error = "El stock debe ser mayor o igual que 0.";
+                return;
+            }
+            if (!string.IsNullOrEmpty(_errorImage))
+            {
+                _error = _errorImage;
+                return;
+            }
+
             item.Title = _editingTitle;
             item.Model = _editingModel;
             item.Brand = _editingBrand;
             item.Category = _editingCategory;
             item.Description = _editingDescription;
-
-            var oldEditingItem = _editingItem;
-            _editingItem = null;
+            item.Price = _editingPrice;
+            item.Stock = _editingStock;
+            item.Image = string.IsNullOrEmpty(_editingImageBase64) ? null : _editingImageBase64;
 
             Catalogs.UpdateItem(item);
 
-            // Refrescar lista e interfaz
-            _items = Catalogs.GetAllItemsFromCatalog(_catalog);
-            categories = _items.Select(i => i.Category).Distinct().ToList();
+            Audit.Register(
+                "Sistema",
+                "Actualización de ítem",
+                $"Ítem '{item.Title}' actualizado en catálogo '{_catalog.Title}'."
+            );
 
-            _error = string.Empty;
-            StateHasChanged();
-        }
-        catch (Exception ex)
-        {
-            _error = $"Error al guardar el ítem: {ex.Message}";
-        }
+            RefreshList();
+
+            CancelEdit();
+        
     }
 
-
-    public void DeleteItem(ItemDTO item)
+    private void RefreshList()
     {
         try
         {
+            _catalog = Catalogs.GetCatalogByTitle(decodedTitle);
+        }
+        catch
+        {
+            _catalog = null;
+            return;
+        }
+
+        var catalogEntity = Catalogs.GetCatalogByTitleEntity(decodedTitle);
+
+        var allItems = Catalogs.GetAllItemsFromCatalog(catalogEntity);
+
+        bool esOperarioActual = sessionManager.IsOperario();
+
+        _items = esOperarioActual
+            ? Catalogs.ObtainCanonicalItemsFromClusters(_catalog)
+            : allItems;
+
+        categories = _items
+            .Where(i => !string.IsNullOrWhiteSpace(i.Category))
+            .Select(i => i.Category)
+            .Distinct()
+            .ToList();
+
+        StateHasChanged();
+    }
+
+    public void DeleteItem(ItemDTO item)
+    {
+        if (sessionManager.IsOperario())
+        {
             
-            Catalogs.DeleteItem(item);
-            _items = Catalogs.GetAllItemsFromCatalog(_catalog);
+            _error = "El operario no tiene permisos para eliminar ítems.";
+            return;
+        }
+
+        bool clusterDeleted = Catalogs.DeleteItem(item);
+
+            Audit.Register(
+                sessionManager.GetCurrentUserEmail(),
+                "Eliminación de ítem",
+                $"Se eliminó el ítem '{item.Title}' del catálogo '{_catalog.Title}'."
+            );
+
+            if (clusterDeleted)
+            {
+                Audit.Register(
+                    sessionManager.GetCurrentUserEmail(),
+                    "Cluster eliminado",
+                    $"Se eliminó el cluster asociado al ítem '{item.Title}'."
+                );
+            }
+
+            var catalogEntity = Catalogs.GetCatalogByTitleEntity(decodedTitle);
+            _items = Catalogs.GetAllItemsFromCatalog(catalogEntity);
+            
             StateHasChanged();
-            
+    }
+
+    private void StartReserve(ItemDTO item)
+    {
+        _isReserving = true;
+        _reserveItem = item;
+        _reserveQuantity = 1;
+        _reserveError = "";
+    }
+
+    private void CancelReserve()
+    {
+        _isReserving = false;
+        _reserveItem = null;
+        _reserveQuantity = 1;
+        _reserveError = "";
+    }
+
+    private void ConfirmReserve()
+    {
+        try
+        {
+            if (_reserveItem is null)
+            {
+                _reserveError = "No se seleccionó ningún ítem.";
+                return;
+            }
+
+            if (_reserveQuantity <= 0)
+            {
+                _reserveError = "La cantidad debe ser mayor que 0.";
+                return;
+            }
+            if (_reserveQuantity > _reserveItem.Stock)
+            {
+                _reserveError = "La cantidad a reservar no puede superar el stock disponible.";
+                return;
+            }
+
+            ReservationService.CreateReservation(_reserveItem.id, _reserveQuantity);
+
+            Audit.Register(
+                sessionManager.GetCurrentUserEmail(),
+                "Reserva creada",
+                $"Se reservaron {_reserveQuantity} unidades del ítem '{_reserveItem.Title}'."
+            );
+
+            _isReserving = false;
+            _reserveItem = null;
+            _reserveQuantity = 1;
+            _reserveError = "";
+
+            RefreshList();
         }
         catch (Exception ex)
         {
-            _error = $"Error al eliminar el ítem: {ex.Message}";
+            _reserveError = "Error al crear la reserva: " + ex.Message;
         }
     }
-
-    
 }

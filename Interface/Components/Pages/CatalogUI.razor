@@ -3,6 +3,7 @@
 @using Services
 @inject CatalogService Catalogs
 @inject NavigationManager Nav
+@inject SessionManager sessionManager
 
 
 <div class="container py-4">
@@ -26,7 +27,7 @@
 
                 <div class="mb-3">
                     <label class="form-label">Descripción</label>
-                    <textarea class="form-control" rows="3" @bind="_description" required></textarea>
+                    <textarea class="form-control" rows="3" @bind="_description" ></textarea>
                 </div>
 
                 <button class="btn btn-primary">Guardar</button>
@@ -105,10 +106,14 @@
 
     private string _error = string.Empty;
 
-    
+    private string NormalizeDescription(string? d) =>
+        string.IsNullOrWhiteSpace(d) ? string.Empty : d.Trim();
+
     private CatalogDTO? _editingCatalog;
     private string _editingTitle = string.Empty;
     private string _editingDescription = string.Empty;
+    
+    
 
     protected override void OnInitialized()
     {
@@ -117,28 +122,57 @@
 
     private void AddCatalog()
     {
-        if (Catalogs.CreateCatalog(_title, _description) == "e1")
+        if (sessionManager.IsOperario())
         {
-            _error = "Ya existe un catálogo con ese título.";
+            
+            _error = "El operario no tiene permisos para crear catalogos.";
             return;
         }
-        if (Catalogs.CreateCatalog(_title, _description) == "e2")
-        {
-            _error = "No se aceptan esos caracteres en el titulo.";
-            return;
-        }
+            var title = (_title ?? string.Empty).Trim();
+            if (string.IsNullOrWhiteSpace(title))
+            {
+                _error = "El título no puede estar vacío.";
+                return;
+            }
 
-        _error = string.Empty;
-        _title = string.Empty;
-        _description = string.Empty;
-        RefreshList();
+            var desc = NormalizeDescription(_description);
+            var result = Catalogs.CreateCatalog(title, desc);
+            if (result == "e1")
+            {
+                _error = "Ya existe un catálogo con ese título.";
+                return;
+            }
+
+            if (result == "e2")
+            {
+                _error = "No se aceptan esos caracteres en el título o la descripción.";
+                return;
+            }
+
+            _error = string.Empty;
+            _title = string.Empty;
+            _description = string.Empty;
+            RefreshList();
+            
     }
 
     private void DeleteCatalog(string title)
     {
-        Catalogs.DeleteCatalog(title);
-        _error = string.Empty;
-        RefreshList();
+        
+        try
+        {
+            Catalogs.DeleteCatalog(title);
+            _error = string.Empty;
+            RefreshList();
+        }
+        catch (UnauthorizedAccessException ex)
+        {
+            _error = "El operario no tiene permisos para eliminar este catálogo.";
+        }
+        catch (Exception)
+        {
+            _error = "Ocurrió un error inesperado al intentar eliminar el catálogo.";
+        }
     }
 
     private void StartEdit(CatalogDTO catalog)
@@ -157,20 +191,62 @@
 
     private void SaveEdit(CatalogDTO catalog)
     {
-        
-        if (_editingTitle != catalog.Title && Catalogs.Exists(_editingTitle))
+        if (sessionManager.IsOperario())
         {
-            _error = "Ya existe un catálogo con ese título.";
+            
+            _error = "El operario no tiene permisos para editar catalogos.";
             return;
         }
+            var newTitle = (_editingTitle ?? string.Empty).Trim();
+            var newDesc = NormalizeDescription(_editingDescription);
 
-        _error = string.Empty;
+            if (string.IsNullOrWhiteSpace(newTitle))
+            {
+                _error = "El título no puede estar vacío.";
+                return;
+            }
+
+            if (newTitle != catalog.Title && Catalogs.Exists(newTitle))
+            {
+                _error = "Ya existe un catálogo con ese título.";
+                return;
+            }
+
+            _error = string.Empty;
+
+            if (newTitle != catalog.Title)
+            {
+                var result = Catalogs.CreateCatalog(newTitle, newDesc);
+                if (result == "e1")
+                {
+                    _error = "Ya existe un catálogo con ese título.";
+                    return;
+                }
+                if (result == "e2")
+                {
+                    _error = "No se aceptan esos caracteres en el título o la descripción.";
+                    return;
+                }
+
+                Catalogs.DeleteCatalog(catalog.Title);
+            }
+            else
+            {
+                Catalogs.DeleteCatalog(catalog.Title);
+                var result = Catalogs.CreateCatalog(newTitle, newDesc);
+                if (result == "e1" || result == "e2")
+                {
+                    Catalogs.CreateCatalog(catalog.Title, catalog.Description ?? string.Empty);
+                    _error = result == "e1"
+                        ? "Ya existe un catálogo con ese título."
+                        : "No se aceptan esos caracteres en el título o la descripción.";
+                    return;
+                }
+            }
+
+            _editingCatalog = null;
+            RefreshList();
         
-        Catalogs.DeleteCatalog(catalog.Title);
-        Catalogs.CreateCatalog(_editingTitle, _editingDescription);
-
-        _editingCatalog = null;
-        RefreshList();
     }
 
     private void RefreshList()

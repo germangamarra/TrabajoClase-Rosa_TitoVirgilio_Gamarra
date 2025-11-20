@@ -1,14 +1,17 @@
 @page "/ABM"
+@using Domain
 @using Services
 @using Services.DTOs
 @inject UserService Users 
 @inject AuditService AuditService
 @inject NavigationManager Nav
 @inject SessionManager Session
+@inject ConfigService ConfigService
+
 
 <div class="abm-wrap">
     <h3 class="page-title">ABM de Usuarios</h3>
-    @if (_userList is null || _userList.Count==0)
+    @if (_userList is null || _userList.Count == 0)
     {
         <div class="empty-state">
             <h4>No hay datos</h4>
@@ -18,8 +21,6 @@
             </button>
         </div>
     }
-    else
-    {
         <div class="card abm-card shadow-sm">
             <div class="card-header d-flex justify-content-between align-items-center">
                 <strong>Lista de Usuarios</strong>
@@ -48,9 +49,15 @@
                                 <td>@user.Surname</td>
                                 <td>@user.Email</td>
                                 <td>
-                                    <span class="badge @(user.Role ? "bg-primary" : "bg-secondary")">
-                                        @(user.Role  ? "Administrador" : "Revisor")
+                                    <span class="badge
+                                        @(user.Role == Role.Admin ? "bg-primary" :
+                                        user.Role == Role.Revisor ? "bg-success" :
+                                        "bg-warning")">
+                                        @(user.Role == Role.Admin ? "Administrador" :
+                                        user.Role == Role.Revisor ? "Revisor" :
+                                        "Operario")
                                     </span>
+
                                 </td>
                                 <td class="text-center">
                                     <button type="button" class="btn btn-primary btn-sm" @onclick="() => OnUpdate(user.Email)">Actualizar</button>
@@ -65,7 +72,6 @@
                 </div>
             </div>
         </div>
-    }
 
   
     @if (showAddModal)
@@ -99,15 +105,25 @@
                         <input class="form-control" type="password" @bind="_password" />
                     </div>
 
+                    <div class="col-md-12 mt-2">
+                        <button class="btn btn-secondary" @onclick="GenerateDefaultPassword">
+                            Generar contraseña por defecto
+                        </button>
+                    </div>
+
                     <div class="col-md-6">
                         <label class="form-label">Fecha de Nacimiento</label>
                         <input class="form-control" type="date" @bind="_date" />
                     </div>
 
                     <div class="col-md-6 d-flex align-items-end">
-                        <div class="form-check">
-                            <input id="chkAdmin" class="form-check-input" type="checkbox" @bind="_role" />
-                            <label for="chkAdmin" class="form-check-label">Administrador</label>
+                        <div class="form-group mt-2">
+                            <label for="roleSelect">Rol</label>
+                            <select id="roleSelect" class="form-select" @bind="_role">
+                                <option value="@Role.Admin">Administrador</option>
+                                <option value="@Role.Revisor">Revisor</option>
+                                <option value="@Role.Operario">Operario</option>
+                            </select>
                         </div>
                     </div>
                 </div>
@@ -163,9 +179,13 @@
                 </div>
 
                 <div class="col-md-6 d-flex align-items-end">
-                    <div class="form-check">
-                        <input id="chkAdminEdit" class="form-check-input" type="checkbox" @bind="e_role" />
-                        <label for="chkAdminEdit" class="form-check-label">Administrador</label>
+                    <div class="form-group mt-2 w-100">
+                        <label for="roleSelectEdit">Rol</label>
+                        <select id="roleSelectEdit" class="form-select" @bind="e_role">
+                            <option value="@Role.Admin">Administrador</option>
+                            <option value="@Role.Revisor">Revisor</option>
+                            <option value="@Role.Operario">Operario</option>
+                        </select>
                     </div>
                 </div>
             </div>
@@ -190,7 +210,7 @@
     private string _surname = string.Empty;
     private string _email = string.Empty;
     private string _password = string.Empty;
-    private bool _role;
+    private Role _role = Role.Admin;
     private DateTime _date = DateTime.Today;
     private string errorMsg;
     private bool showEditModal = false;
@@ -198,13 +218,14 @@
     private string e_surname = string.Empty;
     private string e_email = string.Empty;     
     private string e_password = string.Empty;  
-    private bool e_role;
+    private Role e_role;
     private DateTime e_date = DateTime.Today;
     private string errorEditMsg;
     private UserDTO _editingUser; 
+
     protected override void OnInitialized()
     {
-        if (!Session.GetRole())
+        if (!Session.IsAdmin())
         {
             Nav.NavigateTo("/home", true);
             return;
@@ -212,6 +233,23 @@
 
         _userList = Users.GetAllUsers();
     }
+
+    private void GenerateDefaultPassword()
+    {
+        var defaultPwd = ConfigService.GetDefaultPassword();
+
+        if (string.IsNullOrWhiteSpace(defaultPwd))
+        {
+            // No existe contraseña por defecto → mandar al admin a configurarla
+            Nav.NavigateTo("/config-password");
+            return;
+        }
+
+        // Ya existe → rellenar campo de contraseña
+        _password = defaultPwd;
+    }
+
+
 
     public void OnDelete(string email)
     {
@@ -234,7 +272,7 @@
         _surname = string.Empty;
         _email = string.Empty;
         _password = string.Empty;
-        _role = false;
+        _role = Role.Admin;
         _date = DateTime.Today;
 
         showAddModal = true;
@@ -257,10 +295,12 @@
                 _date,
                 _password,
                 _role);
+
             _userList = Users.GetAllUsers();
 
             string usuarioActual = Session.GetCurrentUserName();
-            string detalle = $"Alta de usuario '{_name} {_surname}' con email '{_email.ToLower()}' y rol '{(_role ? "Admin" : "Editor")}'";
+            string detalle = $"Alta de usuario '{_name} {_surname}' con email '{_email.ToLower()}' y rol '{_role.ToString()}'";
+
             AuditService.Register(usuarioActual, "Alta de usuario", detalle);
 
             CloseAddModal();
@@ -275,14 +315,17 @@
     public void OnUpdate(string email)
     {
         errorEditMsg = null;
-        _editingUser = Users.GetUser(email); 
+
+        string normalizedEmail = email?.Trim().ToLower();
+
+        _editingUser = Users.GetUser(normalizedEmail);
 
         if (_editingUser is null)
         {
-            errorEditMsg = "No se encontró el usuario seleccionado.";
+            errorEditMsg = $"No se encontró el usuario '{normalizedEmail}'.";
             return;
         }
-        
+
         e_name = _editingUser.Name;
         e_surname = _editingUser.Surname;
         e_email = _editingUser.Email;
@@ -291,6 +334,7 @@
 
         showEditModal = true;
     }
+
 
     private void CloseEditModal()
     {
@@ -317,9 +361,8 @@
             Users.UpdateUser( e_name, e_surname, e_email.ToLower(), e_date, newPassword, e_role, _editingUser.Email);
             _userList = Users.GetAllUsers();
 
-         
             string usercurrent = Session.GetCurrentUserName();
-            string detail = $"Edición de usuario '{e_name} {e_surname}' email actualizado a '{e_email.ToLower()}' y rol '{(e_role ? "Admin" : "Editor")}'";
+            string detail = $"Edición de usuario '{e_name} {e_surname}' email actualizado a '{e_email.ToLower()}' y rol '{e_role.ToString()}'";
             AuditService.Register(usercurrent, "Edición de usuario", detail);
 
             CloseEditModal();

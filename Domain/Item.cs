@@ -1,17 +1,26 @@
+using System.ComponentModel.DataAnnotations.Schema;
+
 namespace Domain;
 
 public class Item
 {
     private string _title;
-    private static int _counter = 0;
     private const int MaxTitleLength = 120;
     private const int MaxBrandLength = 60;
     private const int MaxModelLength = 60;
     private const int MaxDescriptionLength = 400;
     private const int MaxCategoryLength = 40;
-
     
+    public ICollection<DetecResult> DeteccionesComoItem1 { get; set; } = new List<DetecResult>();
+    public ICollection<DetecResult> DeteccionesComoItem2 { get; set; } = new List<DetecResult>();
     public int Id { get; set; }
+    
+    public int CatalogId { get; set; }
+
+    protected Item(int id, string title)
+    {
+        throw new NotImplementedException();
+    }
 
     public string Title
     {
@@ -37,8 +46,8 @@ public class Item
 
 
     
-    private string _brand;  
-    public string Brand
+    private string? _brand;  
+    public string? Brand
     {
         get => _brand;
         set
@@ -55,8 +64,8 @@ public class Item
     }
     
     
-    private string _model;
-    public string Model
+    private string? _model;
+    public string? Model
     {
         get => _model;
         set
@@ -93,8 +102,8 @@ private string _description;
     }
  
     
-    private string _category;
-    public string Category 
+    private string? _category;
+    public string? Category 
     { get => _category;
         set
         {
@@ -109,6 +118,7 @@ private void ValidateCategory(string value)
     
     
     private Catalog _catalog;
+    
     public Catalog Catalog
     { get => _catalog;
         set
@@ -136,7 +146,44 @@ private void ValidateCategory(string value)
     
     public Item()
     {
-        Id = ++_counter;
-        
     }
+    
+    public double Price
+    {
+        get => _price;
+        set
+        {
+            if (value <= 0)
+                throw new ArgumentException("El precio debe ser mayor que 0.");
+            _price = value;
+        }
+    }
+    private double _price;
+
+    public int Stock
+    {
+        get => _stock;
+        set
+        {
+            if (value < 0)
+                throw new ArgumentException("El stock debe ser mayor o igual que 0.");
+            _stock = value;
+        }
+    }
+    private int _stock;
+
+    public string? Image
+    {
+        get => _image;
+        set
+        {
+            if (!string.IsNullOrEmpty(value))
+            {
+                try { Convert.FromBase64String(value); }
+                catch { throw new ArgumentException("La imagen debe estar en formato Base64."); }
+            }
+            _image = value;
+        }
+    }
+    private string? _image;
 }

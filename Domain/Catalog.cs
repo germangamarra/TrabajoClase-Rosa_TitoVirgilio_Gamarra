@@ -2,11 +2,14 @@ namespace Domain;
 
 public class Catalog
 {
+    public int Id { get; set; }
+
     private string _title;
     private string _description;
     private List<Item> _items = new List<Item>();
     public List<Cluster> Clusters { get; } = new();
 
+    public ICollection<DetecResult> DeteccionResultados { get; set; } = new List<DetecResult>();
 
     public string Title
     {
@@ -22,8 +25,10 @@ public class Catalog
     public List<Item> Items
     {
         get => _items;
+        set => _items = value;
     }
-private void validateTitle(string value)
+
+    private void validateTitle(string value)
     {
         if (string.IsNullOrEmpty(value))
             throw new ArgumentException("El título no puede estar vacío.");
@@ -39,26 +44,27 @@ private void validateTitle(string value)
         get => _description;
         set
         {
-            validateDescription(value);
+            ValidateDescription(value);
             _description = value;
         }
     }
-    private void validateDescription(string value)
+    private void ValidateDescription(string value)
     {
         if (value != null && value.Length > 400)
             throw new ArgumentException("La descripción debe de tener entre 1 y 400 caracteres.");
         
    
     }
-    
+    protected Catalog() { }
+
     
     public Catalog(string titulo, string descripcion)
     {
         Title = titulo;
         Description = descripcion;
+        
     }
-
-
+    
     public void AddItem(Item item)
     {
         _items.Add(item);

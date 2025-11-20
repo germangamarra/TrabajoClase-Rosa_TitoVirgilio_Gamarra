@@ -11,6 +11,8 @@ public class DeteccionResultadoDTO
     public int Model_Eq { get; set; }
     public double Score { get; set; }
     
+    
+    
     public string Clasification
     {
         get

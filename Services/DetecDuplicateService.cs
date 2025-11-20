@@ -7,7 +7,7 @@ namespace Services;
 
 public class DetecDuplicateService
 {
-    private readonly DeteccionDuplicado _detector = new DeteccionDuplicado();
+    private readonly DetecDuplicate _detector = new DetecDuplicate();
     private readonly DeteccionRepository _repo;
     private readonly HashSet<int> _descartados = new();
     private readonly CatalogRepository _catalogRepo;
@@ -25,7 +25,7 @@ public class DetecDuplicateService
         var resultsRet = new List<DeteccionResultadoDTO>();
         foreach (var catalogo in catalogos)
         {
-            var items = catalogo.Items;
+            var items = _catalogRepo.GetItemsByCatalogId(catalogo.Id);
             for (int i = 0; i < items.Count; i++)
             {
                 for (int j = i + 1; j < items.Count; j++)
@@ -37,7 +37,7 @@ public class DetecDuplicateService
                    {
                     var (itemA, itemB, clasificacion,titulo, desc, marca, modelo, score) = _detector.DeteccionDuplicados(items[i], items[j]);
                   
-                    var resultado = new DeteccionResultado
+                    var resultado = new DetecResult
                     {
                         Catalogo = catalogo,
                         Item1 = itemA,
@@ -65,7 +65,11 @@ public class DetecDuplicateService
                             Description = itemA.Description,
                             Category = itemA.Category,
                             NonCanon = itemA.NonCanon,
-                            InCluster = itemA.InCluster
+                            InCluster = itemA.InCluster,
+                            Image = itemA.Image,
+                            Price = itemA.Price,
+                            Stock = itemA.Stock,
+                                
                         },
                         Item2 = new ItemDTO
                         {
@@ -76,7 +80,10 @@ public class DetecDuplicateService
                             Description = itemB.Description,
                             Category = itemB.Category,
                             NonCanon = itemB.NonCanon,
-                            InCluster = itemB.InCluster
+                            InCluster = itemB.InCluster,
+                            Image = itemB.Image,
+                            Price = itemB.Price,
+                            Stock = itemB.Stock,
                         },
                         J_Title = titulo,
                         J_Desc = desc,
@@ -115,57 +122,9 @@ public class DetecDuplicateService
         return _repo.SearchIdInDetections(id);
     }
     
-    public void AddItemToDuplicateCluster(ItemDTO itemA, ItemDTO itemB, CatalogDTO catalog)
-    {
-        Catalog c = _catalogRepo.FindByTitle(catalog.Title);
-        Item itemAEntity = c.Items.FirstOrDefault(i => i.Id == itemA.id);
-        Item itemBEntity = c.Items.FirstOrDefault(i => i.Id == itemB.id);
-        
-        if (itemAEntity == null || itemBEntity == null)
-        {
-            throw new ArgumentException("Uno o ambos ítems no existen en el catálogo.");
-        }
-        var clusterA = c.Clusters.FirstOrDefault(c => c.ClusterItems.Contains(itemAEntity));
-        
-        if (clusterA != null)
-        {
-            clusterA.AddItemToCluster(itemBEntity, clusterA);
-            itemAEntity.InCluster = true;
-            itemBEntity.InCluster = true;
-            if (clusterA.CanonicalItem == itemAEntity)
-            {
-                itemBEntity.NonCanon = true;
-                itemAEntity.NonCanon = false;
-            }
-            else
-            {
-                itemBEntity.NonCanon = false;
-                itemAEntity.NonCanon = true;
-            }
-        }
-        else
-        {
-            var newCluster = new Cluster(c);
-            itemAEntity.InCluster = true;
-            itemBEntity.InCluster = true;
-            newCluster.AddItemToCluster(itemAEntity, newCluster);
-            newCluster.AddItemToCluster(itemBEntity, newCluster);
-            if (newCluster.CanonicalItem == itemAEntity)
-            {
-                itemBEntity.NonCanon = true;
-                itemAEntity.NonCanon = false;
-            }
-            else
-            {
-                itemBEntity.NonCanon = false;
-                itemAEntity.NonCanon = true;
-            }
-
-            c.Clusters.Add(newCluster);
-        }
-    }
+  
     
-    
+ 
 
     
     

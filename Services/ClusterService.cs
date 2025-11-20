@@ -8,8 +8,7 @@ public class ClusterService
 {
     
     
-    private readonly AuditService _auditService;
-    private readonly SessionManager _sessionManager;
+
     private readonly CatalogRepository _catalogRepo;
    
     public ClusterService(CatalogRepository catalogRepo)
@@ -18,37 +17,27 @@ public class ClusterService
     }
 
 
-    public void MergeMember(ClusterDTO clusterDto, ItemDTO memberDto)
+    public void MergeMember(ClusterDTO clusterDto)
     {
         if (clusterDto?._canonical == null)
-            throw new ArgumentNullException(nameof(clusterDto), "El clúster no puede ser nulo.");
-        
-        var clus = _catalogRepo.FindClusterByCanonicalItemId(clusterDto._canonical.id)
-                   ?? throw new ArgumentException("No se encontró el clúster por Id canónico.");
+            throw new ArgumentNullException(nameof(clusterDto));
 
-      
-        var member = clus.ClusterItems.FirstOrDefault(i => i.Id == memberDto.id)
-                     ?? throw new ArgumentException("El ítem miembro no está en el clúster.");
+        var cluster = _catalogRepo.FindClusterByCanonicalItemId(clusterDto._canonical.id)
+                      ?? throw new ArgumentException("No se encontró el clúster por Id canónico.");
 
-        
-        if (clus.CanonicalItem != null && clus.CanonicalItem.Id == member.Id)
-            throw new InvalidOperationException("No se puede fusionar el canónico consigo mismo.");
+        cluster.CanonicalItem = cluster
+            .ClusterItems
+            .OrderByDescending(i => i.Description?.Length ?? 0)
+            .ThenByDescending(i => i.Title?.Length ?? 0)
+            .ThenBy(i => i.Id)
+            .FirstOrDefault();
 
-    
-        clus.RemoveItemFromCluster(member);
-    }
-    
-    public Cluster CreateCluster(CatalogDTO catalog)
-    {
-        if (catalog == null)
-            throw new ArgumentNullException(nameof(catalog), "El catálogo no puede ser nulo.");
-        Catalog c = _catalogRepo.FindByTitle(catalog.Title);
-        var cluster = new Cluster(c);
-        c.Clusters.Add(cluster);
-        return cluster;
+        cluster.MergeCanonicalFields();
+
+        _catalogRepo.SaveChanges();
     }
 
-    
+
     public void AddCluster(CatalogDTO catalog, ClusterDTO cluster)
     {
         if (catalog == null)
@@ -60,6 +49,7 @@ public class ClusterService
         Cluster clus = _catalogRepo.FindClusterByCanonicalItemId(cluster._canonical.id);
         Catalog c = _catalogRepo.FindByTitle(catalog.Title);
         c.Clusters.Add(clus);
+        _catalogRepo.Update(c); 
     }
     
  
@@ -82,6 +72,7 @@ public class ClusterService
             throw new ArgumentException("No se encontró el clúster a eliminar.");
         
         c.Clusters.Remove(clus);
+        _catalogRepo.SaveChanges();
     }
    
 
@@ -92,79 +83,151 @@ public class ClusterService
 
         return catalog.Clusters;
     }
+             
 
-    public ClusterDTO MergeClusters(ClusterDTO cA, ClusterDTO cB)
-    {
-        Cluster clusterA = _catalogRepo.FindClusterByCanonicalItemId(cA._canonical.id);
-        Cluster clusterB = _catalogRepo.FindClusterByCanonicalItemId(cB._canonical.id);
-
-        if (clusterA == null || clusterB == null)
-            throw new ArgumentNullException("Los clústeres no pueden ser nulos.");
-        if (clusterA == clusterB)
-            throw new ArgumentException("No se pueden fusionar el mismo clúster.");
-        if (clusterA.Catalog != clusterB.Catalog)
-            throw new InvalidOperationException("No se pueden fusionar clústeres de diferentes catálogos.");
-
-        var mergedCluster = Cluster.MergeWith(clusterA, clusterB);
-
-        clusterA.Catalog.Clusters.Remove(clusterB);
-
-        return new ClusterDTO
-        {
-            _canonical = new ItemDTO
-            {
-                id = mergedCluster.CanonicalItem.Id,
-                Title = mergedCluster.CanonicalItem.Title,
-                Brand = mergedCluster.CanonicalItem.Brand,
-                Model = mergedCluster.CanonicalItem.Model,
-                Description = mergedCluster.CanonicalItem.Description,
-                Category = mergedCluster.CanonicalItem.Category
-            }
-        };
-    }
-
-    public void RemoveItemFromCluster(ItemDTO i)
-    {
+   public void AddItemToDuplicateCluster(
+    ItemDTO itemA,
+    ItemDTO itemB,
+    CatalogDTO catalog,
+    int umbralMin,
+    int umbralMax,
+    double PriceCanon,
+    string? image, 
+    string userId)
+{
+  
+    Catalog c = _catalogRepo.FindByTitle(catalog.Title);
+    Item itemAEntity = c.Items.FirstOrDefault(i => i.Id == itemA.id);
+    Item itemBEntity = c.Items.FirstOrDefault(i => i.Id == itemB.id);
         
-        Catalog catalog = _catalogRepo.GetCatalog().FirstOrDefault(c => c.Items.Any(it => it.Id == i.id));
-        Item itemToRemove = catalog.GetItemById(i.id);
-        if (itemToRemove == null)
-            throw new ArgumentNullException(nameof(itemToRemove));
+    if (itemAEntity == null || itemBEntity == null)
+        throw new ArgumentException("Uno o ambos ítems no existen en el catálogo.");
 
-        if (catalog == null)
+  
+    var existingCluster = c.Clusters.FirstOrDefault(cl => cl.ClusterItems.Contains(itemAEntity));
+
+    if (existingCluster != null)
+    {
+    
+        existingCluster.AddItemToCluster(itemBEntity, existingCluster);
+        itemAEntity.InCluster = true;
+        itemBEntity.InCluster = true;
+        
+        if (existingCluster.CanonicalItem == itemAEntity)
         {
-            _auditService.Register(
-                _sessionManager.GetCurrentUserName(),
-                "RemoveItemFromCluster - sin catálogo",
-                $"Intento de remover ítem {itemToRemove.Id} que no pertenece a ningún catálogo"
-            );
-            return;
-        }
-
-        var cluster = catalog.Clusters.FirstOrDefault(c => c.ClusterItems.Contains(itemToRemove));
-        if (cluster == null) return;
-
-        cluster.RemoveItemFromCluster(itemToRemove);
-
-        string currentUser = _sessionManager.GetCurrentUserName();
-
-        if (cluster.ClusterItems.Count <= 1)
-        {
-            catalog.Clusters.Remove(cluster);
-            _auditService.Register(
-                currentUser,
-                "Cluster eliminado",
-                $"Cluster eliminado automáticamente del catálogo '{catalog.Title}' al quedar con {cluster.ClusterItems.Count} ítem(s). Canonical: '{cluster.CanonicalItem?.Title ?? "N/A"}'"
-            );
+            itemBEntity.NonCanon = true;
+            itemAEntity.NonCanon = false;
         }
         else
         {
-            _auditService.Register(
-                currentUser,
-                "Ítem eliminado de cluster",
-                $"Ítem '{itemToRemove.Title}' (Id:{itemToRemove.Id}) eliminado del cluster en catálogo '{catalog.Title}'. Quedan {cluster.ClusterItems.Count} ítems."
-            );
+            itemBEntity.NonCanon = false;
+            itemAEntity.NonCanon = true;
         }
+
+        if (!string.IsNullOrEmpty(image))
+        {
+            var cleanImage = image;
+            if (image.StartsWith("data:", StringComparison.OrdinalIgnoreCase))
+            {
+                var idx = image.IndexOf("base64,", StringComparison.OrdinalIgnoreCase);
+                if (idx >= 0 && idx + 7 < image.Length)
+                    cleanImage = image[(idx + 7)..];
+            }
+
+            existingCluster.CanonicalItem.Image = cleanImage;
+        }
+
+        AddUmbralToCluster(existingCluster, umbralMin, umbralMax);
+        AddPriceToCanonicalItem(existingCluster, PriceCanon);
+        UpdateStockTotal(existingCluster);
+
+        _catalogRepo.SaveChanges();
+    }
+    else
+    {
+     
+        var newCluster = new Cluster(c);
+
+        itemAEntity.InCluster = true;
+        
+        itemBEntity.InCluster = true;
+        
+        newCluster.OwnerUserID = userId;
+        
+        newCluster.AddItemToCluster(itemAEntity, newCluster);
+        newCluster.AddItemToCluster(itemBEntity, newCluster);
+
+        
+        newCluster.CanonicalItem = newCluster
+            .ClusterItems
+            .OrderByDescending(i => i.Description?.Length ?? 0)
+            .ThenByDescending(i => i.Title?.Length ?? 0)
+            .ThenBy(i => i.Id)
+            .First();
+
+   
+        if (newCluster.CanonicalItem == itemAEntity)
+        {
+            itemBEntity.NonCanon = true;
+            itemAEntity.NonCanon = false;
+        }
+        else
+        {
+            itemBEntity.NonCanon = false;
+            itemAEntity.NonCanon = true;
+        }
+
+        if (!string.IsNullOrEmpty(image))
+        {
+            var cleanImage = image;
+            if (image.StartsWith("data:", StringComparison.OrdinalIgnoreCase))
+            {
+                var idx = image.IndexOf("base64,", StringComparison.OrdinalIgnoreCase);
+                if (idx >= 0 && idx + 7 < image.Length)
+                    cleanImage = image[(idx + 7)..];
+            }
+
+            newCluster.CanonicalItem.Image = cleanImage;
+        }
+
+        AddUmbralToCluster(newCluster, umbralMin,umbralMax);
+        AddPriceToCanonicalItem(newCluster, PriceCanon);
+        UpdateStockTotal(newCluster);
+
+        c.Clusters.Add(newCluster);
+        _catalogRepo.SaveChanges();
+    }
+}
+
+    
+    public void UpdateStockTotal(Cluster cluster)
+    {
+        int newStock = 0;
+        foreach (Item item in cluster.ClusterItems)
+        {
+            newStock += item.Stock;
+        }
+        cluster.StockTotal = newStock;
+        _catalogRepo.SaveChanges();
     }
 
+    public void AddUmbralToCluster(Cluster cluster, int umbralMin,int UmbralMax=100)
+    {
+        if (umbralMin < 0 || UmbralMax < 0)
+            throw new ArgumentException("El umbral no puede ser negativo.");
+        if (umbralMin > UmbralMax)
+            throw new ArgumentException("El umbral mínimo no puede ser mayor que el máximo.");
+        cluster.UmbralCluster = umbralMin;
+        cluster.UmbralMaxCluster = UmbralMax;
+        _catalogRepo.SaveChanges();
+    }
+    
+
+    public void AddPriceToCanonicalItem(Cluster cluster, double PriceCanon)
+    {
+        cluster.CanonicalItem.Price = PriceCanon;
+     
+        _catalogRepo.SaveChanges();
+    }
 }
+
