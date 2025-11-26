@@ -1,4 +1,4 @@
-﻿services:
+services:
   sqlserver:
     image: mcr.microsoft.com/azure-sql-edge
     container_name: sqlserver202DA1
@@ -9,4 +9,4 @@
     ports:
       - "1433:1433"
     volumes:
-      - ./data:/var/opt/mssql/data
+      - ./DatabaseInit:/docker-entrypoint-initdb.d
