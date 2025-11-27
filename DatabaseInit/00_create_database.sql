@@ -1,0 +1,8 @@
+IF NOT EXISTS(SELECT * FROM sys.databases WHERE name = 'MainDB')
+BEGIN
+    CREATE DATABASE MainDB;
+END;
+GO
+
+USE MainDB;
+GO
