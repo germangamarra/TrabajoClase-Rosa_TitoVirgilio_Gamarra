@@ -1,3 +1,5 @@
+USE MainDB;
+GO
 INSERT INTO MainDB.dbo.Users (Name,Surname,Email,Birthdate,Password,[Role]) VALUES
 	 (N'Admin',N'Admin',N'admin@admin.com','2025-11-19 22:39:03.3385480',N'Admin2025!',0),
 	 (N'Lucia',N'Fernandez',N'lucia.revisor@empresa.com','2025-11-20 00:00:00.0000000',N'Admin2025!!',1),
