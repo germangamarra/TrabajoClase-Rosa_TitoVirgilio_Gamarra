@@ -1,3 +1,5 @@
+USE MainDB;
+GO
 INSERT INTO MainDB.dbo.Auditories (Timestamp,[User],[Action],Detail) VALUES
 	 ('2025-11-20 17:35:37.6619100',N'admin@admin.com',N'Alta de ítem',N'Se agregó el ítem ''Nexo Watch Pro'' al catálogo ''Fitness y Wearables''.'),
 	 ('2025-11-20 17:36:42.7874940',N'admin@admin.com',N'Alta de ítem',N'Se agregó el ítem ''Nexo Watch Pro S'' al catálogo ''Fitness y Wearables''.'),
