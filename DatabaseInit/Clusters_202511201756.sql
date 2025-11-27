@@ -1,3 +1,5 @@
+USE MainDB;
+GO
 INSERT INTO MainDB.dbo.Clusters (CanonicalItemId,OwnerUserID,StockTotal,UmbralCluster,UmbralMaxCluster,CatalogId) VALUES
 	 (14,N'lucia.revisor@empresa.com',80,3,10,4),
 	 (12,N'lucia.revisor@empresa.com',0,5,100,5),
