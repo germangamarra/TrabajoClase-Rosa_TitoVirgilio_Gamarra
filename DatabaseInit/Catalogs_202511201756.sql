@@ -1,3 +1,5 @@
+USE MainDB;
+GO
 INSERT INTO MainDB.dbo.Catalogs (Title,Description) VALUES
 	 (N'Electrónica Hogar',N'Dispositivos electrónicos'),
 	 (N'Informática y Accesorios',N'Equipos y periféricos destinados al trabajo estudio y uso personal'),
